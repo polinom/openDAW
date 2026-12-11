@@ -62,6 +62,28 @@ describe("Plugin script API", () => {
         expect(korpus.tuneA).toBe(24)
     })
 
+    it("creates Bogen, a plugin instrument, by its key and tunes it as an erhu", () => {
+        const {project} = createFixture()
+        const unit = project.addInstrumentUnit("Bogen", {label: "Violin"})
+        const violin = unit.instrument
+        if (violin.key !== "Bogen") {throw new Error("expected a Bogen")}
+        expect([violin.mode, violin.strings, violin.string1, violin.string4, violin.body]).toEqual([0, 4, 55, 76, 1])
+        expect(violin.pressure).toBeCloseTo(0.55, 6)
+        violin.position = 0.1
+        violin.articulation = 3
+        expect(violin.position).toBeCloseTo(0.1, 6)
+        expect(violin.articulation).toBe(3)
+        expect(unit.addValueTrack(violin, "pressure")).toBeDefined()
+        const erhu = project.addInstrumentUnit("Bogen", {
+            label: "Erhu", instrument: {mode: 1, strings: 2, string1: 62, string2: 69, body: 6, finger: 0.7, sympathetic: 0}
+        }).instrument
+        if (erhu.key !== "Bogen") {throw new Error("expected a Bogen")}
+        expect([erhu.mode, erhu.strings, erhu.string1, erhu.string2, erhu.body]).toEqual([1, 2, 62, 69, 6])
+        expect(erhu.finger).toBeCloseTo(0.7, 6)
+        erhu.strings = 9
+        expect(erhu.strings).toBe(6)
+    })
+
     it("declares every scriptable field type, skips the common, structural and deprecated fields and other kinds", () => {
         const field = (name: string, type: string, extra: object = {}) => ({type, name, ...extra})
         const generated = renderPluginApi([{

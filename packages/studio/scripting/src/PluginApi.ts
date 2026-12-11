@@ -89,6 +89,89 @@ export interface AutotuneEffect extends AudioEffect {
 }
 
 /**
+ * A bowed string physical model, tunable to any bowed instrument: violin family, viols, erhu and huqin, morin khuur, sarangi, kemenche, rebab
+ * @group Instruments
+ */
+export interface Bogen extends Instrument {
+    /** Always "Bogen" */
+    readonly key: "Bogen"
+    /** How notes find strings. Strings: each note takes the string a player would and several strings sound at once (double stops). Mono: one bow, legato slides. Poly: six free voices for sections and pads: 0 = Strings, 1 = Mono, 2 = Poly (default 0) */
+    mode: int
+    /** How many strings the instrument has (1 to 6, default 4) */
+    strings: int
+    /** Open note of string 1 (12 to 96, default 55) */
+    string1: int
+    /** Open note of string 2 (12 to 96, default 62) */
+    string2: int
+    /** Open note of string 3 (12 to 96, default 69) */
+    string3: int
+    /** Open note of string 4 (12 to 96, default 76) */
+    string4: int
+    /** Open note of string 5 (12 to 96, default 81) */
+    string5: int
+    /** Open note of string 6 (12 to 96, default 86) */
+    string6: int
+    /** What the strings are made of, which sets their sustain, brightness, stiffness and how the rosin grips: 0 = Steel, 1 = Gut, 2 = Synthetic, 3 = Silk, 4 = Horsehair (default 0) */
+    material: int
+    /** The resonating body: 0 = None, 1 = Violin, 2 = Viola, 3 = Cello, 4 = Double Bass, 5 = Viol, 6 = Erhu, 7 = Gaohu, 8 = Zhonghu, 9 = Banhu, 10 = Morin Khuur, 11 = Sarangi, 12 = Kemenche, 13 = Rebab (default 1) */
+    body: int
+    /** Body size: larger moves every body resonance lower (0.0 to 1.0, default 0.5) */
+    size: unitValue
+    /** How much and how long the body resonates against the bare string (0.0 to 1.0, default 0.5) */
+    resonance: unitValue
+    /** Bow force, live while a note sounds. Too little gives an airy, broken tone, more is fuller and grittier (0.0 to 1.0, default 0.55) */
+    pressure: unitValue
+    /** Bow speed, live while a note sounds: louder with the same character (0.0 to 1.0, default 0.5) */
+    speed: unitValue
+    /** Where the bow meets the string: 0 at the bridge (sul ponticello, glassy), 1 over the fingerboard (sul tasto, soft) (0.0 to 1.0, default 0.4) */
+    position: unitValue
+    /** Grit of the bow hair: the scratch and noise in the tone (0.0 to 1.0, default 0.3) */
+    rosin: unitValue
+    /** How much key velocity changes bow speed and the accent of the stroke (0.0 to 1.0, default 0.6) */
+    velocity: unitValue
+    /** Time the bow takes to bite in seconds (0.003 to 2.0, default 0.08) */
+    attack: float
+    /** Time the bow takes to lift in seconds (0.01 to 3.0, default 0.15) */
+    release: float
+    /** How the string is played: 0 = Arco, 1 = Tremolo, 2 = Spiccato, 3 = Pizzicato (default 0) */
+    articulation: int
+    /** Bow strokes per second for Tremolo (2.0 to 24.0, default 8.0) */
+    tremolo: float
+    /** How bright the string sounds: the loss at the bridge (0.0 to 1.0, default 0.55) */
+    brightness: unitValue
+    /** Stiffness of the string: the overtones run sharp (0.0 to 1.0, default 0.3) */
+    stiffness: unitValue
+    /** How softly the string is stopped: 0 is a hard fingerboard, 1 a finger pressing a string in the air (erhu) or touching it from the side (sarangi, kemenche) (0.0 to 1.0, default 0.1) */
+    finger: unitValue
+    /** How long a string rings after the bow lifts, open strings ring longer (0.0 to 1.0, default 0.3) */
+    ring: unitValue
+    /** Sympathetic resonance of the open strings (0.0 to 1.0, default 0.25) */
+    sympathetic: unitValue
+    /** Finger vibrato depth, up to 80 cents (0.0 to 1.0, default 0.25) */
+    vibrato: unitValue
+    /** Vibrato rate in Hz (1.0 to 12.0, default 5.5) */
+    rate: float
+    /** Seconds a note is held before the vibrato fades in (0.0 to 2.0, default 0.35) */
+    delay: float
+    /** Portamento between legato notes on the same string (0.0 to 1.0, default 0.2) */
+    slide: unitValue
+    /** Each note slides up into its pitch from below, up to three semitones (0.0 to 1.0, default 0.0) */
+    scoop: unitValue
+    /** A practice mute on the bridge (sordino): darker and quieter (0.0 to 1.0, default 0.0) */
+    mute: unitValue
+    /** Intonation: a fixed offset and a slow drift per note (0.0 to 1.0, default 0.1) */
+    detune: unitValue
+    /** Stereo width of the strings and the body (0.0 to 1.0, default 0.5) */
+    width: unitValue
+    /** Volume in dB (default -6) */
+    volume: float
+    /** Tuning system around the root: 0 = Equal, 1 = Just, 2 = Pythagorean, 3 = Shruti, 4 = Maqam Rast, 5 = Maqam Bayati, 6 = Turkish (default 0) */
+    tuning: int
+    /** Root of the tuning system: 0 = C, 1 = C#, 2 = D, 3 = D#, 4 = E, 5 = F, 6 = F#, 7 = G, 8 = G#, 9 = A, 10 = A#, 11 = B (default 0) */
+    root: int
+}
+
+/**
  * Plays the chords of a key from single keys
  * @group MIDI Effects
  */
@@ -2220,6 +2303,8 @@ export interface PluginMIDIEffects {
  * @group Instruments
  */
 export interface PluginInstruments {
+    /** {@link Bogen} */
+    "Bogen": Bogen
     /** {@link Cubed} */
     "Cubed": Cubed
     /** {@link Guitar} */
