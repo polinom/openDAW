@@ -16,6 +16,11 @@ const LOUDNESS: f32 = 1.2;
 const DRY: f32 = 0.06;
 // the signature air and wood modes stand out of the dense field
 const ANCHOR_GAIN: f32 = 2.5;
+// a full practice mute takes about 7 dB off
+const MUTE_DROP: f32 = 0.55;
+// without a body the mute closes a low-pass from MUTE_OPEN down to MUTE_CLOSED Hz
+const MUTE_OPEN: f32 = 20000.0;
+const MUTE_CLOSED: f32 = 2000.0;
 
 // WASM CONTRACT: the order mirrors the Body labels in schema.json
 pub const BODY_NAMES: [&str; 14] = ["None", "Violin", "Viola", "Cello", "Double Bass", "Viol", "Erhu", "Gaohu", "Zhonghu",
@@ -70,6 +75,8 @@ pub struct Body {
     x1: f32,
     x2: f32,
     dry: f32,
+    darken: f32,
+    darkened: f32,
     sample_rate: f32
 }
 
@@ -104,6 +111,7 @@ impl Body {
         }
         self.x1 = 0.0;
         self.x2 = 0.0;
+        self.darkened = 0.0;
     }
 
     fn add(&mut self, frequency: f32, t60: f32, gain: f32) {
@@ -145,8 +153,12 @@ impl Body {
         let index = index.min(BODY_COUNT - 1);
         let table = MODES[index];
         self.count = 0;
+        let quieter = 1.0 - MUTE_DROP * mute.clamp(0.0, 1.0);
+        self.darken = 1.0;
         if table.is_empty() {
-            self.dry = 1.0;
+            self.dry = quieter;
+            let cutoff = MUTE_OPEN * powf(MUTE_CLOSED / MUTE_OPEN, mute.clamp(0.0, 1.0));
+            self.darken = 1.0 - expf(-2.0 * PI * cutoff / self.sample_rate);
             return;
         }
         let scale = powf(2.0, (0.5 - size.clamp(0.0, 1.0)) * 1.4);
@@ -173,11 +185,11 @@ impl Body {
             self.add(frequency, 2.2 * quality * ring / frequency, gain);
         }
         let loudness = self.loudness().max(1.0e-6);
-        let wet = LOUDNESS * TRIM[index] / loudness;
+        let wet = LOUDNESS * TRIM[index] * quieter / loudness;
         for mode in &mut self.modes[..self.count] {
             mode.b0 *= wet;
         }
-        self.dry = DRY * (1.0 - resonance.clamp(0.0, 1.0));
+        self.dry = DRY * (1.0 - resonance.clamp(0.0, 1.0)) * quieter;
     }
 
     #[inline]
@@ -191,6 +203,10 @@ impl Body {
             mode.y2 = mode.y1;
             mode.y1 = output;
             sum += output;
+        }
+        if self.darken < 1.0 {
+            self.darkened += self.darken * (sum - self.darkened);
+            return self.darkened;
         }
         sum
     }
