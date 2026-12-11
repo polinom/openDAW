@@ -4,9 +4,50 @@ import type {bipolar, float, int, unitValue, Nullable} from "@opendaw/lib-std"
 import {Option} from "@opendaw/lib-std"
 import {InstrumentDeviceSchemaBox} from "@opendaw/lib-box"
 import type {Sample, SoundfontFile} from "../../Api"
-import type {Cubed, Guitar, Korpus, Nano, Neon, OpenDrumBell, OpenDrumClap, OpenDrumCymbal, OpenDrumHat, OpenDrumKick, OpenDrumPerc, OpenDrumRim, OpenDrumShaker, OpenDrumSnare, OpenDrumTom, Sampler, Soundfont, Surgeon, Tubular, Vaporisateur} from "../../PluginApi"
+import type {Bogen, Cubed, Guitar, Korpus, Nano, Neon, OpenDrumBell, OpenDrumClap, OpenDrumCymbal, OpenDrumHat, OpenDrumKick, OpenDrumPerc, OpenDrumRim, OpenDrumShaker, OpenDrumSnare, OpenDrumTom, Sampler, Soundfont, Surgeon, Tubular, Vaporisateur} from "../../PluginApi"
 import {Context} from "../Context"
 import {PluginInstrumentImpl} from "./PluginInstrumentImpl"
+
+export class BogenImpl extends PluginInstrumentImpl implements Bogen {
+    declare readonly key: "Bogen"
+    declare mode: int
+    declare strings: int
+    declare string1: int
+    declare string2: int
+    declare string3: int
+    declare string4: int
+    declare string5: int
+    declare string6: int
+    declare material: int
+    declare body: int
+    declare size: unitValue
+    declare resonance: unitValue
+    declare pressure: unitValue
+    declare speed: unitValue
+    declare position: unitValue
+    declare rosin: unitValue
+    declare velocity: unitValue
+    declare attack: float
+    declare release: float
+    declare articulation: int
+    declare tremolo: float
+    declare brightness: unitValue
+    declare stiffness: unitValue
+    declare finger: unitValue
+    declare ring: unitValue
+    declare sympathetic: unitValue
+    declare vibrato: unitValue
+    declare rate: float
+    declare delay: float
+    declare slide: unitValue
+    declare scoop: unitValue
+    declare mute: unitValue
+    declare detune: unitValue
+    declare width: unitValue
+    declare volume: float
+    declare tuning: int
+    declare root: int
+}
 
 export interface CubedImpl extends Cubed {}
 
@@ -289,12 +330,13 @@ export class VaporisateurImpl extends PluginInstrumentImpl {
     declare readonly key: "Vaporisateur"
 }
 
-export type AnyPluginInstrumentImpl = CubedImpl | GuitarImpl | KorpusImpl | NanoImpl | NeonImpl | OpenDrumBellImpl | OpenDrumClapImpl | OpenDrumCymbalImpl | OpenDrumHatImpl | OpenDrumKickImpl | OpenDrumPercImpl | OpenDrumRimImpl | OpenDrumShakerImpl | OpenDrumSnareImpl | OpenDrumTomImpl | SamplerImpl | SoundfontImpl | SurgeonImpl | TubularImpl | VaporisateurImpl
+export type AnyPluginInstrumentImpl = BogenImpl | CubedImpl | GuitarImpl | KorpusImpl | NanoImpl | NeonImpl | OpenDrumBellImpl | OpenDrumClapImpl | OpenDrumCymbalImpl | OpenDrumHatImpl | OpenDrumKickImpl | OpenDrumPercImpl | OpenDrumRimImpl | OpenDrumShakerImpl | OpenDrumSnareImpl | OpenDrumTomImpl | SamplerImpl | SoundfontImpl | SurgeonImpl | TubularImpl | VaporisateurImpl
 
 export namespace PluginInstrumentImpls {
     // the facade of a stock plugin's instrument box
     export const create = (context: Context, box: InstrumentDeviceSchemaBox): Option<AnyPluginInstrumentImpl> => {
         switch (box.name) {
+            case "BogenDeviceBox": return Option.wrap(new BogenImpl(context, box, "Bogen"))
             case "CubedDeviceBox": return Option.wrap(new CubedImpl(context, box, "Cubed"))
             case "GuitarDeviceBox": return Option.wrap(new GuitarImpl(context, box, "Guitar"))
             case "KorpusDeviceBox": return Option.wrap(new KorpusImpl(context, box, "Korpus"))

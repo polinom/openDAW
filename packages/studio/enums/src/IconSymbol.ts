@@ -214,6 +214,7 @@ export enum IconSymbol {
     OpenDrum,
     CommunityFolder,
     Bell,
+    Violin,
 }
 
 export namespace IconSymbol {

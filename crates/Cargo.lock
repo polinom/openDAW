@@ -251,6 +251,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "device-bogen"
+version = "0.0.0"
+dependencies = [
+ "abi",
+ "dsp",
+ "libm",
+ "math",
+]
+
+[[package]]
 name = "device-chord-keys"
 version = "0.0.0"
 dependencies = [

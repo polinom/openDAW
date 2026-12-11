@@ -1,0 +1,21 @@
+{
+    "id": "opendaw.bogen",
+    "key": "Bogen",
+    "version": "1.0.0",
+    "kind": "instrument",
+    "name": "Bogen",
+    "icon": "Violin",
+    "brief": "Bowed Strings",
+    "description": "A bowed string physical model, tunable to any bowed instrument: violin family, viols, erhu and huqin, morin khuur, sarangi, kemenche, rebab",
+    "manual": "manuals/devices/instruments/bogen",
+    "tags": [
+        "strings",
+        "bowed",
+        "violin",
+        "erhu",
+        "physical-modeling"
+    ],
+    "boxType": "BogenDeviceBox",
+    "module": "device_bogen.wasm",
+    "editor": "editor.js"
+}
