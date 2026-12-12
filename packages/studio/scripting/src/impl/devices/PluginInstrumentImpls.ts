@@ -248,6 +248,12 @@ export class OpenDrumTambourineImpl extends PluginInstrumentImpl implements Open
     declare velocity: unitValue
     declare play: 0 | 1 | 2
     declare panning: bipolar
+    declare kind: 0 | 1 | 2 | 3 | 4
+    declare gesture: 0 | 1 | 2 | 3
+    declare rate: float
+    declare spread: float
+    declare click: unitValue
+    declare strike: unitValue
 }
 
 export class OpenDrumTomImpl extends PluginInstrumentImpl implements OpenDrumTom {

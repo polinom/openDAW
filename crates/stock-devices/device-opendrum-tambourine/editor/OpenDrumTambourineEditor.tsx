@@ -4,8 +4,8 @@ import {OpenDrumEditor} from "../../opendrum/opendrum/editor/OpenDrumEditor"
 export default (context: PluginEditorContext): HTMLElement => OpenDrumEditor.create(context, {
     engine: "tambourine",
     sections: [
-        {title: "JINGLES", color: "orange", columns: [["tune", "density", "ring", "bright"]]},
-        {title: "SHAKE", color: "green", columns: [["swell", "shake", "head"]]},
+        {title: "JINGLES", color: "orange", columns: [["kind", "tune", "ring", "bright"], ["spread", "click", "head"]]},
+        {title: "SHAKE", color: "green", columns: [["gesture", "rate", "density", "strike"], ["swell", "shake"]]},
         {title: "PLAY", color: "cream", columns: [["volume", "panning", "velocity", "play"]]}
     ]
 })

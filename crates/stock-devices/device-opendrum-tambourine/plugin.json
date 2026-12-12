@@ -6,7 +6,7 @@
     "name": "openDrum Tambourine",
     "icon": "OpenDrum",
     "brief": "Synthesized Tambourine",
-    "description": "Tambourines from jingles that collide at random, struck, shaken or rolled, with or without a head",
+    "description": "Tambourines, shakers and sleigh bells from jingles that collide at random, struck, shaken, rolled or swirled",
     "manual": "manuals/devices/instruments/opendrum-tambourine",
     "tags": [
         "drums",

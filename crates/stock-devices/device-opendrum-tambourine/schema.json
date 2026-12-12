@@ -282,6 +282,153 @@
                         "anchor": 0.5,
                         "description": "Pan (-1.0 to 1.0, default 0.0)"
                     }
+                },
+                "21": {
+                    "type": "int32",
+                    "name": "kind",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 5
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Type",
+                        "labels": [
+                            "Brass",
+                            "Steel",
+                            "Muted",
+                            "Seeds",
+                            "Sleigh"
+                        ],
+                        "description": "Type (0-4): Brass, Steel, Muted, Seeds, Sleigh"
+                    }
+                },
+                "22": {
+                    "type": "int32",
+                    "name": "gesture",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 4
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Gesture",
+                        "labels": [
+                            "Hit",
+                            "Shake",
+                            "Roll",
+                            "Swirl"
+                        ],
+                        "description": "Gesture (0-3): Hit, Shake, Roll, Swirl"
+                    }
+                },
+                "23": {
+                    "type": "float32",
+                    "name": "rate",
+                    "value": 8,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 2,
+                        "max": 30,
+                        "scaling": "exponential"
+                    },
+                    "unit": "Hz",
+                    "parameter": {
+                        "name": "Rate",
+                        "fractionDigits": 1,
+                        "description": "Rate in strokes per second (2 to 30)"
+                    }
+                },
+                "24": {
+                    "type": "float32",
+                    "name": "spread",
+                    "value": 0.07,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 0.2,
+                        "scaling": "linear"
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Spread",
+                        "fractionDigits": 2,
+                        "description": "Spread (0 to 0.2)"
+                    }
+                },
+                "25": {
+                    "type": "float32",
+                    "name": "click",
+                    "value": 0.5,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Click",
+                        "description": "Click (0.0 to 1.0)"
+                    }
+                },
+                "26": {
+                    "type": "float32",
+                    "name": "strike",
+                    "value": 1,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Strike",
+                        "description": "Strike (0.0 to 1.0)"
+                    }
                 }
             }
         },

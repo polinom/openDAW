@@ -30,3 +30,17 @@ Parameters (box keys 10 to 20): Tune, Density, Ring, Bright, Swell, Shake, Head,
 4. Fixtures `plugin-schemas.bin` and `all-boxes.od` regenerated.
 5. Listen: a struck hit on 2 and 4, soft shaken 8ths/16ths (Swell 35 ms, Shake 90 ms, no Head) and a thumb roll
    (Shake 1.6 s, Density 0.8).
+
+## Types, gestures and more controls
+
+Six more values (box keys 21 to 26, Pan stays at key 20 and is not the last value, so the device names its index):
+
+1. **Type** (Brass, Steel, Muted, Seeds, Sleigh): the partials, their levels and scales of the ring, the contact, the
+   collision rate and the jingles' level. Brass is the first sound, Seeds rings for a few ms only, a shaker.
+2. **Gesture** (Hit, Shake, Roll, Swirl) at **Rate** (2 to 30 strokes per second): a stroke rings every jingle again
+   and its collisions fade over 0.3 of its period. Shake strokes twice (the stroke back at 0.75), Roll strokes on while
+   the energy lasts, Swirl swells and ebbs the collisions without strokes and starts at a quarter of the strike.
+3. **Spread** (0 to 0.2, the 0.07 of the first sound), **Click** (the contact, Bright no longer sets it, 0.5 is the
+   first sound) and **Strike** (the level of every stroke).
+
+The defaults (Brass, Hit, Spread 0.07, Click 0.5, Strike 1) render exactly what the first version rendered.

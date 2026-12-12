@@ -40,7 +40,7 @@ const Devices: Record<string, { install: Install, values: ReadonlyArray<number> 
     perc: {install: (source, unit) => PluginDevices.createInstrument(source, "OpenDrumPercDeviceBox", UUID.generate(), box => box.host.refer(unit.input)),
         values: [120, 1, 0.2, 0.03, 48, 0.02, 0.2, 0, 0, 0, 0, 1, 0, 0]},
     tambourine: {install: (source, unit) => PluginDevices.createInstrument(source, "OpenDrumTambourineDeviceBox", UUID.generate(), box => box.host.refer(unit.input)),
-        values: [1, 0.45, 0.3, 0.5, 0, 0.18, 0.2, 0, 1, 0, 0]}
+        values: [1, 0.45, 0.3, 0.5, 0, 0.18, 0.2, 0, 1, 0, 0, 0, 0, 8, 0.07, 0.5, 1]}
 }
 
 const render = async (install: Install, notes: ReadonlyArray<Note>, frames: int, channel: 0 | 1 = 0): Promise<Float32Array> => {

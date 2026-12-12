@@ -1140,7 +1140,7 @@ export interface OpenDrumSnare extends Instrument {
 }
 
 /**
- * Tambourines from jingles that collide at random, struck, shaken or rolled, with or without a head
+ * Tambourines, shakers and sleigh bells from jingles that collide at random, struck, shaken, rolled or swirled
  * @group Instruments
  */
 export interface OpenDrumTambourine extends Instrument {
@@ -1168,6 +1168,18 @@ export interface OpenDrumTambourine extends Instrument {
     play: 0 | 1 | 2
     /** Pan (-1.0 to 1.0, default 0.0) */
     panning: bipolar
+    /** Type (0-4): Brass, Steel, Muted, Seeds, Sleigh */
+    kind: 0 | 1 | 2 | 3 | 4
+    /** Gesture (0-3): Hit, Shake, Roll, Swirl */
+    gesture: 0 | 1 | 2 | 3
+    /** Rate in strokes per second (2 to 30) */
+    rate: float
+    /** Spread (0 to 0.2) */
+    spread: float
+    /** Click (0.0 to 1.0) */
+    click: unitValue
+    /** Strike (0.0 to 1.0) */
+    strike: unitValue
 }
 
 /**

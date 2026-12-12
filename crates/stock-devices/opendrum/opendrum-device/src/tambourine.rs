@@ -1,4 +1,4 @@
-use opendrum::tambourine::{Tambourine, TambourineParams};
+use opendrum::tambourine::{Gesture, Kind, Tambourine, TambourineParams};
 use crate::{play, Engine, Mapping, Param};
 
 impl Engine for Tambourine {
@@ -15,8 +15,16 @@ impl Engine for Tambourine {
         Param {key: 17, mapping: Mapping::Linear(-36.0, 6.0)},
         Param {key: 18, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 19, mapping: Mapping::Index(3)},
-        Param {key: 20, mapping: Mapping::Linear(-1.0, 1.0)}
+        Param {key: 20, mapping: Mapping::Linear(-1.0, 1.0)},
+        Param {key: 21, mapping: Mapping::Index(5)},
+        Param {key: 22, mapping: Mapping::Index(4)},
+        Param {key: 23, mapping: Mapping::Exponential(2.0, 30.0)},
+        Param {key: 24, mapping: Mapping::Linear(0.0, 0.2)},
+        Param {key: 25, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 26, mapping: Mapping::Linear(0.0, 1.0)}
     ];
+
+    const PANNING: usize = 10;
 
     fn set(params: &mut TambourineParams, index: usize, value: f32) {
         match index {
@@ -30,6 +38,12 @@ impl Engine for Tambourine {
             7 => params.volume = value,
             8 => params.velocity = value,
             9 => params.play = play(value),
+            11 => params.kind = Kind::of(value),
+            12 => params.gesture = Gesture::of(value),
+            13 => params.rate = value,
+            14 => params.spread = value,
+            15 => params.click = value,
+            16 => params.strike = value,
             _ => {}
         }
     }
