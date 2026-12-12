@@ -177,6 +177,8 @@ const buildBoxes = () => {
     const openDrumBell = PluginDevices.createInstrument(boxGraph, "OpenDrumBellDeviceBox", UUID.generate(), box => box.host.refer(openDrumBellUnit.input))
     const openDrumPercUnit = createUnit(99)
     const openDrumPerc = PluginDevices.createInstrument(boxGraph, "OpenDrumPercDeviceBox", UUID.generate(), box => box.host.refer(openDrumPercUnit.input))
+    const openDrumTambourineUnit = createUnit(100)
+    const openDrumTambourine = PluginDevices.createInstrument(boxGraph, "OpenDrumTambourineDeviceBox", UUID.generate(), box => box.host.refer(openDrumTambourineUnit.input))
     const nano = PluginDevices.createInstrument(boxGraph, "NanoDeviceBox", UUID.generate(), box => box.host.refer(nanoUnit.input))
     const samplerUnit = createUnit(40)
     const sampler = PluginDevices.createInstrument(boxGraph, "SamplerDeviceBox", UUID.generate(), box => box.host.refer(samplerUnit.input))
@@ -211,7 +213,7 @@ const buildBoxes = () => {
     const randomModulator = RandomModulatorBox.create(boxGraph, UUID.generate(), box => {box.collection.refer(rootBox.modulators); box.index.setValue(3)})
     boxGraph.endTransaction()
     return {boxGraph, zeitgeist, werkstatt, spielwerk, apparat, cubed, korpus, guitar, soundfont, compressor, convolver, corrode, crusher, dattorro, delay, fold, gate, maximizer, neuralAmp, revamp, reverb,
-        stereoTool, tidal, vocoder, waveshaper, autotune, arpeggio, pitch, noteFilter, scaleMatrix, chordKeys, euclid, velocity, vaporisateur, neon, tubular, surgeon, openDrumKick, openDrumSnare, openDrumClap, openDrumTom, openDrumRim, openDrumHat, openDrumShaker, openDrumCymbal, openDrumBell, openDrumPerc, nano, sampler, playfieldSample,
+        stereoTool, tidal, vocoder, waveshaper, autotune, arpeggio, pitch, noteFilter, scaleMatrix, chordKeys, euclid, velocity, vaporisateur, neon, tubular, surgeon, openDrumKick, openDrumSnare, openDrumClap, openDrumTom, openDrumRim, openDrumHat, openDrumShaker, openDrumCymbal, openDrumBell, openDrumPerc, openDrumTambourine, nano, sampler, playfieldSample,
         lfoModulator, stepsModulator, macroModulator, randomModulator}
 }
 
@@ -330,6 +332,8 @@ const CASES: ReadonlyArray<DeviceCase> = [
         createAdapter: context => new PluginInstrumentAdapter(context, boxes.openDrumBell), tsOnly: []},
     {name: "opendrum-perc", file: "device_opendrum_perc.wasm",
         createAdapter: context => new PluginInstrumentAdapter(context, boxes.openDrumPerc), tsOnly: []},
+    {name: "opendrum-tambourine", file: "device_opendrum_tambourine.wasm",
+        createAdapter: context => new PluginInstrumentAdapter(context, boxes.openDrumTambourine), tsOnly: []},
     {name: "maximizer", file: "device_maximizer.wasm",
         createAdapter: context => new PluginAudioEffectAdapter(context, boxes.maximizer), tsOnly: []},
     {name: "nano", file: "device_nano.wasm",

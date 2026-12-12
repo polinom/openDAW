@@ -19,6 +19,7 @@ mod rim;
 mod tom;
 mod clap;
 mod snare;
+mod tambourine;
 
 /// The play mode of a choice index: Mono, Poly, Gate.
 fn play(value: f32) -> Play {

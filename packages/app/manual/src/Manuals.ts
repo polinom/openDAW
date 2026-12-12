@@ -132,6 +132,7 @@ export const Manuals: ReadonlyArray<Manual> = [
                     {type: "page", label: "openDrum Bell", path: "/manuals/devices/instruments/opendrum-bell", icon: IconSymbol.OpenDrum},
                     {type: "page", label: "openDrum Cymbal", path: "/manuals/devices/instruments/opendrum-cymbal", icon: IconSymbol.OpenDrum},
                     {type: "page", label: "openDrum Shaker", path: "/manuals/devices/instruments/opendrum-shaker", icon: IconSymbol.OpenDrum},
+                    {type: "page", label: "openDrum Tambourine", path: "/manuals/devices/instruments/opendrum-tambourine", icon: IconSymbol.OpenDrum},
                     {type: "page", label: "openDrum Hat", path: "/manuals/devices/instruments/opendrum-hat", icon: IconSymbol.OpenDrum},
                     {type: "page", label: "openDrum Rim", path: "/manuals/devices/instruments/opendrum-rim", icon: IconSymbol.OpenDrum},
                     {type: "page", label: "openDrum Tom", path: "/manuals/devices/instruments/opendrum-tom", icon: IconSymbol.OpenDrum},

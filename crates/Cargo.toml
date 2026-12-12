@@ -126,3 +126,5 @@ opt-level = 3
 opt-level = 3
 [profile.release.package.device-opendrum-snare]
 opt-level = 3
+[profile.release.package.device-opendrum-tambourine]
+opt-level = 3

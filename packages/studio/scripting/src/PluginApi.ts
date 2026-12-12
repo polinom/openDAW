@@ -1140,6 +1140,37 @@ export interface OpenDrumSnare extends Instrument {
 }
 
 /**
+ * Tambourines from jingles that collide at random, struck, shaken or rolled, with or without a head
+ * @group Instruments
+ */
+export interface OpenDrumTambourine extends Instrument {
+    /** Always "OpenDrumTambourine" */
+    readonly key: "OpenDrumTambourine"
+    /** Tune (0.5 to 2) */
+    tune: float
+    /** Density (0.0 to 1.0) */
+    density: unitValue
+    /** Ring in seconds (0.02 to 1.5) */
+    ring: float
+    /** Bright (0.0 to 1.0) */
+    bright: unitValue
+    /** Swell in seconds (0 to 0.2) */
+    swell: float
+    /** Shake in seconds (0.01 to 2) */
+    shake: float
+    /** Head (0.0 to 1.0) */
+    head: unitValue
+    /** Volume in dB (-36 to 6) */
+    volume: float
+    /** Velocity (0.0 to 1.0) */
+    velocity: unitValue
+    /** Mode (0-2): Mono, Poly, Gate */
+    play: 0 | 1 | 2
+    /** Pan (-1.0 to 1.0, default 0.0) */
+    panning: bipolar
+}
+
+/**
  * Synthesized toms, congas and bongos: a tuned body with layers above and below and a band of noise
  * @group Instruments
  */
@@ -2248,6 +2279,8 @@ export interface PluginInstruments {
     "OpenDrumShaker": OpenDrumShaker
     /** {@link OpenDrumSnare} */
     "OpenDrumSnare": OpenDrumSnare
+    /** {@link OpenDrumTambourine} */
+    "OpenDrumTambourine": OpenDrumTambourine
     /** {@link OpenDrumTom} */
     "OpenDrumTom": OpenDrumTom
     /** {@link Sampler} */

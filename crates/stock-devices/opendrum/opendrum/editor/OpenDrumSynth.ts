@@ -10,12 +10,12 @@ export namespace OpenDrumSynth {
 
     // What the display's pitch curve follows: the pitch falls by Pitch (and Drift) over Sweep.
     export type Contour = { readonly pitch: number, readonly sweep: number, readonly drift?: number }
-    const Engines = ["kick", "snare", "clap", "tom", "rim", "hat", "cymbal", "shaker", "bell", "perc"] as const
+    const Engines = ["kick", "snare", "clap", "tom", "rim", "hat", "cymbal", "shaker", "bell", "perc", "tambourine"] as const
     export type Engine = typeof Engines[number]
     // the seconds each display shows, fixed so automation never rescales it
     const Spans: Record<Engine, number> = {
         kick: 1.0, snare: 0.5, clap: 0.5, tom: 0.5, rim: 0.125, hat: 0.5, cymbal: 1.0, shaker: 0.125, bell: 0.5,
-        perc: 0.5
+        perc: 0.5, tambourine: 0.5
     }
     // What to render: the engine, its values in box key order, and the curves to draw.
     export type Request = {
@@ -85,7 +85,7 @@ export namespace OpenDrumSynth {
     // Starts a worker of its own for the caller, a device editor.
     export const start = async ({wasmWorker}: PluginEditorContext): Promise<Renderer> => {
         const worker = wasmWorker(ModuleFile)
-        const counted = await worker.call("param_counts", new ArrayBuffer(0), {maxResultBytes: 40})
+        const counted = await worker.call("param_counts", new ArrayBuffer(0), {maxResultBytes: Engines.length * 4})
             .catch((error: unknown) => {
                 worker.terminate()
                 return Promise.reject(error)

@@ -43,4 +43,5 @@ pub mod perc;
 pub mod rim;
 pub mod shaker;
 pub mod snare;
+pub mod tambourine;
 pub mod tom;

@@ -510,6 +510,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "device-opendrum-tambourine"
+version = "0.0.0"
+dependencies = [
+ "opendrum",
+ "opendrum-device",
+]
+
+[[package]]
 name = "device-opendrum-tom"
 version = "0.0.0"
 dependencies = [

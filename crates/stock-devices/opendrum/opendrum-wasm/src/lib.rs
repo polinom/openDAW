@@ -4,7 +4,7 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 use opendrum::{bell::Bell, clap::Clap, cymbal::Cymbal, hat::Hat, kick::Kick, perc::Perc, rim::Rim};
-use opendrum::{shaker::Shaker, snare::Snare, tom::Tom};
+use opendrum::{shaker::Shaker, snare::Snare, tambourine::Tambourine, tom::Tom};
 use opendrum_device::Engine;
 
 // the display plays every hit at full velocity, the key at 60
@@ -29,11 +29,13 @@ pub extern "C" fn alloc(length: usize) -> *mut u8 {
     pointer
 }
 
-/// Writes how many values each engine reads (kick, snare, clap, tom, rim, hat, cymbal, shaker, bell, perc) as i32.
+/// Writes how many values each engine reads (kick, snare, clap, tom, rim, hat, cymbal, shaker, bell, perc,
+/// tambourine) as i32.
 #[no_mangle]
 pub extern "C" fn param_counts(_input: *const u8, _length: usize, output: *mut u8, capacity: usize) -> i32 {
     let counts = [Kick::PARAMS.len(), Snare::PARAMS.len(), Clap::PARAMS.len(), Tom::PARAMS.len(), Rim::PARAMS.len(),
-        Hat::PARAMS.len(), Cymbal::PARAMS.len(), Shaker::PARAMS.len(), Bell::PARAMS.len(), Perc::PARAMS.len()];
+        Hat::PARAMS.len(), Cymbal::PARAMS.len(), Shaker::PARAMS.len(), Bell::PARAMS.len(), Perc::PARAMS.len(),
+        Tambourine::PARAMS.len()];
     if capacity < counts.len() * 4 {return TOO_SMALL;}
     let output = unsafe { core::slice::from_raw_parts_mut(output.cast::<i32>(), counts.len()) };
     output.iter_mut().zip(counts).for_each(|(value, count)| *value = count as i32);
@@ -101,3 +103,4 @@ hit_export!(cymbal, Cymbal);
 hit_export!(shaker, Shaker);
 hit_export!(bell, Bell);
 hit_export!(perc, Perc);
+hit_export!(tambourine, Tambourine);

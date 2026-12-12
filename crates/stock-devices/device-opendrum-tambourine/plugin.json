@@ -1,0 +1,21 @@
+{
+    "id": "opendaw.opendrum-tambourine",
+    "key": "OpenDrumTambourine",
+    "version": "1.0.0",
+    "kind": "instrument",
+    "name": "openDrum Tambourine",
+    "icon": "OpenDrum",
+    "brief": "Synthesized Tambourine",
+    "description": "Tambourines from jingles that collide at random, struck, shaken or rolled, with or without a head",
+    "manual": "manuals/devices/instruments/opendrum-tambourine",
+    "tags": [
+        "drums",
+        "synth"
+    ],
+    "boxType": "OpenDrumTambourineDeviceBox",
+    "module": "device_opendrum_tambourine.wasm",
+    "editor": "editor.js",
+    "editorWorkers": [
+        "opendrum_wasm.wasm"
+    ]
+}

@@ -10,6 +10,7 @@ use opendrum::perc::{Perc, PercParams};
 use opendrum::rim::{Rim, RimParams};
 use opendrum::shaker::{Shaker, ShakerParams};
 use opendrum::snare::{Snare, SnareParams};
+use opendrum::tambourine::{Tambourine, TambourineParams};
 use opendrum::tom::{Tom, TomParams};
 
 const RATE: f32 = 48_000.0;
@@ -60,3 +61,5 @@ gate!(shaker, Shaker, ShakerParams, |hit, values| hit.note_on(1, 1.0, 0.0, &valu
 gate!(cymbal, Cymbal, CymbalParams, |hit, values| hit.note_on(1, 1.0, 0.0, &values), |out| hit.process(&values, out));
 gate!(bell, Bell, BellParams, |hit, values| hit.note_on(1, 1.0, 0.0, &values), |out| hit.process(&values, out));
 gate!(perc, Perc, PercParams, |hit, values| hit.note_on(1, 1.0, 0.0, &values), |out| hit.process(&values, out));
+gate!(tambourine, Tambourine, TambourineParams, |hit, values| hit.note_on(1, 1.0, 0.0, &values),
+    |out| hit.process(&values, out));
