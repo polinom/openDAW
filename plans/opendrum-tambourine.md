@@ -48,3 +48,7 @@ Type and Gesture show as drop downs (`menus` in `OpenDrumEditor.Construct`).
 The contact noise hissed under dense collisions, so it is shorter (1.2 ms), lower (1.6) and band-limited to 10 kHz, and
 Muted and Seeds take a third of it. Seeds rings 0.08 of Ring over darker partials, pitched grains instead of noise.
 `no_type_hisses` keeps every Type's spectral flatness under 0.06 (Seeds measured 0.3, Muted 0.05 before).
+
+Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings at least 60 periods of its partial
+(Seeds and Muted would otherwise have no pitch), and Ring starts at 0.05 s, below which even Brass smeared into noise.
+`no_type_hisses` checks both 0.05 s and 0.3 s.

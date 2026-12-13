@@ -87,7 +87,7 @@
                         "mandatory": false
                     },
                     "constraints": {
-                        "min": 0.02,
+                        "min": 0.05,
                         "max": 1.5,
                         "scaling": "exponential"
                     },
@@ -96,7 +96,7 @@
                         "name": "Ring",
                         "unitPrefix": true,
                         "fractionDigits": 1,
-                        "description": "Ring in seconds (0.02 to 1.5)"
+                        "description": "Ring in seconds (0.05 to 1.5)"
                     }
                 },
                 "13": {

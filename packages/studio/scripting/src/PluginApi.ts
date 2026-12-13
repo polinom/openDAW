@@ -1150,7 +1150,7 @@ export interface OpenDrumTambourine extends Instrument {
     tune: float
     /** Density (0.0 to 1.0) */
     density: unitValue
-    /** Ring in seconds (0.02 to 1.5) */
+    /** Ring in seconds (0.05 to 1.5) */
     ring: float
     /** Bright (0.0 to 1.0) */
     bright: unitValue

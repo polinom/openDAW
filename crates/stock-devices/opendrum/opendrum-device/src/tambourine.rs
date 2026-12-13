@@ -7,7 +7,7 @@ impl Engine for Tambourine {
     const PARAMS: &'static [Param] = &[
         Param {key: 10, mapping: Mapping::Exponential(0.5, 2.0)},
         Param {key: 11, mapping: Mapping::Linear(0.0, 1.0)},
-        Param {key: 12, mapping: Mapping::Exponential(0.02, 1.5)},
+        Param {key: 12, mapping: Mapping::Exponential(0.05, 1.5)},
         Param {key: 13, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 14, mapping: Mapping::Linear(0.0, 0.2)},
         Param {key: 15, mapping: Mapping::Exponential(0.01, 2.0)},

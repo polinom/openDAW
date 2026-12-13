@@ -62,6 +62,8 @@ const PAIRS: usize = 4;
 const STROKE_BACK: f32 = 0.75;
 // a stroke's collisions fade over this part of its period
 const STROKE_FADE: f32 = 0.3;
+// a jingle rings at least this many periods, shorter it has no pitch and hisses
+const MIN_CYCLES: f32 = 60.0;
 // collisions per second at full energy, Density 0 to 1
 const RATE_MIN: f32 = 60.0;
 const RATE_MAX: f32 = 2400.0;
@@ -209,9 +211,11 @@ impl Voice {
         let jingle = params.kind.jingle();
         for (pair, detunes) in self.jingles.iter_mut().zip(self.detune.iter()) {
             for ((mode, partial), detune) in pair.iter_mut().zip(jingle.partials.iter()).zip(detunes.iter()) {
-                let ring = params.ring * jingle.ring * libm::sqrtf(jingle.partials[0] / partial);
+                let frequency = partial * scale * detune;
+                let ring = (params.ring * jingle.ring * libm::sqrtf(jingle.partials[0] / partial))
+                    .max(MIN_CYCLES / frequency);
                 let (y1, y2) = (mode.y1, mode.y2);
-                mode.tune(partial * scale * detune, ring, sample_rate);
+                mode.tune(frequency, ring, sample_rate);
                 (mode.y1, mode.y2) = (y1, y2);
             }
         }
@@ -404,7 +408,7 @@ mod tests {
 
     #[test]
     fn every_parameter_extreme_stays_finite_and_bounded() {
-        let low = TambourineParams {tune: 0.5, density: 0.0, ring: 0.02, bright: 0.0, swell: 0.0, shake: 0.01,
+        let low = TambourineParams {tune: 0.5, density: 0.0, ring: 0.05, bright: 0.0, swell: 0.0, shake: 0.01,
             head: 0.0, volume: -36.0, velocity: 0.0, play: Play::Mono, rate: 2.0, spread: 0.0, click: 0.0,
             strike: 0.0, ..TambourineParams::default()};
         let high = TambourineParams {tune: 2.0, density: 1.0, ring: 1.5, bright: 1.0, swell: 0.2, shake: 2.0,
@@ -489,11 +493,13 @@ mod tests {
     #[test]
     fn no_type_hisses() {
         for kind in KINDS {
-            let params = TambourineParams {kind, shake: 0.5, head: 0.0, ..TambourineParams::default()};
-            let samples = render(&mut Tambourine::new(RATE), &params, 0.3);
-            // Seeds measured 0.3 and Muted 0.05 when they hissed
-            let flat = flatness(&samples[6000..]);
-            assert!(flat < 0.06, "{kind:?} flatness {flat}");
+            // the shortest Ring hissed (0.12 to 0.21) and so did Seeds and Muted at any Ring (0.3 and 0.05)
+            for ring in [0.05, 0.3] {
+                let params = TambourineParams {kind, ring, shake: 0.5, head: 0.0, ..TambourineParams::default()};
+                let samples = render(&mut Tambourine::new(RATE), &params, 0.3);
+                let flat = flatness(&samples[6000..]);
+                assert!(flat < 0.06, "{kind:?} at Ring {ring} flatness {flat}");
+            }
         }
     }
 
