@@ -51,9 +51,9 @@ const JINGLES: [Jingle; 5] = [
     Jingle {partials: [3150.0, 5270.0, 7480.0, 9830.0, 12400.0, 15200.0], levels: [0.5, 0.75, 1.0, 0.9, 0.7, 0.5],
         ring: 1.6, click: 0.8, rate: 1.0, gain: 0.9},
     Jingle {partials: [2350.0, 3920.0, 5600.0, 8100.0, 10500.0, 12900.0], levels: [1.0, 0.7, 0.5, 0.25, 0.12, 0.06],
-        ring: 0.12, click: 1.3, rate: 1.0, gain: 1.6},
-    Jingle {partials: [2700.0, 4100.0, 5600.0, 7300.0, 9400.0, 12100.0], levels: [0.6, 0.9, 1.0, 0.9, 0.7, 0.5],
-        ring: 0.006, click: 1.6, rate: 1.6, gain: 1.5},
+        ring: 0.15, click: 0.35, rate: 1.0, gain: 1.6},
+    Jingle {partials: [2700.0, 4100.0, 5600.0, 7300.0, 9400.0, 12100.0], levels: [1.0, 0.9, 0.7, 0.45, 0.25, 0.12],
+        ring: 0.08, click: 0.3, rate: 0.9, gain: 1.4},
     Jingle {partials: [1850.0, 3020.0, 4460.0, 5910.0, 7720.0, 9930.0], levels: [1.0, 0.6, 0.8, 0.5, 0.4, 0.25],
         ring: 2.0, click: 0.6, rate: 0.8, gain: 0.9}
 ];
@@ -71,16 +71,16 @@ const HEAD_RINGS: [f32; 2] = [0.11, 0.06];
 const SLAP_DECAY: f32 = 0.006;
 const SLAP_TOP: f32 = 1800.0;
 const CLICK_LOW: f32 = 3500.0;
-const CLICK_HIGH: f32 = 14000.0;
+const CLICK_HIGH: f32 = 10000.0;
 // a contact is a burst of noise this long
-const CLICK_DECAY: f32 = 0.0025;
+const CLICK_DECAY: f32 = 0.0012;
 // collisions that pile up in the ringing jingles are turned down by this power of their overlap
 const PILE_UP: f32 = 0.35;
 // Bright tilts the partials by this exponent over the lowest one
 const TILT_RANGE: f32 = 1.2;
 const OUTPUT_GAIN: f32 = 0.3;
 const HEAD_GAIN: f32 = 1.6;
-const CLICK_GAIN: f32 = 2.2;
+const CLICK_GAIN: f32 = 1.6;
 const ENERGY_FLOOR: f32 = 0.0005;
 const RING_FLOOR: f32 = 0.00002;
 // in Gate a hit ends this fast when its note ends
@@ -463,6 +463,38 @@ mod tests {
         let samples = render(&mut Tambourine::new(RATE), &params, 0.2);
         let swirl = render(&mut Tambourine::new(RATE), &TambourineParams {gesture: Gesture::Swirl, ..params}, 0.2);
         assert!(window(&samples, 0.0, 5.0) > window(&swirl, 0.0, 5.0) * 1.5, "a swirl starts softly");
+    }
+
+    // geometric over arithmetic mean of a Hann windowed spectrum: 1 for white noise, near 0 for partials
+    fn flatness(samples: &[f32]) -> f32 {
+        let size = 1024;
+        let (mut logs, mut sum) = (0.0f64, 0.0f64);
+        let bins = 8..size / 2;
+        for bin in bins.clone() {
+            let (mut real, mut imaginary) = (0.0f64, 0.0f64);
+            for (index, value) in samples[..size].iter().enumerate() {
+                let hann = 0.5 - 0.5 * (core::f64::consts::TAU * index as f64 / size as f64).cos();
+                let phase = core::f64::consts::TAU * (bin * index) as f64 / size as f64;
+                real += *value as f64 * hann * phase.cos();
+                imaginary -= *value as f64 * hann * phase.sin();
+            }
+            let power = real * real + imaginary * imaginary + 1e-20;
+            logs += power.ln();
+            sum += power;
+        }
+        let count = bins.len() as f64;
+        ((logs / count).exp() / (sum / count)) as f32
+    }
+
+    #[test]
+    fn no_type_hisses() {
+        for kind in KINDS {
+            let params = TambourineParams {kind, shake: 0.5, head: 0.0, ..TambourineParams::default()};
+            let samples = render(&mut Tambourine::new(RATE), &params, 0.3);
+            // Seeds measured 0.3 and Muted 0.05 when they hissed
+            let flat = flatness(&samples[6000..]);
+            assert!(flat < 0.06, "{kind:?} flatness {flat}");
+        }
     }
 
     #[test]

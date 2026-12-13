@@ -1,5 +1,5 @@
 import css from "./OpenDrumEditor.sass?inline"
-import {EmptyExec, Func, int, Option, Terminable} from "@opendaw/lib-std"
+import {EmptyExec, Func, int, isDefined, Option, Terminable} from "@opendaw/lib-std"
 import {createElement} from "@opendaw/lib-jsx"
 import {deferNextFrame, Events, Html} from "@opendaw/lib-dom"
 import type {PluginEditorContext} from "@opendaw/studio-adapters"
@@ -27,21 +27,27 @@ export namespace OpenDrumEditor {
         readonly engine: OpenDrumSynth.Engine
         readonly contour?: Func<Value, OpenDrumSynth.Contour>
         readonly sections: ReadonlyArray<Section>
+        // choice parameters shown as a drop down with these names
+        readonly menus?: Readonly<Record<string, ReadonlyArray<string>>>
     }
 
     // an openDrum instrument's controls: the hit's picture, which plays the hit when pressed, and its sections
-    export const create = (context: PluginEditorContext, {engine, contour, sections}: Construct): HTMLElement => {
+    export const create = (context: PluginEditorContext, {engine, contour, sections, menus}: Construct): HTMLElement => {
         const {lifecycle, parameters, ui, project, theme} = context
         const factory = DefaultFactory.of(context)
         // "Noise Decay" shows as "Decay" under NOISE
         const shortName = (name: string, title: string): string =>
             name.toLowerCase().startsWith(`${title.toLowerCase()} `) ? name.slice(title.length + 1) : name
-        const controlOf = (parameter: PluginEditorContext.Parameter<number>, title: string, column: int, row: int) => (
-            <div className={Html.buildClassList("control", `column-${column}`, `row-${row}`)}>
-                <h3>{shortName(parameter.name, title)}</h3>
-                {factory.parameterLabel(parameter)}
-            </div>
-        )
+        const controlOf = (parameter: PluginEditorContext.Parameter<number>, name: string, title: string, column: int,
+                           row: int) => {
+            const names = menus?.[name]
+            return (
+                <div className={Html.buildClassList("control", `column-${column}`, `row-${row}`, isDefined(names) && "menu")}>
+                    <h3>{shortName(parameter.name, title)}</h3>
+                    {isDefined(names) ? factory.parameterDropDown(parameter, names) : factory.parameterLabel(parameter)}
+                </div>
+            )
+        }
         const groups: Array<Element> = []
         const all: Array<PluginEditorContext.Parameter<number>> = []
         const keys: Map<PluginEditorContext.Parameter<number>, int> = new Map()
@@ -52,7 +58,7 @@ export namespace OpenDrumEditor {
                 const parameter = parameters.number(name)
                 all.push(parameter)
                 keys.set(parameter, parameters.key(name))
-                groups.push(controlOf(parameter, title, column + offset, row))
+                groups.push(controlOf(parameter, name, title, column + offset, row))
             }))
             return column + columns.length
         }, 0)

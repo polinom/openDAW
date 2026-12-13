@@ -43,4 +43,8 @@ Six more values (box keys 21 to 26, Pan stays at key 20 and is not the last valu
 3. **Spread** (0 to 0.2, the 0.07 of the first sound), **Click** (the contact, Bright no longer sets it, 0.5 is the
    first sound) and **Strike** (the level of every stroke).
 
-The defaults (Brass, Hit, Spread 0.07, Click 0.5, Strike 1) render exactly what the first version rendered.
+Type and Gesture show as drop downs (`menus` in `OpenDrumEditor.Construct`).
+
+The contact noise hissed under dense collisions, so it is shorter (1.2 ms), lower (1.6) and band-limited to 10 kHz, and
+Muted and Seeds take a third of it. Seeds rings 0.08 of Ring over darker partials, pitched grains instead of noise.
+`no_type_hisses` keeps every Type's spectral flatness under 0.06 (Seeds measured 0.3, Muted 0.05 before).
