@@ -52,3 +52,9 @@ Muted and Seeds take a third of it. Seeds rings 0.08 of Ring over darker partial
 Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings at least 60 periods of its partial
 (Seeds and Muted would otherwise have no pitch), and Ring starts at 0.05 s, below which even Brass smeared into noise.
 `no_type_hisses` checks both 0.05 s and 0.3 s.
+
+## Merged second round
+
+1. Types Bronze, Wood and Beads and the gesture Triplet (three strokes, each 0.75 of the one before) are appended, so
+   the indices of the first five types and four gestures stay.
+2. **Head Tune** (key 27, 0.5 to 2) scales the skin's modes, **Curve** (key 28) shapes the fade of the shake.

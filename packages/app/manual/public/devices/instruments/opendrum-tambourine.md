@@ -26,6 +26,7 @@ Example uses:
 4. A small, bright headless tambourine: Tune up, Bright up, Head at 0
 5. A shaker: Type Seeds, Gesture Shake, Head at 0
 6. Sleigh bells: Type Sleigh, Gesture Roll, a long Shake
+7. A cabasa: Type Beads, Gesture Triplet, Head at 0
 
 ---
 
@@ -37,12 +38,16 @@ Example uses:
     3. **Muted**: taped or damped jingles, short and dull.
     4. **Seeds**: grains that rattle without ringing, a shaker or a maraca.
     5. **Sleigh**: lower, longer ringing sleigh bells.
+    6. **Bronze**: lower and darker jingles.
+    7. **Wood**: dry wooden rattles.
+    8. **Beads**: plastic beads like a cabasa, between Seeds and Wood.
 2. **Tune**: the pitch of the jingles, from large and dark to small and bright.
 3. **Ring**: how long a jingle rings after a collision, the higher partials ring shorter.
 4. **Bright**: the balance of high against low partials.
 5. **Spread**: how far the jingles are detuned from each other, from one clean pitch to a wide shimmer.
 6. **Click**: the level of the contact noise when the jingles collide.
 7. **Head**: the level of the skin's thump. 0 is a headless tambourine.
+8. **Head Tune**: the pitch of the skin.
 
 ---
 
@@ -53,12 +58,14 @@ Example uses:
     2. **Shake**: a stroke out and a softer stroke back.
     3. **Roll**: strokes that go on at Rate for as long as the shake lasts.
     4. **Swirl**: a circular motion, the collisions swell and ebb at Rate without strokes.
-2. **Rate**: the strokes per second of Shake, Roll and Swirl.
+    5. **Triplet**: three strokes, each softer than the one before.
+2. **Rate**: the strokes per second of Shake, Roll, Swirl and Triplet.
 3. **Density**: how often the jingles collide, from a few rattles to a dense roll.
 4. **Strike**: how hard each stroke rings every jingle at once. Lower it for a softer, grainier sound.
 5. **Swell**: how long the collisions build up before they fade. At 0 the hit starts with a strike, longer values
    soften the strike into a shake.
 6. **Shake**: how long the jingles keep colliding.
+7. **Curve**: the shape of the fade, from a fast drop with a tail to a straight fall.
 
 ---
 

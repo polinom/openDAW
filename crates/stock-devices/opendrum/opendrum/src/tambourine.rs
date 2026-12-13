@@ -15,11 +15,14 @@ pub const VOICES: usize = 8;
 
 /// What the jingles are made of.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Kind {Brass, Steel, Muted, Seeds, Sleigh}
+pub enum Kind {Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads}
 
 impl Kind {
     pub fn of(value: f32) -> Self {
-        match value as i32 {1 => Kind::Steel, 2 => Kind::Muted, 3 => Kind::Seeds, 4 => Kind::Sleigh, _ => Kind::Brass}
+        match value as i32 {
+            1 => Kind::Steel, 2 => Kind::Muted, 3 => Kind::Seeds, 4 => Kind::Sleigh, 5 => Kind::Bronze, 6 => Kind::Wood,
+            7 => Kind::Beads, _ => Kind::Brass
+        }
     }
 
     fn jingle(self) -> &'static Jingle {&JINGLES[self as usize]}
@@ -27,11 +30,13 @@ impl Kind {
 
 /// How the tambourine moves after the note starts.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Gesture {Hit, Shake, Roll, Swirl}
+pub enum Gesture {Hit, Shake, Roll, Swirl, Triplet}
 
 impl Gesture {
     pub fn of(value: f32) -> Self {
-        match value as i32 {1 => Gesture::Shake, 2 => Gesture::Roll, 3 => Gesture::Swirl, _ => Gesture::Hit}
+        match value as i32 {
+            1 => Gesture::Shake, 2 => Gesture::Roll, 3 => Gesture::Swirl, 4 => Gesture::Triplet, _ => Gesture::Hit
+        }
     }
 }
 
@@ -45,7 +50,7 @@ struct Jingle {
     gain: f32
 }
 
-const JINGLES: [Jingle; 5] = [
+const JINGLES: [Jingle; 8] = [
     Jingle {partials: [2350.0, 3920.0, 5600.0, 8100.0, 10500.0, 12900.0], levels: [0.7, 0.55, 1.0, 0.8, 0.55, 0.4],
         ring: 1.0, click: 1.0, rate: 1.0, gain: 1.0},
     Jingle {partials: [3150.0, 5270.0, 7480.0, 9830.0, 12400.0, 15200.0], levels: [0.5, 0.75, 1.0, 0.9, 0.7, 0.5],
@@ -55,7 +60,13 @@ const JINGLES: [Jingle; 5] = [
     Jingle {partials: [2700.0, 4100.0, 5600.0, 7300.0, 9400.0, 12100.0], levels: [1.0, 0.9, 0.7, 0.45, 0.25, 0.12],
         ring: 0.08, click: 0.3, rate: 0.9, gain: 1.4},
     Jingle {partials: [1850.0, 3020.0, 4460.0, 5910.0, 7720.0, 9930.0], levels: [1.0, 0.6, 0.8, 0.5, 0.4, 0.25],
-        ring: 2.0, click: 0.6, rate: 0.8, gain: 0.9}
+        ring: 2.0, click: 0.6, rate: 0.8, gain: 0.9},
+    Jingle {partials: [1650.0, 2800.0, 4100.0, 5900.0, 7800.0, 9900.0], levels: [1.0, 0.8, 0.8, 0.55, 0.4, 0.25],
+        ring: 0.75, click: 0.7, rate: 1.0, gain: 1.0},
+    Jingle {partials: [900.0, 1650.0, 2600.0, 3700.0, 5200.0, 7100.0], levels: [1.0, 0.8, 0.6, 0.45, 0.3, 0.2],
+        ring: 0.06, click: 0.5, rate: 1.2, gain: 1.6},
+    Jingle {partials: [1900.0, 3300.0, 4800.0, 6600.0, 8800.0, 11500.0], levels: [1.0, 0.9, 0.75, 0.5, 0.3, 0.15],
+        ring: 0.1, click: 0.35, rate: 1.0, gain: 1.5}
 ];
 const PAIRS: usize = 4;
 // a stroke back is this much weaker than a stroke out
@@ -107,7 +118,9 @@ pub struct TambourineParams {
     pub rate: f32,
     pub spread: f32,
     pub click: f32,
-    pub strike: f32
+    pub strike: f32,
+    pub head_tune: f32,
+    pub curve: f32
 }
 
 impl Default for TambourineParams {
@@ -115,7 +128,7 @@ impl Default for TambourineParams {
         Self {
             tune: 1.0, density: 0.45, ring: 0.3, bright: 0.5, swell: 0.0, shake: 0.18, head: 0.2,
             volume: 0.0, velocity: 0.5, play: Play::Mono, kind: Kind::Brass, gesture: Gesture::Hit, rate: 8.0,
-            spread: 0.07, click: 0.5, strike: 1.0
+            spread: 0.07, click: 0.5, strike: 1.0, head_tune: 1.0, curve: 0.0
         }
     }
 }
@@ -202,6 +215,7 @@ impl Voice {
         self.strike = params.strike.max(0.0) * gesture / ((1.0 + swell * 100.0) * PAIRS as f32);
         self.head_level = params.head.clamp(0.0, 1.0);
         self.energy.set(swell, 0.0, params.shake.max(0.005), sample_rate);
+        self.energy.set_curve(params.curve);
         self.energy.set_floor(ENERGY_FLOOR);
         self.energy.trigger(1.0);
     }
@@ -221,7 +235,7 @@ impl Voice {
         }
         for ((mode, frequency), ring) in self.head.iter_mut().zip(HEAD_MODES.iter()).zip(HEAD_RINGS.iter()) {
             let (y1, y2) = (mode.y1, mode.y2);
-            mode.tune(frequency * scale, *ring, sample_rate);
+            mode.tune(frequency * scale * params.head_tune, *ring, sample_rate);
             (mode.y1, mode.y2) = (y1, y2);
         }
     }
@@ -235,10 +249,14 @@ impl Voice {
         let motion = match shape.gesture {
             Gesture::Hit => 1.0,
             Gesture::Swirl => 0.6 + 0.4 * libm::sinf(since as f32 * shape.swirl),
-            Gesture::Shake | Gesture::Roll => {
+            Gesture::Shake | Gesture::Roll | Gesture::Triplet => {
                 let count = since / shape.period;
-                if since % shape.period == 0 && (shape.gesture == Gesture::Roll || count < 2) {
-                    self.pulse = if count % 2 == 0 {1.0} else {STROKE_BACK};
+                let strokes = match shape.gesture {Gesture::Shake => 2, Gesture::Triplet => 3, _ => u32::MAX};
+                if since % shape.period == 0 && count < strokes {
+                    self.pulse = match shape.gesture {
+                        Gesture::Triplet => libm::powf(STROKE_BACK, count as f32),
+                        _ => if count % 2 == 0 {1.0} else {STROKE_BACK}
+                    };
                     stroke = since > 0;
                 }
                 let pulse = self.pulse;
@@ -375,8 +393,9 @@ mod tests {
     use super::*;
 
     const RATE: f32 = 48_000.0;
-    const KINDS: [Kind; 5] = [Kind::Brass, Kind::Steel, Kind::Muted, Kind::Seeds, Kind::Sleigh];
-    const GESTURES: [Gesture; 4] = [Gesture::Hit, Gesture::Shake, Gesture::Roll, Gesture::Swirl];
+    const KINDS: [Kind; 8] = [Kind::Brass, Kind::Steel, Kind::Muted, Kind::Seeds, Kind::Sleigh, Kind::Bronze, Kind::Wood,
+        Kind::Beads];
+    const GESTURES: [Gesture; 5] = [Gesture::Hit, Gesture::Shake, Gesture::Roll, Gesture::Swirl, Gesture::Triplet];
 
     fn render(tambourine: &mut Tambourine, params: &TambourineParams, seconds: f32) -> Vec<f32> {
         tambourine.note_on(1, 1.0, 0.0, params);
@@ -410,10 +429,10 @@ mod tests {
     fn every_parameter_extreme_stays_finite_and_bounded() {
         let low = TambourineParams {tune: 0.5, density: 0.0, ring: 0.05, bright: 0.0, swell: 0.0, shake: 0.01,
             head: 0.0, volume: -36.0, velocity: 0.0, play: Play::Mono, rate: 2.0, spread: 0.0, click: 0.0,
-            strike: 0.0, ..TambourineParams::default()};
+            strike: 0.0, head_tune: 0.5, curve: -1.0, ..TambourineParams::default()};
         let high = TambourineParams {tune: 2.0, density: 1.0, ring: 1.5, bright: 1.0, swell: 0.2, shake: 2.0,
             head: 1.0, volume: 0.0, velocity: 1.0, play: Play::Poly, rate: 30.0, spread: 0.2, click: 1.0,
-            strike: 1.0, ..TambourineParams::default()};
+            strike: 1.0, head_tune: 2.0, curve: 1.0, ..TambourineParams::default()};
         for kind in KINDS {
             for gesture in GESTURES {
                 for params in [low, high, TambourineParams::default()] {
@@ -547,5 +566,38 @@ mod tests {
         let second = render(&mut tambourine, &params, 0.3);
         assert_ne!(first, second);
         assert_eq!(first, render(&mut Tambourine::new(RATE), &params, 0.3), "a fresh engine repeats exactly");
+    }
+
+    #[test]
+    fn a_triplet_strikes_three_times() {
+        let params = TambourineParams {shake: 1.0, rate: 8.0, head: 0.0, ..TambourineParams::default()};
+        let triplet = render(&mut Tambourine::new(RATE), &TambourineParams {gesture: Gesture::Triplet, ..params}, 0.8);
+        let roll = render(&mut Tambourine::new(RATE), &TambourineParams {gesture: Gesture::Roll, ..params}, 0.8);
+        assert!(window(&triplet, 250.0, 20.0) > window(&triplet, 230.0, 15.0) * 1.5, "a third stroke at 250 ms");
+        assert!(window(&roll, 375.0, 20.0) > window(&triplet, 375.0, 20.0) * 2.0, "but no fourth");
+    }
+
+    #[test]
+    fn every_type_sits_near_brass() {
+        let level = |kind: Kind| {
+            let samples = render(&mut Tambourine::new(RATE), &TambourineParams {kind, ..TambourineParams::default()}, 0.3);
+            window(&samples, 0.0, 100.0)
+        };
+        let brass = level(Kind::Brass);
+        for kind in KINDS {
+            let ratio = level(kind) / brass;
+            assert!(ratio > 0.4 && ratio < 2.5, "{kind:?} {ratio}");
+        }
+    }
+
+    #[test]
+    fn head_tune_lowers_the_skin() {
+        let skin = |head_tune: f32| {
+            let params = TambourineParams {head: 1.0, ring: 0.02, click: 0.0, strike: 0.0, density: 0.0, head_tune,
+                ..TambourineParams::default()};
+            let samples = render(&mut Tambourine::new(RATE), &params, 0.1);
+            samples.windows(2).filter(|pair| (pair[0] < 0.0) != (pair[1] < 0.0)).count()
+        };
+        assert!(skin(0.5) * 3 < skin(1.0) * 2);
     }
 }

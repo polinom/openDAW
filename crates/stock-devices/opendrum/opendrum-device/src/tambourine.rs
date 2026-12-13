@@ -16,12 +16,14 @@ impl Engine for Tambourine {
         Param {key: 18, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 19, mapping: Mapping::Index(3)},
         Param {key: 20, mapping: Mapping::Linear(-1.0, 1.0)},
-        Param {key: 21, mapping: Mapping::Index(5)},
-        Param {key: 22, mapping: Mapping::Index(4)},
+        Param {key: 21, mapping: Mapping::Index(8)},
+        Param {key: 22, mapping: Mapping::Index(5)},
         Param {key: 23, mapping: Mapping::Exponential(2.0, 30.0)},
         Param {key: 24, mapping: Mapping::Linear(0.0, 0.2)},
         Param {key: 25, mapping: Mapping::Linear(0.0, 1.0)},
-        Param {key: 26, mapping: Mapping::Linear(0.0, 1.0)}
+        Param {key: 26, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 27, mapping: Mapping::Exponential(0.5, 2.0)},
+        Param {key: 28, mapping: Mapping::Linear(-1.0, 1.0)}
     ];
 
     const PANNING: usize = 10;
@@ -44,6 +46,8 @@ impl Engine for Tambourine {
             14 => params.spread = value,
             15 => params.click = value,
             16 => params.strike = value,
+            17 => params.head_tune = value,
+            18 => params.curve = value,
             _ => {}
         }
     }

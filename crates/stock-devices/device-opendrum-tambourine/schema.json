@@ -297,7 +297,7 @@
                         "mandatory": false
                     },
                     "constraints": {
-                        "length": 5
+                        "length": 8
                     },
                     "unit": "",
                     "parameter": {
@@ -307,9 +307,12 @@
                             "Steel",
                             "Muted",
                             "Seeds",
-                            "Sleigh"
+                            "Sleigh",
+                            "Bronze",
+                            "Wood",
+                            "Beads"
                         ],
-                        "description": "Type (0-4): Brass, Steel, Muted, Seeds, Sleigh"
+                        "description": "Type (0-7): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads"
                     }
                 },
                 "22": {
@@ -326,7 +329,7 @@
                         "mandatory": false
                     },
                     "constraints": {
-                        "length": 4
+                        "length": 5
                     },
                     "unit": "",
                     "parameter": {
@@ -335,9 +338,10 @@
                             "Hit",
                             "Shake",
                             "Roll",
-                            "Swirl"
+                            "Swirl",
+                            "Triplet"
                         ],
-                        "description": "Gesture (0-3): Hit, Shake, Roll, Swirl"
+                        "description": "Gesture (0-4): Hit, Shake, Roll, Swirl, Triplet"
                     }
                 },
                 "23": {
@@ -428,6 +432,52 @@
                     "parameter": {
                         "name": "Strike",
                         "description": "Strike (0.0 to 1.0)"
+                    }
+                },
+                "27": {
+                    "type": "float32",
+                    "name": "headTune",
+                    "value": 1,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.5,
+                        "max": 2,
+                        "scaling": "exponential"
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Head Tune",
+                        "fractionDigits": 2,
+                        "description": "Head Tune (0.5 to 2)"
+                    }
+                },
+                "28": {
+                    "type": "float32",
+                    "name": "curve",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Curve",
+                        "anchor": 0.5,
+                        "description": "Curve (-1.0 to 1.0)"
                     }
                 }
             }
