@@ -265,6 +265,7 @@
                 "20": {
                     "type": "float32",
                     "name": "panning",
+                    "deprecated": true,
                     "value": 0,
                     "pointerRules": {
                         "accepts": [
@@ -276,12 +277,7 @@
                         "mandatory": false
                     },
                     "constraints": "bipolar",
-                    "unit": "%",
-                    "parameter": {
-                        "name": "Pan",
-                        "anchor": 0.5,
-                        "description": "Pan (-1.0 to 1.0, default 0.0)"
-                    }
+                    "unit": "%"
                 },
                 "21": {
                     "type": "int32",
@@ -478,6 +474,26 @@
                         "name": "Curve",
                         "anchor": 0.5,
                         "description": "Curve (-1.0 to 1.0)"
+                    }
+                },
+                "29": {
+                    "type": "float32",
+                    "name": "width",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Width",
+                        "description": "Width (0.0 to 1.0)"
                     }
                 }
             }

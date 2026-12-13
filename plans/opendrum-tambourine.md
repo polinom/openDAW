@@ -58,3 +58,14 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
 1. Types Bronze, Wood and Beads and the gesture Triplet (three strokes, each 0.75 of the one before) are appended, so
    the indices of the first five types and four gestures stay.
 2. **Head Tune** (key 27, 0.5 to 2) scales the skin's modes, **Curve** (key 28) shapes the fade of the shake.
+
+## Width instead of Pan
+
+1. Igor asked for stereo width instead of Pan, the track already pans. Pan (key 20) is deprecated and not bound, so the
+   device keeps centred gains (`PANNING = usize::MAX`), and **Width** (key 29, 0 to 1, default 0) takes its place.
+2. The four jingle pairs sit at -1, -1/3, 1/3 and 1 times Width, with gains 1 - spot x width and 1 + spot x width, so
+   the mono sum is unchanged. The click and the skin stay centred.
+3. `Engine::process_stereo` renders both sides, by default the mono render on both, the Tambourine overrides it. The
+   display keeps the mono render.
+4. Acceptance: a native test checks that Width spreads the jingles and keeps the mono sum, the render test that at
+   Width 0 both sides match and at 1 they differ.

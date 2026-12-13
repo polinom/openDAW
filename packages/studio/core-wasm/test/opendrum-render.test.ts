@@ -40,7 +40,7 @@ const Devices: Record<string, { install: Install, values: ReadonlyArray<number> 
     perc: {install: (source, unit) => PluginDevices.createInstrument(source, "OpenDrumPercDeviceBox", UUID.generate(), box => box.host.refer(unit.input)),
         values: [120, 1, 0.2, 0.03, 48, 0.02, 0.2, 0, 0, 0, 0, 1, 0, 0]},
     tambourine: {install: (source, unit) => PluginDevices.createInstrument(source, "OpenDrumTambourineDeviceBox", UUID.generate(), box => box.host.refer(unit.input)),
-        values: [1, 0.45, 0.3, 0.5, 0, 0.18, 0.2, 0, 1, 0, 0, 0, 0, 8, 0.07, 0.5, 1, 1, 0]}
+        values: [1, 0.45, 0.3, 0.5, 0, 0.18, 0.2, 0, 1, 0, 0, 0, 8, 0.07, 0.5, 1, 1, 0, 0]}
 }
 
 const render = async (install: Install, notes: ReadonlyArray<Note>, frames: int, channel: 0 | 1 = 0): Promise<Float32Array> => {
@@ -151,6 +151,21 @@ describe("openDrum devices", () => {
         expect(rms(leftOnly, 0, length)).toBe(0)
         const halfRight = await render(install(0.5), notes, length, 0)
         expect(rms(halfRight, 0, length) / rms(centreLeft, 0, length)).toBeCloseTo(0.5, 3)
+    })
+
+    it("tambourine spreads its jingles with Width, at none both sides are the same", async () => {
+        const install = (width: number): Install => (source, unit) =>
+            PluginDevices.createInstrument(source, "OpenDrumTambourineDeviceBox", UUID.generate(), box => {
+                box.host.refer(unit.input)
+                DeviceFields.typed(box, "width", Float32Field).setValue(width)
+            })
+        const length = SAMPLE_RATE / 2
+        const notes = [{position: 0, pitch: 60}]
+        expect(await render(install(0), notes, length, 1)).toEqual(await render(install(0), notes, length, 0))
+        const left = await render(install(1), notes, length, 0)
+        const right = await render(install(1), notes, length, 1)
+        expect(rms(left, 0, length)).toBeGreaterThan(0.001)
+        expect(correlation(left, right)).toBeLessThan(0.9)
     })
 
     it("kick plays every note and transposes by the key against 60", async () => {

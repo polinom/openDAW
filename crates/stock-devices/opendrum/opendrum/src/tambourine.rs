@@ -69,6 +69,8 @@ const JINGLES: [Jingle; 8] = [
         ring: 0.1, click: 0.35, rate: 1.0, gain: 1.5}
 ];
 const PAIRS: usize = 4;
+// where each jingle pair sits at full Width, -1 left to 1 right
+const PAN_SPOTS: [f32; PAIRS] = [-1.0, -0.33, 0.33, 1.0];
 // a stroke back is this much weaker than a stroke out
 const STROKE_BACK: f32 = 0.75;
 // a stroke's collisions fade over this part of its period
@@ -120,7 +122,8 @@ pub struct TambourineParams {
     pub click: f32,
     pub strike: f32,
     pub head_tune: f32,
-    pub curve: f32
+    pub curve: f32,
+    pub width: f32
 }
 
 impl Default for TambourineParams {
@@ -128,7 +131,7 @@ impl Default for TambourineParams {
         Self {
             tune: 1.0, density: 0.45, ring: 0.3, bright: 0.5, swell: 0.0, shake: 0.18, head: 0.2,
             volume: 0.0, velocity: 0.5, play: Play::Mono, kind: Kind::Brass, gesture: Gesture::Hit, rate: 8.0,
-            spread: 0.07, click: 0.5, strike: 1.0, head_tune: 1.0, curve: 0.0
+            spread: 0.07, click: 0.5, strike: 1.0, head_tune: 1.0, curve: 0.0, width: 0.0
         }
     }
 }
@@ -241,7 +244,7 @@ impl Voice {
     }
 
     #[inline]
-    fn render(&mut self, shape: &Shape) -> f32 {
+    fn render(&mut self, shape: &Shape) -> [f32; 2] {
         self.elapsed = self.elapsed.saturating_add(1);
         let energy = self.energy.next();
         let since = self.elapsed - 1;
@@ -282,17 +285,18 @@ impl Voice {
             impulses[pair] += signed;
             contact = contact.max(amplitude);
         }
-        let mut jingles = 0.0;
-        for (pair, impulse) in self.jingles.iter_mut().zip(impulses.iter()) {
-            for (mode, level) in pair.iter_mut().zip(shape.levels.iter()) {
-                jingles += mode.process(*impulse * level);
-            }
+        let mut jingles = [0.0; 2];
+        for ((pair, impulse), gains) in self.jingles.iter_mut().zip(impulses.iter()).zip(shape.pans.iter()) {
+            let ringing = pair.iter_mut().zip(shape.levels.iter())
+                .map(|(mode, level)| mode.process(*impulse * level)).sum::<f32>();
+            jingles[0] += ringing * gains[0];
+            jingles[1] += ringing * gains[1];
         }
         self.contact = (self.contact * shape.click_decay).max(contact);
         let noise = self.random.next() * self.contact;
         let clicked = self.click[0].process(noise, &shape.click[0]).high;
         let clicked = self.click[1].process(clicked, &shape.click[1]).low * shape.click_gain;
-        let mut value = jingles + clicked;
+        let mut value = clicked;
         if self.head_level > 0.0 {
             let strike = if since == 0 || stroke {self.level.min(1.0) * self.head_level * motion} else {0.0};
             let body = self.head.iter_mut().map(|mode| mode.process(strike)).sum::<f32>();
@@ -301,7 +305,8 @@ impl Voice {
         }
         let cut = self.cut.next();
         if self.cut.is_done() || (self.energy.is_idle() && self.ringing() < RING_FLOOR) {self.active = false;}
-        value * self.level * cut
+        let gain = self.level * cut;
+        [(jingles[0] + value) * gain, (jingles[1] + value) * gain]
     }
 
     fn ringing(&self) -> f32 {
@@ -312,6 +317,7 @@ impl Voice {
 // the per block values every voice renders with
 struct Shape {
     gesture: Gesture,
+    pans: [[f32; 2]; PAIRS],
     period: u32,
     pulse_decay: f32,
     swirl: f32,
@@ -348,7 +354,22 @@ impl Tambourine {
         self.voices[index].start(id, hits, strength, transpose, params, sample_rate);
     }
 
+    /// Renders mono, the sum of both sides at half level.
     pub fn process(&mut self, params: &TambourineParams, output: &mut [f32]) {
+        let frames = output.len();
+        self.render(params, frames, |index, left, right| output[index] = (left + right) * 0.5);
+    }
+
+    /// Renders stereo, Width spreads the jingle pairs from the centre to both sides.
+    pub fn process_stereo(&mut self, params: &TambourineParams, left: &mut [f32], right: &mut [f32]) {
+        let frames = left.len().min(right.len());
+        self.render(params, frames, |index, first, second| {
+            left[index] = first;
+            right[index] = second;
+        });
+    }
+
+    fn render<F: FnMut(usize, f32, f32)>(&mut self, params: &TambourineParams, frames: usize, mut write: F) {
         let sample_rate = self.sample_rate;
         let jingle = params.kind.jingle();
         let bright = params.bright.clamp(0.0, 1.0);
@@ -361,8 +382,10 @@ impl Tambourine {
         let per_second = (RATE_MIN + params.density.clamp(0.0, 1.0) * (RATE_MAX - RATE_MIN)) * jingle.rate;
         let overlap = 1.0 + per_second * params.ring.max(0.0) * jingle.ring / 6.91;
         let strokes = params.rate.max(0.1);
+        let width = params.width.clamp(0.0, 1.0);
         let shape = Shape {
             gesture: params.gesture,
+            pans: PAN_SPOTS.map(|spot| [1.0 - spot * width, 1.0 + spot * width]),
             period: ((sample_rate / strokes) as u32).max(1),
             pulse_decay: libm::expf(-strokes / (STROKE_FADE * sample_rate)),
             swirl: core::f32::consts::TAU * strokes / sample_rate,
@@ -377,9 +400,10 @@ impl Tambourine {
         };
         let volume = libm::powf(10.0, params.volume / 20.0) * OUTPUT_GAIN;
         self.voices.iter_mut().filter(|voice| voice.active).for_each(|voice| voice.tune(params, sample_rate));
-        for value in output.iter_mut() {
-            *value = self.voices.iter_mut().filter(|voice| voice.active)
-                .map(|voice| voice.render(&shape)).sum::<f32>() * volume;
+        for index in 0..frames {
+            let [left, right] = self.voices.iter_mut().filter(|voice| voice.active).map(|voice| voice.render(&shape))
+                .fold([0.0, 0.0], |[left, right], [first, second]| [left + first, right + second]);
+            write(index, left * volume, right * volume);
         }
     }
 
@@ -429,10 +453,10 @@ mod tests {
     fn every_parameter_extreme_stays_finite_and_bounded() {
         let low = TambourineParams {tune: 0.5, density: 0.0, ring: 0.05, bright: 0.0, swell: 0.0, shake: 0.01,
             head: 0.0, volume: -36.0, velocity: 0.0, play: Play::Mono, rate: 2.0, spread: 0.0, click: 0.0,
-            strike: 0.0, head_tune: 0.5, curve: -1.0, ..TambourineParams::default()};
+            strike: 0.0, head_tune: 0.5, curve: -1.0, width: 0.0, ..TambourineParams::default()};
         let high = TambourineParams {tune: 2.0, density: 1.0, ring: 1.5, bright: 1.0, swell: 0.2, shake: 2.0,
             head: 1.0, volume: 0.0, velocity: 1.0, play: Play::Poly, rate: 30.0, spread: 0.2, click: 1.0,
-            strike: 1.0, head_tune: 2.0, curve: 1.0, ..TambourineParams::default()};
+            strike: 1.0, head_tune: 2.0, curve: 1.0, width: 1.0, ..TambourineParams::default()};
         for kind in KINDS {
             for gesture in GESTURES {
                 for params in [low, high, TambourineParams::default()] {
@@ -599,5 +623,26 @@ mod tests {
             samples.windows(2).filter(|pair| (pair[0] < 0.0) != (pair[1] < 0.0)).count()
         };
         assert!(skin(0.5) * 3 < skin(1.0) * 2);
+    }
+
+    #[test]
+    fn width_spreads_the_jingles_and_keeps_the_mono_sum() {
+        let render_stereo = |width: f32| {
+            let params = TambourineParams {width, head: 0.0, ..TambourineParams::default()};
+            let mut tambourine = Tambourine::new(RATE);
+            tambourine.note_on(1, 1.0, 0.0, &params);
+            let (mut left, mut right) = (vec![0.0; 14_400], vec![0.0; 14_400]);
+            tambourine.process_stereo(&params, &mut left, &mut right);
+            (left, right)
+        };
+        let (left, right) = render_stereo(0.0);
+        assert_eq!(left, right, "no Width, both sides the same");
+        let (left, right) = render_stereo(1.0);
+        let difference: Vec<f32> = left.iter().zip(right.iter()).map(|(first, second)| first - second).collect();
+        assert!(rms(&difference) > rms(&left) * 0.3, "full Width, the sides differ");
+        let sum: Vec<f32> = left.iter().zip(right.iter()).map(|(first, second)| (first + second) * 0.5).collect();
+        let (centre, _) = render_stereo(0.0);
+        let error: Vec<f32> = sum.iter().zip(centre.iter()).map(|(first, second)| first - second).collect();
+        assert!(rms(&error) < rms(&centre) * 0.001, "the mono sum stays");
     }
 }

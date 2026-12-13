@@ -70,7 +70,7 @@ pub struct Param {
 pub trait Engine: Sized {
     type Params: Copy;
     const PARAMS: &'static [Param];
-    /// The index in `PARAMS` of Pan, which the device applies to the engine's mono output.
+    /// The index in `PARAMS` of Pan, which the device applies to the engine's output, `usize::MAX` for none.
     const PANNING: usize = Self::PARAMS.len() - 1;
     fn create(sample_rate: f32) -> Self;
     /// The engine's params before the host has delivered any value.
@@ -79,8 +79,13 @@ pub trait Engine: Sized {
     fn set(params: &mut Self::Params, index: usize, value: f32);
     fn note_on(&mut self, id: u32, velocity: f32, transpose: f32, params: &Self::Params);
     fn note_off(&mut self, id: u32, params: &Self::Params);
-    /// Renders mono into `output` (overwriting it).
+    /// Renders mono into `output` (overwriting it), the display's render.
     fn process(&mut self, params: &Self::Params, bpm: f32, output: &mut [f32]);
+    /// Renders both sides (overwriting them), the mono render on both unless the engine is stereo.
+    fn process_stereo(&mut self, params: &Self::Params, bpm: f32, left: &mut [f32], right: &mut [f32]) {
+        self.process(params, bpm, left);
+        right.copy_from_slice(left);
+    }
     /// Writes the seconds since the start of every sounding hit, returns how many.
     fn positions(&self, output: &mut [f32]) -> usize;
     /// Cuts every sounding hit fast (its choke group fired).
@@ -129,6 +134,7 @@ pub struct DrumState<E: Engine> {
     ids: [u32; MAX_PARAMS],
     sample_rate: f32,
     mono: [f32; RENDER_QUANTUM],
+    side: [f32; RENDER_QUANTUM],
     gains: [f32; 2],
     positions_id: u32,
     positions_ptr: u32,
@@ -176,11 +182,11 @@ impl<E: Engine> Instrument for Drum<E> {
         }
         for start in (0..left.len()).step_by(RENDER_QUANTUM) {
             let end = (start + RENDER_QUANTUM).min(left.len());
-            let mono = &mut state.mono[..end - start];
-            state.engine.process(&state.params, block.bpm, mono);
-            for (index, value) in mono.iter().enumerate() {
-                left[start + index] += *value * state.gains[0];
-                right[start + index] += *value * state.gains[1];
+            let (first, second) = (&mut state.mono[..end - start], &mut state.side[..end - start]);
+            state.engine.process_stereo(&state.params, block.bpm, first, second);
+            for (index, (first, second)) in first.iter().zip(second.iter()).enumerate() {
+                left[start + index] += *first * state.gains[0];
+                right[start + index] += *second * state.gains[1];
             }
         }
     }
