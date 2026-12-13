@@ -15,7 +15,6 @@ impl Engine for Tambourine {
         Param {key: 17, mapping: Mapping::Linear(-36.0, 6.0)},
         Param {key: 18, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 19, mapping: Mapping::Index(3)},
-        Param {key: 20, mapping: Mapping::Linear(-1.0, 1.0)},
         Param {key: 21, mapping: Mapping::Index(8)},
         Param {key: 22, mapping: Mapping::Index(5)},
         Param {key: 23, mapping: Mapping::Exponential(2.0, 30.0)},
@@ -23,10 +22,12 @@ impl Engine for Tambourine {
         Param {key: 25, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 26, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 27, mapping: Mapping::Exponential(0.5, 2.0)},
-        Param {key: 28, mapping: Mapping::Linear(-1.0, 1.0)}
+        Param {key: 28, mapping: Mapping::Linear(-1.0, 1.0)},
+        Param {key: 29, mapping: Mapping::Linear(0.0, 1.0)}
     ];
 
-    const PANNING: usize = 10;
+    // no Pan, the track pans and Width spreads the jingles
+    const PANNING: usize = usize::MAX;
 
     fn set(params: &mut TambourineParams, index: usize, value: f32) {
         match index {
@@ -40,16 +41,21 @@ impl Engine for Tambourine {
             7 => params.volume = value,
             8 => params.velocity = value,
             9 => params.play = play(value),
-            11 => params.kind = Kind::of(value),
-            12 => params.gesture = Gesture::of(value),
-            13 => params.rate = value,
-            14 => params.spread = value,
-            15 => params.click = value,
-            16 => params.strike = value,
-            17 => params.head_tune = value,
-            18 => params.curve = value,
+            10 => params.kind = Kind::of(value),
+            11 => params.gesture = Gesture::of(value),
+            12 => params.rate = value,
+            13 => params.spread = value,
+            14 => params.click = value,
+            15 => params.strike = value,
+            16 => params.head_tune = value,
+            17 => params.curve = value,
+            18 => params.width = value,
             _ => {}
         }
+    }
+
+    fn process_stereo(&mut self, params: &TambourineParams, _bpm: f32, left: &mut [f32], right: &mut [f32]) {
+        Tambourine::process_stereo(self, params, left, right)
     }
 
     crate::forward!(Tambourine, TambourineParams);

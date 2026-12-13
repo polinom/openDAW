@@ -1166,8 +1166,6 @@ export interface OpenDrumTambourine extends Instrument {
     velocity: unitValue
     /** Mode (0-2): Mono, Poly, Gate */
     play: 0 | 1 | 2
-    /** Pan (-1.0 to 1.0, default 0.0) */
-    panning: bipolar
     /** Type (0-7): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads */
     kind: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
     /** Gesture (0-4): Hit, Shake, Roll, Swirl, Triplet */
@@ -1184,6 +1182,8 @@ export interface OpenDrumTambourine extends Instrument {
     headTune: float
     /** Curve (-1.0 to 1.0) */
     curve: bipolar
+    /** Width (0.0 to 1.0) */
+    width: unitValue
 }
 
 /**

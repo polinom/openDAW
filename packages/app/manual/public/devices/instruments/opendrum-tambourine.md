@@ -72,7 +72,8 @@ Example uses:
 ## 3. Play
 
 1. **Volume**: the level of the device.
-2. **Pan**: the position of the hit between left and right.
+2. **Width**: spreads the four jingle pairs from the centre to across the stereo field, the click and the skin stay
+   centred. The mono sum stays the same. The track pans the whole device.
 3. **Velocity**: how much the note's velocity changes the level.
 4. **Mode**:
     1. **Mono**: a new note cuts the ringing one.
