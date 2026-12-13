@@ -12,6 +12,7 @@ const className = Html.adoptStyleSheet(css, "OpenDrumEditor")
 // the device's playheads, a second per sounding hit
 const PositionsKey = 1001
 const Rows = 4
+const PlayModes: ReadonlyArray<string> = ["Mono", "Poly", "Gate"]
 
 export namespace OpenDrumEditor {
     // a titled group of controls, one column of at most four parameters per entry in `columns`
@@ -27,7 +28,7 @@ export namespace OpenDrumEditor {
         readonly engine: OpenDrumSynth.Engine
         readonly contour?: Func<Value, OpenDrumSynth.Contour>
         readonly sections: ReadonlyArray<Section>
-        // choice parameters shown as a drop down with these names
+        // choice parameters that open a menu of these names when clicked
         readonly menus?: Readonly<Record<string, ReadonlyArray<string>>>
     }
 
@@ -40,11 +41,11 @@ export namespace OpenDrumEditor {
             name.toLowerCase().startsWith(`${title.toLowerCase()} `) ? name.slice(title.length + 1) : name
         const controlOf = (parameter: PluginEditorContext.Parameter<number>, name: string, title: string, column: int,
                            row: int) => {
-            const names = menus?.[name]
+            const menu = name === "play" ? PlayModes : menus?.[name]
             return (
-                <div className={Html.buildClassList("control", `column-${column}`, `row-${row}`, isDefined(names) && "menu")}>
+                <div className={Html.buildClassList("control", `column-${column}`, `row-${row}`)}>
                     <h3>{shortName(parameter.name, title)}</h3>
-                    {isDefined(names) ? factory.parameterDropDown(parameter, names) : factory.parameterLabel(parameter)}
+                    {factory.parameterLabel(parameter, isDefined(menu) ? {menu} : undefined)}
                 </div>
             )
         }
