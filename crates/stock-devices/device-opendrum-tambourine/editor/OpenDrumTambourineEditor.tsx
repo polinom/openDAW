@@ -9,7 +9,7 @@ export default (context: PluginEditorContext): HTMLElement => OpenDrumEditor.cre
         {title: "PLAY", color: "cream", columns: [["volume", "width", "velocity", "play"]]}
     ],
     menus: {
-        kind: ["Brass", "Steel", "Muted", "Seeds", "Sleigh", "Bronze", "Wood", "Beads"],
+        kind: ["Brass", "Steel", "Muted", "Seeds", "Sleigh", "Bronze", "Wood", "Beads", "Leaves"],
         gesture: ["Hit", "Shake", "Roll", "Swirl", "Triplet"]
     }
 })

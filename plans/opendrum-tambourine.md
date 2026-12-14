@@ -69,3 +69,19 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
    display keeps the mono render.
 4. Acceptance: a native test checks that Width spreads the jingles and keeps the mono sum, the render test that at
    Width 0 both sides match and at 1 they differ.
+
+## Thicker Density and Leaves
+
+1. Igor wanted Density to reach a thick noise. Density now rises exponentially from 60 to about 39,500 collisions a
+   second (`RATE_MIN` x `RATE_SPAN` ^ Density). 0.45, the default, keeps the 1113 of the linear 60 to 2400, which
+   Density 0.57 now reaches; below 0.45 it is sparser, above it denser than before.
+2. Type **Leaves** (appended at 8, a broom of dry leaves). A first version with low, short partials sounded harsh and
+   not like leaves (Igor), so Leaves rings no partials. Every collision adds a soft burst to a rustle envelope per side
+   (panned like its jingle pair, so Width spreads it), which rises over 1 ms, fades over 6 ms at Ring 0.3 (Ring
+   scales it) and shapes white noise band-passed from 800 Hz to 5 kHz (Tune moves the band, Bright its top). Dense
+   rustles are turned down by (1 + rate x fade)^-0.75. Collisions build up over 10 ms and the strike is 0.4, so the
+   hit brushes in. Per type the jingle table now holds `hit`, `top`, `onset` and `rustle`; the other types keep 1,
+   10 kHz, 0 and 0, so they sound as before.
+3. Acceptance: Leaves has a lower crest factor than Brass and strikes softer against its rustle, full
+   Density is over 1.4 times the level of the default and that of Density 0, every type passes the hiss and level
+   tests.

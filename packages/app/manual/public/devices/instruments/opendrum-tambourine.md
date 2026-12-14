@@ -27,6 +27,7 @@ Example uses:
 5. A shaker: Type Seeds, Gesture Shake, Head at 0
 6. Sleigh bells: Type Sleigh, Gesture Roll, a long Shake
 7. A cabasa: Type Beads, Gesture Triplet, Head at 0
+8. A broom of leaves: Type Leaves, Head at 0, Shake and Density up, a little Swell for a softer brush
 
 ---
 
@@ -41,6 +42,8 @@ Example uses:
     6. **Bronze**: lower and darker jingles.
     7. **Wood**: dry wooden rattles.
     8. **Beads**: plastic beads like a cabasa, between Seeds and Wood.
+    9. **Leaves**: a broom of dry leaves, a soft rustle of noise without ringing jingles. Ring sets how long each
+       rustle lasts, Tune and Bright move its band.
 2. **Tune**: the pitch of the jingles, from large and dark to small and bright.
 3. **Ring**: how long a jingle rings after a collision, the higher partials ring shorter.
 4. **Bright**: the balance of high against low partials.
@@ -60,7 +63,7 @@ Example uses:
     4. **Swirl**: a circular motion, the collisions swell and ebb at Rate without strokes.
     5. **Triplet**: three strokes, each softer than the one before.
 2. **Rate**: the strokes per second of Shake, Roll, Swirl and Triplet.
-3. **Density**: how often the jingles collide, from a few rattles to a dense roll.
+3. **Density**: how often the jingles collide, from a few rattles to a thick wash of noise at the top.
 4. **Strike**: how hard each stroke rings every jingle at once. Lower it for a softer, grainier sound.
 5. **Swell**: how long the collisions build up before they fade. At 0 the hit starts with a strike, longer values
    soften the strike into a shake.

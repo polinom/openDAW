@@ -15,7 +15,7 @@ impl Engine for Tambourine {
         Param {key: 17, mapping: Mapping::Linear(-36.0, 6.0)},
         Param {key: 18, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 19, mapping: Mapping::Index(3)},
-        Param {key: 21, mapping: Mapping::Index(8)},
+        Param {key: 21, mapping: Mapping::Index(9)},
         Param {key: 22, mapping: Mapping::Index(5)},
         Param {key: 23, mapping: Mapping::Exponential(2.0, 30.0)},
         Param {key: 24, mapping: Mapping::Linear(0.0, 0.2)},

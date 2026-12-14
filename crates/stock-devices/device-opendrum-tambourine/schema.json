@@ -293,7 +293,7 @@
                         "mandatory": false
                     },
                     "constraints": {
-                        "length": 8
+                        "length": 9
                     },
                     "unit": "",
                     "parameter": {
@@ -306,9 +306,10 @@
                             "Sleigh",
                             "Bronze",
                             "Wood",
-                            "Beads"
+                            "Beads",
+                            "Leaves"
                         ],
-                        "description": "Type (0-7): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads"
+                        "description": "Type (0-8): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves"
                     }
                 },
                 "22": {

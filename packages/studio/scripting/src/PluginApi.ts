@@ -1166,8 +1166,8 @@ export interface OpenDrumTambourine extends Instrument {
     velocity: unitValue
     /** Mode (0-2): Mono, Poly, Gate */
     play: 0 | 1 | 2
-    /** Type (0-7): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads */
-    kind: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
+    /** Type (0-8): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves */
+    kind: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
     /** Gesture (0-4): Hit, Shake, Roll, Swirl, Triplet */
     gesture: 0 | 1 | 2 | 3 | 4
     /** Rate in strokes per second (2 to 30) */

@@ -15,13 +15,13 @@ pub const VOICES: usize = 8;
 
 /// What the jingles are made of.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Kind {Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads}
+pub enum Kind {Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves}
 
 impl Kind {
     pub fn of(value: f32) -> Self {
         match value as i32 {
             1 => Kind::Steel, 2 => Kind::Muted, 3 => Kind::Seeds, 4 => Kind::Sleigh, 5 => Kind::Bronze, 6 => Kind::Wood,
-            7 => Kind::Beads, _ => Kind::Brass
+            7 => Kind::Beads, 8 => Kind::Leaves, _ => Kind::Brass
         }
     }
 
@@ -40,33 +40,41 @@ impl Gesture {
     }
 }
 
-// partials in Hz, their levels, and scales of the ring, the contact, the collision rate and the output
+// partials in Hz, their levels, scales of the ring, the contact, the collision rate, the output and the strike, the
+// top of the contact noise in Hz, seconds the collisions take to build up and the level of the rustle
 struct Jingle {
     partials: [f32; 6],
     levels: [f32; 6],
     ring: f32,
     click: f32,
     rate: f32,
-    gain: f32
+    gain: f32,
+    hit: f32,
+    top: f32,
+    onset: f32,
+    rustle: f32
 }
 
-const JINGLES: [Jingle; 8] = [
+const JINGLES: [Jingle; 9] = [
     Jingle {partials: [2350.0, 3920.0, 5600.0, 8100.0, 10500.0, 12900.0], levels: [0.7, 0.55, 1.0, 0.8, 0.55, 0.4],
-        ring: 1.0, click: 1.0, rate: 1.0, gain: 1.0},
+        ring: 1.0, click: 1.0, rate: 1.0, gain: 1.0, hit: 1.0, top: CLICK_HIGH, onset: 0.0, rustle: 0.0},
     Jingle {partials: [3150.0, 5270.0, 7480.0, 9830.0, 12400.0, 15200.0], levels: [0.5, 0.75, 1.0, 0.9, 0.7, 0.5],
-        ring: 1.6, click: 0.8, rate: 1.0, gain: 0.9},
+        ring: 1.6, click: 0.8, rate: 1.0, gain: 0.9, hit: 1.0, top: CLICK_HIGH, onset: 0.0, rustle: 0.0},
     Jingle {partials: [2350.0, 3920.0, 5600.0, 8100.0, 10500.0, 12900.0], levels: [1.0, 0.7, 0.5, 0.25, 0.12, 0.06],
-        ring: 0.15, click: 0.35, rate: 1.0, gain: 1.6},
+        ring: 0.15, click: 0.35, rate: 1.0, gain: 1.6, hit: 1.0, top: CLICK_HIGH, onset: 0.0, rustle: 0.0},
     Jingle {partials: [2700.0, 4100.0, 5600.0, 7300.0, 9400.0, 12100.0], levels: [1.0, 0.9, 0.7, 0.45, 0.25, 0.12],
-        ring: 0.08, click: 0.3, rate: 0.9, gain: 1.4},
+        ring: 0.08, click: 0.3, rate: 0.9, gain: 1.4, hit: 1.0, top: CLICK_HIGH, onset: 0.0, rustle: 0.0},
     Jingle {partials: [1850.0, 3020.0, 4460.0, 5910.0, 7720.0, 9930.0], levels: [1.0, 0.6, 0.8, 0.5, 0.4, 0.25],
-        ring: 2.0, click: 0.6, rate: 0.8, gain: 0.9},
+        ring: 2.0, click: 0.6, rate: 0.8, gain: 0.9, hit: 1.0, top: CLICK_HIGH, onset: 0.0, rustle: 0.0},
     Jingle {partials: [1650.0, 2800.0, 4100.0, 5900.0, 7800.0, 9900.0], levels: [1.0, 0.8, 0.8, 0.55, 0.4, 0.25],
-        ring: 0.75, click: 0.7, rate: 1.0, gain: 1.0},
+        ring: 0.75, click: 0.7, rate: 1.0, gain: 1.0, hit: 1.0, top: CLICK_HIGH, onset: 0.0, rustle: 0.0},
     Jingle {partials: [900.0, 1650.0, 2600.0, 3700.0, 5200.0, 7100.0], levels: [1.0, 0.8, 0.6, 0.45, 0.3, 0.2],
-        ring: 0.06, click: 0.5, rate: 1.2, gain: 1.6},
+        ring: 0.06, click: 0.5, rate: 1.2, gain: 1.6, hit: 1.0, top: CLICK_HIGH, onset: 0.0, rustle: 0.0},
     Jingle {partials: [1900.0, 3300.0, 4800.0, 6600.0, 8800.0, 11500.0], levels: [1.0, 0.9, 0.75, 0.5, 0.3, 0.15],
-        ring: 0.1, click: 0.35, rate: 1.0, gain: 1.5}
+        ring: 0.1, click: 0.35, rate: 1.0, gain: 1.5, hit: 1.0, top: CLICK_HIGH, onset: 0.0, rustle: 0.0},
+    // dry leaves: no ringing partials, only the rustle and a faint contact
+    Jingle {partials: [900.0, 1500.0, 2300.0, 3300.0, 4600.0, 6200.0], levels: [1.0; 6],
+        ring: 1.0, click: 0.1, rate: 2.0, gain: 0.0, hit: 0.4, top: 7000.0, onset: 0.01, rustle: 1.0}
 ];
 const PAIRS: usize = 4;
 // where each jingle pair sits at full Width, -1 left to 1 right
@@ -78,8 +86,10 @@ const STROKE_FADE: f32 = 0.3;
 // a jingle rings at least this many periods, shorter it has no pitch and hisses
 const MIN_CYCLES: f32 = 60.0;
 // collisions per second at full energy, Density 0 to 1
+// collisions per second at Density 0, rising exponentially by RATE_SPAN to Density 1 (0.45 keeps 1113 of the first
+// linear 60 to 2400)
 const RATE_MIN: f32 = 60.0;
-const RATE_MAX: f32 = 2400.0;
+const RATE_SPAN: f32 = 659.0;
 // the head's two lowest modes in Hz and their ring times in seconds
 const HEAD_MODES: [f32; 2] = [185.0, 296.0];
 const HEAD_RINGS: [f32; 2] = [0.11, 0.06];
@@ -89,6 +99,12 @@ const CLICK_LOW: f32 = 3500.0;
 const CLICK_HIGH: f32 = 10000.0;
 // a contact is a burst of noise this long
 const CLICK_DECAY: f32 = 0.0012;
+// the rustle: band of soft noise bursts in Hz, a burst's fade in seconds at Ring 0.3 and its rise
+const RUSTLE_LOW: f32 = 800.0;
+const RUSTLE_HIGH: f32 = 5000.0;
+const RUSTLE_DECAY: f32 = 0.006;
+const RUSTLE_RISE: f32 = 0.001;
+const RUSTLE_GAIN: f32 = 25.0;
 // collisions that pile up in the ringing jingles are turned down by this power of their overlap
 const PILE_UP: f32 = 0.35;
 // Bright tilts the partials by this exponent over the lowest one
@@ -188,6 +204,9 @@ struct Voice {
     random: WhiteNoise,
     contact: f32,
     click: [Svf; 2],
+    rustle: [f32; 2],
+    soft: [f32; 2],
+    leaves: [[Svf; 2]; 2],
     slap: Svf,
     cut: Cut
 }
@@ -211,13 +230,15 @@ impl Voice {
             self.head = [Mode::default(); 2];
             self.contact = 0.0;
             self.click.iter_mut().for_each(|filter| filter.reset());
+            (self.rustle, self.soft) = ([0.0; 2], [0.0; 2]);
+            self.leaves.iter_mut().flatten().for_each(|filter| filter.reset());
             self.slap.reset();
         }
         let swell = params.swell.max(0.0);
         let gesture = if params.gesture == Gesture::Swirl {0.25} else {1.0};
-        self.strike = params.strike.max(0.0) * gesture / ((1.0 + swell * 100.0) * PAIRS as f32);
+        self.strike = params.strike.max(0.0) * gesture * params.kind.jingle().hit / ((1.0 + swell * 100.0) * PAIRS as f32);
         self.head_level = params.head.clamp(0.0, 1.0);
-        self.energy.set(swell, 0.0, params.shake.max(0.005), sample_rate);
+        self.energy.set(swell + params.kind.jingle().onset, 0.0, params.shake.max(0.005), sample_rate);
         self.energy.set_curve(params.curve);
         self.energy.set_floor(ENERGY_FLOOR);
         self.energy.trigger(1.0);
@@ -277,6 +298,10 @@ impl Voice {
             impulses = [snap; PAIRS];
             contact = snap;
         }
+        let rustling = shape.rustle > 0.0;
+        if rustling {
+            self.rustle.iter_mut().for_each(|side| *side += contact * PAIRS as f32);
+        }
         if energy > 0.0 && (self.random.next() + 1.0) * 0.5 < shape.rate * energy * motion {
             let swing = if shape.gesture == Gesture::Hit {1.0} else {0.3 + 0.7 * motion};
             let amplitude = shape.collision * energy * swing * (0.4 + 0.6 * (self.random.next() + 1.0) * 0.5);
@@ -284,6 +309,10 @@ impl Voice {
             let pair = (((self.random.next() + 1.0) * 0.5 * PAIRS as f32) as usize).min(PAIRS - 1);
             impulses[pair] += signed;
             contact = contact.max(amplitude);
+            if rustling {
+                self.rustle[0] += amplitude * shape.pans[pair][0];
+                self.rustle[1] += amplitude * shape.pans[pair][1];
+            }
         }
         let mut jingles = [0.0; 2];
         for ((pair, impulse), gains) in self.jingles.iter_mut().zip(impulses.iter()).zip(shape.pans.iter()) {
@@ -297,6 +326,16 @@ impl Voice {
         let clicked = self.click[0].process(noise, &shape.click[0]).high;
         let clicked = self.click[1].process(clicked, &shape.click[1]).low * shape.click_gain;
         let mut value = clicked;
+        if rustling {
+            for side in 0..2 {
+                self.rustle[side] *= shape.rustle_decay;
+                self.soft[side] += (self.rustle[side] - self.soft[side]) * shape.rustle_rise;
+                let noise = self.random.next() * self.soft[side];
+                let [low, high] = &mut self.leaves[side];
+                let band = high.process(low.process(noise, &shape.leaves[0]).high, &shape.leaves[1]).low;
+                jingles[side] += band * shape.rustle;
+            }
+        }
         if self.head_level > 0.0 {
             let strike = if since == 0 || stroke {self.level.min(1.0) * self.head_level * motion} else {0.0};
             let body = self.head.iter_mut().map(|mode| mode.process(strike)).sum::<f32>();
@@ -326,6 +365,10 @@ struct Shape {
     levels: [f32; 6],
     click_gain: f32,
     click_decay: f32,
+    rustle: f32,
+    rustle_decay: f32,
+    rustle_rise: f32,
+    leaves: [SvfCoefficients; 2],
     click: [SvfCoefficients; 2],
     slap: SvfCoefficients,
     slap_decay: f32
@@ -379,10 +422,11 @@ impl Tambourine {
         });
         let power = |levels: &[f32; 6]| libm::sqrtf(levels.iter().map(|level| level * level).sum::<f32>());
         let normal = power(&jingle.levels) / power(&tilted);
-        let per_second = (RATE_MIN + params.density.clamp(0.0, 1.0) * (RATE_MAX - RATE_MIN)) * jingle.rate;
+        let per_second = RATE_MIN * libm::powf(RATE_SPAN, params.density.clamp(0.0, 1.0)) * jingle.rate;
         let overlap = 1.0 + per_second * params.ring.max(0.0) * jingle.ring / 6.91;
         let strokes = params.rate.max(0.1);
         let width = params.width.clamp(0.0, 1.0);
+        let fade = RUSTLE_DECAY * params.ring.max(0.0) / 0.3;
         let shape = Shape {
             gesture: params.gesture,
             pans: PAN_SPOTS.map(|spot| [1.0 - spot * width, 1.0 + spot * width]),
@@ -394,7 +438,12 @@ impl Tambourine {
             levels: tilted.map(|level| level * normal * jingle.gain),
             click_gain: CLICK_GAIN * params.click.clamp(0.0, 1.0) * 2.0 * jingle.click,
             click_decay: libm::expf(-1.0 / (CLICK_DECAY * sample_rate)),
-            click: [CLICK_LOW, CLICK_HIGH].map(|frequency| SvfCoefficients::new(frequency.min(sample_rate * 0.4), 0.707, sample_rate)),
+            rustle: jingle.rustle * RUSTLE_GAIN * libm::powf(1.0 + per_second * fade, -0.75),
+            rustle_decay: libm::expf(-1.0 / (fade * sample_rate)),
+            rustle_rise: 1.0 - libm::expf(-1.0 / (RUSTLE_RISE * sample_rate)),
+            leaves: [RUSTLE_LOW * params.tune, RUSTLE_HIGH * params.tune * libm::exp2f((bright - 0.5) * 2.0)]
+                .map(|frequency| SvfCoefficients::new(frequency.min(sample_rate * 0.4), 0.707, sample_rate)),
+            click: [CLICK_LOW.min(jingle.top * 0.5), jingle.top].map(|frequency| SvfCoefficients::new(frequency.min(sample_rate * 0.4), 0.707, sample_rate)),
             slap: SvfCoefficients::new(SLAP_TOP.min(sample_rate * 0.4), 0.707, sample_rate),
             slap_decay: 1.0 / (SLAP_DECAY * sample_rate)
         };
@@ -417,8 +466,8 @@ mod tests {
     use super::*;
 
     const RATE: f32 = 48_000.0;
-    const KINDS: [Kind; 8] = [Kind::Brass, Kind::Steel, Kind::Muted, Kind::Seeds, Kind::Sleigh, Kind::Bronze, Kind::Wood,
-        Kind::Beads];
+    const KINDS: [Kind; 9] = [Kind::Brass, Kind::Steel, Kind::Muted, Kind::Seeds, Kind::Sleigh, Kind::Bronze, Kind::Wood,
+        Kind::Beads, Kind::Leaves];
     const GESTURES: [Gesture; 5] = [Gesture::Hit, Gesture::Shake, Gesture::Roll, Gesture::Swirl, Gesture::Triplet];
 
     fn render(tambourine: &mut Tambourine, params: &TambourineParams, seconds: f32) -> Vec<f32> {
@@ -612,6 +661,29 @@ mod tests {
             let ratio = level(kind) / brass;
             assert!(ratio > 0.4 && ratio < 2.5, "{kind:?} {ratio}");
         }
+    }
+
+    #[test]
+    fn leaves_rustle_softer_than_brass() {
+        let params = TambourineParams {head: 0.0, ..TambourineParams::default()};
+        let hit = |kind| render(&mut Tambourine::new(RATE), &TambourineParams {kind, ..params}, 0.1);
+        let crest = |samples: &[f32]| samples.iter().fold(0.0f32, |peak, value| peak.max(value.abs())) / rms(samples);
+        assert!(crest(&hit(Kind::Leaves)) < crest(&hit(Kind::Brass)) * 0.85, "no sharp spikes");
+        let first = |kind| {
+            let samples = hit(kind);
+            window(&samples, 0.0, 2.0) / window(&samples, 0.0, 100.0)
+        };
+        assert!(first(Kind::Leaves) < first(Kind::Brass), "a softer strike against the rustle");
+    }
+
+    #[test]
+    fn full_density_thickens_the_shake() {
+        let shake = |density| {
+            let params = TambourineParams {density, shake: 1.0, head: 0.0, click: 0.0, ..TambourineParams::default()};
+            render(&mut Tambourine::new(RATE), &params, 0.4)[4800..9600].to_vec()
+        };
+        let (sparse, default, full) = (shake(0.0), shake(0.45), shake(1.0));
+        assert!(rms(&full) > rms(&default) * 1.4 && rms(&default) > rms(&sparse) * 1.4);
     }
 
     #[test]
