@@ -1,0 +1,16 @@
+[package]
+name = "opendrum-device"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# the device glue every openDrum device crate shares: parameters, notes, output and the exports
+[lib]
+crate-type = ["lib"]
+
+[dependencies]
+abi = {path = "../../node_modules/@opendaw/plugin-kit/crates/abi"}
+math = {path = "../../node_modules/@opendaw/plugin-kit/crates/math"}
+dsp = {path = "../../node_modules/@opendaw/plugin-kit/crates/dsp"}
+libm = "0.2"
+opendrum = {path = "../../vendor/opendrum"}

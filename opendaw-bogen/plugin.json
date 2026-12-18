@@ -1,0 +1,21 @@
+{
+    "id": "polinom.bogen",
+    "key": "Bogen",
+    "version": "1.0.0",
+    "kind": "instrument",
+    "name": "Bogen",
+    "icon": "Guitar",
+    "brief": "Bowed Strings",
+    "description": "A bowed string physical model, tunable to any bowed instrument: violin family, viols, erhu and huqin, morin khuur, sarangi, kemenche, rebab. Community build by polinom",
+    "manual": "",
+    "tags": [
+        "strings",
+        "bowed",
+        "violin",
+        "erhu",
+        "physical-modeling"
+    ],
+    "boxType": "polinom.bogen:BogenDeviceBox",
+    "module": "polinom_bogen.wasm",
+    "editor": "editor.js"
+}

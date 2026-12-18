@@ -1,0 +1,517 @@
+[
+    {
+        "type": "box",
+        "class": {
+            "name": "polinom.tambourine:OpenDrumTambourineDeviceBox",
+            "fields": {
+                "1": {
+                    "type": "pointer",
+                    "name": "host",
+                    "pointerType": "InstrumentHost",
+                    "mandatory": true
+                },
+                "2": {
+                    "type": "string",
+                    "name": "label"
+                },
+                "3": {
+                    "type": "string",
+                    "name": "icon"
+                },
+                "4": {
+                    "type": "boolean",
+                    "name": "enabled",
+                    "value": true
+                },
+                "5": {
+                    "type": "boolean",
+                    "name": "minimized",
+                    "value": false
+                },
+                "10": {
+                    "type": "float32",
+                    "name": "tune",
+                    "value": 1,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.5,
+                        "max": 2,
+                        "scaling": "exponential"
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Tune",
+                        "fractionDigits": 2,
+                        "description": "Tune (0.5 to 2)"
+                    }
+                },
+                "11": {
+                    "type": "float32",
+                    "name": "density",
+                    "value": 0.45,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Density",
+                        "description": "Density (0.0 to 1.0)"
+                    }
+                },
+                "12": {
+                    "type": "float32",
+                    "name": "ring",
+                    "value": 0.3,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.05,
+                        "max": 1.5,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Ring",
+                        "unitPrefix": true,
+                        "fractionDigits": 1,
+                        "description": "Ring in seconds (0.05 to 1.5)"
+                    }
+                },
+                "13": {
+                    "type": "float32",
+                    "name": "bright",
+                    "value": 0.5,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Bright",
+                        "description": "Bright (0.0 to 1.0)"
+                    }
+                },
+                "14": {
+                    "type": "float32",
+                    "name": "swell",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 0.2,
+                        "scaling": "linear"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Swell",
+                        "unitPrefix": true,
+                        "fractionDigits": 1,
+                        "description": "Swell in seconds (0 to 0.2)"
+                    }
+                },
+                "15": {
+                    "type": "float32",
+                    "name": "shake",
+                    "value": 0.18,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.01,
+                        "max": 2,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Shake",
+                        "unitPrefix": true,
+                        "fractionDigits": 1,
+                        "description": "Shake in seconds (0.01 to 2)"
+                    }
+                },
+                "16": {
+                    "type": "float32",
+                    "name": "head",
+                    "value": 0.2,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Head",
+                        "description": "Head (0.0 to 1.0)"
+                    }
+                },
+                "17": {
+                    "type": "float32",
+                    "name": "volume",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": -36,
+                        "max": 6,
+                        "scaling": "linear"
+                    },
+                    "unit": "dB",
+                    "parameter": {
+                        "name": "Volume",
+                        "description": "Volume in dB (-36 to 6)"
+                    }
+                },
+                "18": {
+                    "type": "float32",
+                    "name": "velocity",
+                    "value": 1,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Velocity",
+                        "description": "Velocity (0.0 to 1.0)"
+                    }
+                },
+                "19": {
+                    "type": "int32",
+                    "name": "play",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 3
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Mode",
+                        "labels": [
+                            "Mono",
+                            "Poly",
+                            "Gate"
+                        ],
+                        "description": "Mode (0-2): Mono, Poly, Gate"
+                    }
+                },
+                "20": {
+                    "type": "float32",
+                    "name": "panning",
+                    "deprecated": true,
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%"
+                },
+                "21": {
+                    "type": "int32",
+                    "name": "kind",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 9
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Type",
+                        "labels": [
+                            "Brass",
+                            "Steel",
+                            "Muted",
+                            "Seeds",
+                            "Sleigh",
+                            "Bronze",
+                            "Wood",
+                            "Beads",
+                            "Leaves"
+                        ],
+                        "description": "Type (0-8): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves"
+                    }
+                },
+                "22": {
+                    "type": "int32",
+                    "name": "gesture",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 5
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Gesture",
+                        "labels": [
+                            "Hit",
+                            "Shake",
+                            "Roll",
+                            "Swirl",
+                            "Triplet"
+                        ],
+                        "description": "Gesture (0-4): Hit, Shake, Roll, Swirl, Triplet"
+                    }
+                },
+                "23": {
+                    "type": "float32",
+                    "name": "rate",
+                    "value": 8,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 2,
+                        "max": 30,
+                        "scaling": "exponential"
+                    },
+                    "unit": "Hz",
+                    "parameter": {
+                        "name": "Rate",
+                        "fractionDigits": 1,
+                        "description": "Rate in strokes per second (2 to 30)"
+                    }
+                },
+                "24": {
+                    "type": "float32",
+                    "name": "spread",
+                    "value": 0.07,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 0.2,
+                        "scaling": "linear"
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Spread",
+                        "fractionDigits": 2,
+                        "description": "Spread (0 to 0.2)"
+                    }
+                },
+                "25": {
+                    "type": "float32",
+                    "name": "click",
+                    "value": 0.5,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Click",
+                        "description": "Click (0.0 to 1.0)"
+                    }
+                },
+                "26": {
+                    "type": "float32",
+                    "name": "strike",
+                    "value": 1,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Strike",
+                        "description": "Strike (0.0 to 1.0)"
+                    }
+                },
+                "27": {
+                    "type": "float32",
+                    "name": "headTune",
+                    "value": 1,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.5,
+                        "max": 2,
+                        "scaling": "exponential"
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Head Tune",
+                        "fractionDigits": 2,
+                        "description": "Head Tune (0.5 to 2)"
+                    }
+                },
+                "28": {
+                    "type": "float32",
+                    "name": "curve",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Curve",
+                        "anchor": 0.5,
+                        "description": "Curve (-1.0 to 1.0)"
+                    }
+                },
+                "29": {
+                    "type": "float32",
+                    "name": "width",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Width",
+                        "description": "Width (0.0 to 1.0)"
+                    }
+                }
+            }
+        },
+        "pointerRules": {
+            "accepts": [
+                "Device",
+                "Selection",
+                "MetaData",
+                "SideChain"
+            ],
+            "mandatory": false
+        },
+        "tags": {
+            "type": "device",
+            "device-type": "instrument",
+            "content": "notes"
+        }
+    }
+]

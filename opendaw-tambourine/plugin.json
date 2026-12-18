@@ -1,0 +1,21 @@
+{
+    "id": "polinom.tambourine",
+    "key": "OpenDrumTambourine",
+    "version": "1.0.0",
+    "kind": "instrument",
+    "name": "openDrum Tambourine",
+    "icon": "OpenDrum",
+    "brief": "Synthesized Tambourine",
+    "description": "Tambourines, shakers and sleigh bells from jingles that collide at random, struck, shaken, rolled or swirled. Community build by polinom",
+    "manual": "",
+    "tags": [
+        "drums",
+        "synth"
+    ],
+    "boxType": "polinom.tambourine:OpenDrumTambourineDeviceBox",
+    "module": "polinom_tambourine.wasm",
+    "editor": "editor.js",
+    "editorWorkers": [
+        "opendrum_wasm.wasm"
+    ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "polinom-bogen",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "opendaw-plugin build",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@opendaw/lib-dsp": "^0.0.106",
+    "@opendaw/plugin-kit": "^0.0.8",
+    "typescript": "^5.9.2"
+  },
+  "license": "AGPL-3.0-or-later"
+}
