@@ -60,9 +60,11 @@ volume of a bowed note. Pressure follows Speed: the same Pressure works at every
 Where the bow meets the string. Near the bridge (sul ponticello) the tone is glassy and full of overtones, over the
 fingerboard (sul tasto) it is soft and round.
 
-### Rosin
+### Noise
 
-Grit of the bow hair: scratch and noise in the tone. Horsehair strings grip it more.
+The bow's own noise: the rosin crackle each time the hair slips, and slips that come a little early or late, which
+roughen the tone. It is loudest in the attack and near the bridge, and darkens with Brightness. At 0 the bow is
+clean. Horsehair strings grip it more.
 
 ### Attack and Release
 

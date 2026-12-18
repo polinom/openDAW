@@ -408,8 +408,8 @@
                     "constraints": "unipolar",
                     "unit": "%",
                     "parameter": {
-                        "name": "Rosin",
-                        "description": "Grit of the bow hair: the scratch and noise in the tone (0.0 to 1.0, default 0.3)"
+                        "name": "Noise",
+                        "description": "Bow noise: rosin crackle as the hair slips and slightly uneven slips, louder in the attack and near the bridge. 0 is a clean bow (0.0 to 1.0, default 0.3)"
                     }
                 },
                 "26": {

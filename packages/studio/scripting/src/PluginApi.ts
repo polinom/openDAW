@@ -125,7 +125,7 @@ export interface Bogen extends Instrument {
     speed: unitValue
     /** Where the bow meets the string: 0 at the bridge (sul ponticello, glassy), 1 over the fingerboard (sul tasto, soft) (0.0 to 1.0, default 0.4) */
     position: unitValue
-    /** Grit of the bow hair: the scratch and noise in the tone (0.0 to 1.0, default 0.3) */
+    /** Bow noise: rosin crackle as the hair slips and slightly uneven slips, louder in the attack and near the bridge. 0 is a clean bow (0.0 to 1.0, default 0.3) */
     rosin: unitValue
     /** How much key velocity changes bow speed and the accent of the stroke (0.0 to 1.0, default 0.6) */
     velocity: unitValue

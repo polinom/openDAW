@@ -23,8 +23,8 @@ heap-free Rust crate, a plugin.json, a schema.json and an editor on the plugin e
 4. Notes find strings like a player: the highest string tuned at or below the note, a free one for double stops.
    Mono plays one bow with a held-note stack and legato slides, Poly six free voices.
 5. The bow is played by a hand: bow speed, pressure, vibrato rate and depth wander slowly, the hair adds noise into
-   the string, and the slipping hair adds pitch synchronous rosin noise to the sound, louder in the attack and
-   toward the bridge. The contact point also tilts the tone (brighter sul ponticello, rounder sul tasto) and the
+   the string, and each slip sounds a short grain of rosin crackle and comes a little early or late (Noise, 0 is a
+   clean bow), louder in the attack and toward the bridge, through the string's bridge loss. The contact point also tilts the tone (brighter sul ponticello, rounder sul tasto) and the
    bow grips harder near the bridge, after Schelleng.
 6. Strokes: arco with alternating bow direction, tremolo (bow reversals at a rate), spiccato (one bounce), pizzicato
    (a pluck into the same waveguide).

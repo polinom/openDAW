@@ -9,7 +9,7 @@ export namespace BogenHelp {
         pressure: "Bow force, live while a note sounds. Too little and the string breaks into an airy higher tone, more is fuller and grittier",
         speed: "Bow speed, live while a note sounds: louder with the same character",
         position: "Where the bow meets the string: near the bridge is glassy and bright (sul ponticello), over the fingerboard soft (sul tasto)",
-        rosin: "Grit of the bow hair: scratch and noise in the tone",
+        rosin: "Bow noise: the rosin crackle as the hair slips and slightly uneven slips, louder in the attack and near the bridge. 0 is a clean bow. Horsehair strings grip it more",
         velocity: "How much key velocity changes the bow speed and the accent of each stroke",
         attack: "Time the bow takes to bite in",
         release: "Time the bow takes to lift off the string",

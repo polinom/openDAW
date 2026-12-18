@@ -32,10 +32,15 @@ const CONTACT_REFERENCE: f32 = 0.4;
 // sul ponticello lifts the upper partials, sul tasto rounds them off
 const TILT: f32 = 2.5;
 const TONE_POLE: f32 = 0.18;
-const BOW_NOISE: f32 = 0.1;
+const BOW_NOISE: f32 = 0.15;
+// the bow's noise is rosin crackle: a short grain at every slip, and slips that come a little early or late
+const SLIP: f32 = 0.5;
+const SLIP_JITTER: f32 = 0.12;
+const GRAIN_TIME: f32 = 0.0004;
+const CRACKLE: f32 = 6.0;
 const ATTACK_NOISE: f32 = 4.0;
 // rosin noise of the slipping hair, pitch synchronous like the slip itself
-const BOW_HISS: f32 = 2.2;
+const BOW_HISS: f32 = 0.6;
 // the rosin noise runs through the string's own bridge loss, so Brightness darkens it with the tone
 const HISS_POLES: usize = 2;
 const HAND_TIME: f32 = 0.12;
@@ -140,6 +145,9 @@ pub struct Voice {
     hair_state: f32,
     tone_state: f32,
     hiss_state: [f32; HISS_POLES],
+    slipping: bool,
+    rough: f32,
+    grain: f32,
     wander: [(f32, f32); WANDERS],
     wander_clock: f32,
     age: f32,
@@ -206,6 +214,9 @@ impl Voice {
         self.hair_state = 0.0;
         self.tone_state = 0.0;
         self.hiss_state = [0.0; HISS_POLES];
+        self.slipping = false;
+        self.rough = 0.0;
+        self.grain = 0.0;
         self.wander = [(0.0, 0.0); WANDERS];
         self.wander_clock = 0.0;
         self.pluck_left = 0;
@@ -367,6 +378,7 @@ impl Voice {
         let velocity_scale = 1.0 - settings.velocity + settings.velocity * 1.25 * self.velocity;
         let top_speed = (0.03 + 0.22 * settings.speed) * velocity_scale;
         let grit = settings.rosin * material.3;
+        let grain_decay = expf(-1.0 / (GRAIN_TIME * sample_rate));
         let output_gain = OUTPUT_GAIN * (1.0 + 0.8 * settings.finger);
         let reference_speed = REFERENCE_SPEED * velocity_scale.max(0.2);
         // the same arm weight grips harder near the bridge, as in Schelleng's diagram
@@ -431,13 +443,21 @@ impl Voice {
                 let hand = self.wander[0].1 * HAND_SPEED * settings.detune.max(0.25);
                 let bow = self.direction * self.speed * top_speed * (1.0 + hand + 0.3 * grit * self.noise_state);
                 let pressure = (settings.pressure * (1.0 + 0.6 * self.accent + HAND_PRESSURE * self.wander[1].1)).clamp(0.0, 1.0);
-                let slope = (4.2 - 3.6 * pressure + material.4).clamp(0.5, 6.0) * (1.0 - 0.45 * settings.finger) * reference_speed / top_speed.max(0.01) * grip;
+                let slope = (4.2 - 3.6 * pressure + material.4).clamp(0.5, 6.0) * (1.0 - 0.45 * settings.finger) * reference_speed / top_speed.max(0.01) * grip * (1.0 + self.rough);
                 let difference = bow - string_velocity;
                 let stick = friction(difference, slope);
                 injected = difference * stick * self.contact;
                 let hair = (white - self.hair_state) * (1.0 + ATTACK_NOISE * self.accent) * self.contact * self.speed * top_speed;
-                injected += hair * (0.3 + grit) * BOW_NOISE;
-                hiss = hair * (0.5 + 0.5 * grit) * (1.0 - stick) * BOW_HISS / grip;
+                injected += hair * grit * BOW_NOISE;
+                let slipping = stick < SLIP;
+                if slipping && !self.slipping {
+                    self.rough = lcg(&mut self.seed) * SLIP_JITTER * grit;
+                    let size = 0.4 + 0.6 * (lcg(&mut self.seed) + 1.0) * 0.5;
+                    self.grain = size * self.contact * self.speed * top_speed * (1.0 + ATTACK_NOISE * self.accent) * grit;
+                }
+                self.slipping = slipping;
+                hiss = (white - self.hair_state) * (self.grain * CRACKLE + hair * grit * (1.0 - stick) * BOW_HISS) / grip;
+                self.grain *= grain_decay;
             }
             if self.pluck_left > 0 {
                 let along = (self.pluck_width - self.pluck_left) as f32 / self.pluck_width as f32;

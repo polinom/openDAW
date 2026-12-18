@@ -273,3 +273,22 @@ fn a_dark_string_keeps_its_rosin_noise_under_the_partials() {
         assert!(margin > 20.0, "body {} noise only {:.1} dB under the upper partials", body, margin);
     }
 }
+
+// Noise 0 is a clean bow, and the knob raises the rosin crackle between the partials
+#[test]
+fn noise_zero_is_a_clean_bow() {
+    let floor = |noise: f32| {
+        let mut state = patched(&VIOLIN);
+        set(&mut state, param::VIBRATO, 0.0);
+        set(&mut state, param::DETUNE, 0.0);
+        set(&mut state, param::ROSIN, noise);
+        let rendered = hold(&mut state, 64, 1.5);
+        let window = &rendered[48_000..56_192];
+        let fundamental = pitch(window).unwrap();
+        let partials = band(window, (1..30).map(|partial| fundamental * partial as f32));
+        let between = band(window, (1..30).map(|partial| fundamental * (partial as f32 + 0.5)));
+        20.0 * (partials / between).log10()
+    };
+    let (clean, some, full) = (floor(0.0), floor(0.3), floor(1.0));
+    assert!(clean > some + 10.0 && some > full + 5.0, "noise 0: {:.1} dB, 0.3: {:.1} dB, 1: {:.1} dB under", clean, some, full);
+}

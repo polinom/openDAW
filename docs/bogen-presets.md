@@ -5,7 +5,7 @@ material, finger, mode, sympathy); these are the playing settings that complete 
 (`crates/stock-devices/device-bogen/tests/common/mod.rs`, `patches`) keep every one in tune over its range.
 Knobs not listed stay at their defaults.
 
-| Instrument | Range | Pressure | Contact | Brightness | Finger | Rosin | Vibrato | Rate | Slide | Other |
+| Instrument | Range | Pressure | Contact | Brightness | Finger | Noise | Vibrato | Rate | Slide | Other |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Violin | G3–E6 | 0.55 | 0.4 | 0.55 | 0.1 | 0.3 | 0.25 | 5.5 | 0.2 | |
 | Viola | C3–A5 | 0.55 | 0.4 | 0.5 | 0.1 | 0.3 | 0.25 | 5.5 | 0.2 | |
