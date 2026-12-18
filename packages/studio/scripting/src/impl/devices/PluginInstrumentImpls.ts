@@ -256,6 +256,7 @@ export class OpenDrumTambourineImpl extends PluginInstrumentImpl implements Open
     declare headTune: float
     declare curve: bipolar
     declare width: unitValue
+    declare frame: unitValue
 }
 
 export class OpenDrumTomImpl extends PluginInstrumentImpl implements OpenDrumTom {

@@ -85,3 +85,16 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
 3. Acceptance: Leaves has a lower crest factor than Brass and strikes softer against its rustle, full
    Density is over 1.4 times the level of the default and that of Density 0, every type passes the hiss and level
    tests.
+
+## Wooden frame and a new default
+
+1. Igor found the defaults too metallic ("it should be slightly woody") and chose a wooden frame sound over darker
+   presets. **Frame** (key 30, 0 to 1): five modes of a wooden frame (410 Hz to 2.55 kHz, ringing 45 to 13 ms),
+   knocked with the strike and every stroke, and tapped by every collision (`FRAME_TAP` over the square root of the
+   collisions per frame ring, so dense shakes stay bounded). Tune, the key and Head Tune move it like the skin.
+2. Tune reaches down to 0.25 (two octaves) for congas and hand drums, the key still transposes all of it.
+3. New defaults, Igor's pick of four woodier versions ("keep D but higher pitch"): Type Muted, Tune 1.2, Density
+   0.6, Ring 0.35, Bright 0.42, Shake 0.28, Head 0.45, Head Tune 1.5, Spread 0.12, Click 0.3, Width 0.6 (Igor: "spread it"), Frame 0.5.
+4. Both are schema changes, an installed .odplug has to be removed and installed again once.
+5. Acceptance: the frame alone knocks between 250 Hz and 1.2 kHz and dies within 150 ms, every extreme (Tune 0.25,
+   Frame 1) stays bounded, the render test pins the new defaults.

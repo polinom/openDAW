@@ -5,7 +5,7 @@ impl Engine for Tambourine {
     type Params = TambourineParams;
 
     const PARAMS: &'static [Param] = &[
-        Param {key: 10, mapping: Mapping::Exponential(0.5, 2.0)},
+        Param {key: 10, mapping: Mapping::Exponential(0.25, 2.0)},
         Param {key: 11, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 12, mapping: Mapping::Exponential(0.05, 1.5)},
         Param {key: 13, mapping: Mapping::Linear(0.0, 1.0)},
@@ -23,7 +23,8 @@ impl Engine for Tambourine {
         Param {key: 26, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 27, mapping: Mapping::Exponential(0.5, 2.0)},
         Param {key: 28, mapping: Mapping::Linear(-1.0, 1.0)},
-        Param {key: 29, mapping: Mapping::Linear(0.0, 1.0)}
+        Param {key: 29, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 30, mapping: Mapping::Linear(0.0, 1.0)}
     ];
 
     // no Pan, the track pans and Width spreads the jingles
@@ -50,6 +51,7 @@ impl Engine for Tambourine {
             16 => params.head_tune = value,
             17 => params.curve = value,
             18 => params.width = value,
+            19 => params.frame = value,
             _ => {}
         }
     }

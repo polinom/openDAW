@@ -20,7 +20,8 @@ hit, so no two hits sound the same.
 
 Example uses:
 
-1. A struck tambourine on 2 and 4 (the defaults)
+1. A struck tambourine on 2 and 4 (the defaults: muted jingles, a woody frame)
+9. Congas or hand drums: Head and Frame up, Density and Click down, a short Shake, play the keys low
 2. A shaken tambourine on 8ths or 16ths: a short Shake, a little Swell and no Head
 3. A thumb roll: a long Shake with a high Density
 4. A small, bright headless tambourine: Tune up, Bright up, Head at 0
@@ -44,13 +45,16 @@ Example uses:
     8. **Beads**: plastic beads like a cabasa, between Seeds and Wood.
     9. **Leaves**: a broom of dry leaves, a soft rustle of noise without ringing jingles. Ring sets how long each
        rustle lasts, Tune and Bright move its band.
-2. **Tune**: the pitch of the jingles, from large and dark to small and bright.
+2. **Tune**: the pitch of the jingles, the skin and the frame, from large and dark (two octaves down) to small and
+   bright.
 3. **Ring**: how long a jingle rings after a collision, the higher partials ring shorter.
 4. **Bright**: the balance of high against low partials.
 5. **Spread**: how far the jingles are detuned from each other, from one clean pitch to a wide shimmer.
 6. **Click**: the level of the contact noise when the jingles collide.
 7. **Head**: the level of the skin's thump. 0 is a headless tambourine.
-8. **Head Tune**: the pitch of the skin.
+8. **Head Tune**: the pitch of the skin and the frame.
+9. **Frame**: the knock of the wooden frame, struck with the skin and tapped by every jingle that hits it. 0 is a
+   frame you don't hear, higher makes the tambourine woodier.
 
 ---
 

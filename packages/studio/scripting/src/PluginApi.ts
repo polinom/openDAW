@@ -1146,7 +1146,7 @@ export interface OpenDrumSnare extends Instrument {
 export interface OpenDrumTambourine extends Instrument {
     /** Always "OpenDrumTambourine" */
     readonly key: "OpenDrumTambourine"
-    /** Tune (0.5 to 2) */
+    /** Tune (0.25 to 2) */
     tune: float
     /** Density (0.0 to 1.0) */
     density: unitValue
@@ -1184,6 +1184,8 @@ export interface OpenDrumTambourine extends Instrument {
     curve: bipolar
     /** Width (0.0 to 1.0) */
     width: unitValue
+    /** Frame (0.0 to 1.0) */
+    frame: unitValue
 }
 
 /**

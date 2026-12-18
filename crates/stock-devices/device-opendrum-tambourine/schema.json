@@ -31,7 +31,7 @@
                 "10": {
                     "type": "float32",
                     "name": "tune",
-                    "value": 1,
+                    "value": 1.2,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -42,7 +42,7 @@
                         "mandatory": false
                     },
                     "constraints": {
-                        "min": 0.5,
+                        "min": 0.25,
                         "max": 2,
                         "scaling": "exponential"
                     },
@@ -50,13 +50,13 @@
                     "parameter": {
                         "name": "Tune",
                         "fractionDigits": 2,
-                        "description": "Tune (0.5 to 2)"
+                        "description": "Tune (0.25 to 2)"
                     }
                 },
                 "11": {
                     "type": "float32",
                     "name": "density",
-                    "value": 0.45,
+                    "value": 0.6,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -76,7 +76,7 @@
                 "12": {
                     "type": "float32",
                     "name": "ring",
-                    "value": 0.3,
+                    "value": 0.35,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -102,7 +102,7 @@
                 "13": {
                     "type": "float32",
                     "name": "bright",
-                    "value": 0.5,
+                    "value": 0.42,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -148,7 +148,7 @@
                 "15": {
                     "type": "float32",
                     "name": "shake",
-                    "value": 0.18,
+                    "value": 0.28,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -174,7 +174,7 @@
                 "16": {
                     "type": "float32",
                     "name": "head",
-                    "value": 0.2,
+                    "value": 0.45,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -282,7 +282,7 @@
                 "21": {
                     "type": "int32",
                     "name": "kind",
-                    "value": 0,
+                    "value": 2,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -369,7 +369,7 @@
                 "24": {
                     "type": "float32",
                     "name": "spread",
-                    "value": 0.07,
+                    "value": 0.12,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -394,7 +394,7 @@
                 "25": {
                     "type": "float32",
                     "name": "click",
-                    "value": 0.5,
+                    "value": 0.3,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -434,7 +434,7 @@
                 "27": {
                     "type": "float32",
                     "name": "headTune",
-                    "value": 1,
+                    "value": 1.5,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -480,7 +480,7 @@
                 "29": {
                     "type": "float32",
                     "name": "width",
-                    "value": 0,
+                    "value": 0.6,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -495,6 +495,26 @@
                     "parameter": {
                         "name": "Width",
                         "description": "Width (0.0 to 1.0)"
+                    }
+                },
+                "30": {
+                    "type": "float32",
+                    "name": "frame",
+                    "value": 0.5,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Frame",
+                        "description": "Frame (0.0 to 1.0)"
                     }
                 }
             }
