@@ -240,3 +240,36 @@ fn width_spreads_the_strings_and_the_body() {
 fn stiffness_moves_on_a_held_note() {
     assert!(moved(param::STIFFNESS, 0.0, 1.0, None) > 0.02);
 }
+
+fn band(signal: &[f32], frequencies: impl Iterator<Item = f32>) -> f32 {
+    let levels: Vec<f32> = frequencies.map(|frequency| {
+        let omega = 2.0 * std::f64::consts::PI * frequency as f64 / RATE as f64;
+        let (mut first, mut second) = (0.0f64, 0.0f64);
+        for (index, sample) in signal.iter().enumerate() {
+            let window = 0.5 - 0.5 * (2.0 * std::f64::consts::PI * index as f64 / signal.len() as f64).cos();
+            let next = *sample as f64 * window + 2.0 * omega.cos() * first - second;
+            second = first;
+            first = next;
+        }
+        (first * first + second * second - 2.0 * omega.cos() * first * second) as f32
+    }).collect();
+    (levels.iter().sum::<f32>() / levels.len().max(1) as f32).sqrt()
+}
+
+// the rosin noise darkens with the string, so a dark tone does not turn into a breathy one
+#[test]
+fn a_dark_string_keeps_its_rosin_noise_under_the_partials() {
+    for body in [0, 1] {
+        let mut state = patched(&VIOLIN);
+        set(&mut state, param::VIBRATO, 0.0);
+        set(&mut state, param::DETUNE, 0.0);
+        set_int(&mut state, param::BODY, body);
+        set(&mut state, param::BRIGHTNESS, 0.0);
+        let rendered = hold(&mut state, 64, 1.5);
+        let window = &rendered[48_000..56_192];
+        let fundamental = pitch(window).unwrap();
+        let upper = |offset: f32| (1..60).map(move |partial| fundamental * (partial as f32 + offset)).filter(|frequency| *frequency > 3000.0 && *frequency < 12000.0);
+        let margin = 20.0 * (band(window, upper(0.0)) / band(window, upper(0.5))).log10();
+        assert!(margin > 20.0, "body {} noise only {:.1} dB under the upper partials", body, margin);
+    }
+}
