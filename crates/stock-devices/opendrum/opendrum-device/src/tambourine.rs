@@ -15,16 +15,22 @@ impl Engine for Tambourine {
         Param {key: 17, mapping: Mapping::Linear(-36.0, 6.0)},
         Param {key: 18, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 19, mapping: Mapping::Index(3)},
-        Param {key: 21, mapping: Mapping::Index(9)},
+        Param {key: 21, mapping: Mapping::Index(11)},
         Param {key: 22, mapping: Mapping::Index(5)},
         Param {key: 23, mapping: Mapping::Exponential(2.0, 30.0)},
         Param {key: 24, mapping: Mapping::Linear(0.0, 0.2)},
         Param {key: 25, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 26, mapping: Mapping::Linear(0.0, 1.0)},
-        Param {key: 27, mapping: Mapping::Exponential(0.5, 2.0)},
+        Param {key: 27, mapping: Mapping::Exponential(0.5, 4.0)},
         Param {key: 28, mapping: Mapping::Linear(-1.0, 1.0)},
         Param {key: 29, mapping: Mapping::Linear(0.0, 1.0)},
-        Param {key: 30, mapping: Mapping::Linear(0.0, 1.0)}
+        Param {key: 30, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 31, mapping: Mapping::Index(11)},
+        Param {key: 32, mapping: Mapping::Index(11)},
+        Param {key: 33, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 34, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 35, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 36, mapping: Mapping::Linear(0.0, 1.0)}
     ];
 
     // no Pan, the track pans and Width spreads the jingles
@@ -42,7 +48,7 @@ impl Engine for Tambourine {
             7 => params.volume = value,
             8 => params.velocity = value,
             9 => params.play = play(value),
-            10 => params.kind = Kind::of(value),
+            10 => params.layers[0] = Kind::of(value),
             11 => params.gesture = Gesture::of(value),
             12 => params.rate = value,
             13 => params.spread = value,
@@ -52,6 +58,12 @@ impl Engine for Tambourine {
             17 => params.curve = value,
             18 => params.width = value,
             19 => params.frame = value,
+            20 => params.layers[1] = Kind::of(value),
+            21 => params.layers[2] = Kind::of(value),
+            22 => params.metal = value,
+            23 => params.levels[0] = value,
+            24 => params.levels[1] = value,
+            25 => params.levels[2] = value,
             _ => {}
         }
     }

@@ -1166,8 +1166,8 @@ export interface OpenDrumTambourine extends Instrument {
     velocity: unitValue
     /** Mode (0-2): Mono, Poly, Gate */
     play: 0 | 1 | 2
-    /** Type (0-8): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves */
-    kind: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+    /** Type 1 (0-10): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves, Natural, Crisp */
+    kind: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
     /** Gesture (0-4): Hit, Shake, Roll, Swirl, Triplet */
     gesture: 0 | 1 | 2 | 3 | 4
     /** Rate in strokes per second (2 to 30) */
@@ -1178,7 +1178,7 @@ export interface OpenDrumTambourine extends Instrument {
     click: unitValue
     /** Strike (0.0 to 1.0) */
     strike: unitValue
-    /** Head Tune (0.5 to 2) */
+    /** Head Tune (0.5 to 4) */
     headTune: float
     /** Curve (-1.0 to 1.0) */
     curve: bipolar
@@ -1186,6 +1186,18 @@ export interface OpenDrumTambourine extends Instrument {
     width: unitValue
     /** Frame (0.0 to 1.0) */
     frame: unitValue
+    /** Type 2 (0-10): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves, Natural, Crisp */
+    kind2: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+    /** Type 3 (0-10): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves, Natural, Crisp */
+    kind3: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+    /** Metal (0.0 to 1.0) */
+    metal: unitValue
+    /** Level 1 (0.0 to 1.0) */
+    level: unitValue
+    /** Level 2 (0.0 to 1.0) */
+    level2: unitValue
+    /** Level 3 (0.0 to 1.0) */
+    level3: unitValue
 }
 
 /**

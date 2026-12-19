@@ -93,8 +93,61 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
    knocked with the strike and every stroke, and tapped by every collision (`FRAME_TAP` over the square root of the
    collisions per frame ring, so dense shakes stay bounded). Tune, the key and Head Tune move it like the skin.
 2. Tune reaches down to 0.25 (two octaves) for congas and hand drums, the key still transposes all of it.
-3. New defaults, Igor's pick of four woodier versions ("keep D but higher pitch"): Type Muted, Tune 1.2, Density
-   0.6, Ring 0.35, Bright 0.42, Shake 0.28, Head 0.45, Head Tune 1.5, Spread 0.12, Click 0.3, Width 0.6 (Igor: "spread it"), Frame 0.5.
+   Head Tune reaches up to 4 (Igor), so the skin and the frame can sit two octaves higher.
+3. Defaults fitted to real tambourines (Igor: "take a realistic example and tune our device so it sounds similar").
+   Reference: struck hits of two tambourines from the Versilian Community Sample Library (CC0). Features: the level
+   in 10 ms steps over 500 ms, third-octave bands from 200 Hz to 16 kHz over the first 40 ms and 40 to 400 ms, and
+   the correlation of the sides; a random search over every knob (400 settings, then six rounds of 360 variations of
+   the best 12). Fitting the existing types (best Muted at Tune 2) left the jingles pitched where the recordings are
+   clusters, so two types are measured from the recordings: **Natural** (4.04, 4.9, 6.1, 8.5, 10.1, 16.5 kHz) and
+   **Crisp** (5.6, 6.36, 8.6, 11.3, 14.3, 15.5 kHz), whose partials ring alike (`fall` 0, the older types keep 0.5,
+   higher partials shorter), as in the recordings (-30 dB after 265 to 340 ms in every band). Against the first
+   recording the distance fell from 20.2 (Muted) to 14.6 (Natural). Igor liked the first two recordings; the default
+   is the Natural fit: Tune 0.91, Density 0.56, Ring 0.33, Bright 0.96, Swell 0.01, Shake 0.81, Head 0, Spread 0.15,
+   Click 0.46, Strike 0.13, Curve -0.18, Width 1, Frame 0. Crisp fits the second at Tune 1.31, Density 0.71, Ring
+   0.13, Bright 0.26, Shake 0.34, Spread 0.2, Click 0.62, Strike 0.18, Curve 0.19, Width 1.
 4. Both are schema changes, an installed .odplug has to be removed and installed again once.
 5. Acceptance: the frame alone knocks between 250 Hz and 1.2 kHz and dies within 150 ms, every extreme (Tune 0.25,
    Frame 1) stays bounded, the render test pins the new defaults.
+
+## Noise under the jingles
+
+1. Igor: the recordings sound softer, "some kind of noise underneath like white or pink noise", ours "very harsh
+   metallic". Measured: the spectral flatness from 3 to 16 kHz after the attack is -10 dB in the recordings and
+   -21 dB for the Natural default, the jingles alone leave deep valleys between their partials.
+2. **Noise** (key 31) and **Color** (key 32, pink to white): every collision feeds a noise envelope per side (panned
+   like its pair) that fades with Ring, and it shapes a crossfade of white and pink noise (Paul Kellet's filter)
+   band-passed from 1.5 kHz (times Tune) to 18 kHz, turned down by the square root of the overlap.
+3. Refit against the first recording with the flatness in the distance: 26.1 (Natural without noise) to 15.6 (17.8 rounded), the
+   flatness -9.4 dB. Default: Tune 1.67, Density 0.35, Ring 0.61, Bright 0.2, Swell 0.01, Shake 0.12, Head 0, Spread
+   0.06, Click 0.43, Strike 0.92, Curve -0.57, Width 1, Frame 0, Noise 0.85, Color 0.9.
+4. Acceptance: Noise flattens the spectrum more than twice, white more than pink; the hiss test keeps Noise at 0; at Width 0 both sides get the same noise.
+
+## Metal
+
+1. Igor: "slightly less metallic body to achieve the same sound as references". **Metal** (key 33): the jingles
+   ring `METAL_FLOOR` ^ (1 - Metal) of Ring (down to 5 %, still at least 60 periods), the noise bed keeps Ring, the
+   pile-up follows the shorter ring. 1 is the sound before.
+2. Refit with Metal free (flatness weighted 1.5): distance 17.3 at Metal 0.97, the measures do not hear the metal.
+   With Metal held at 0.55: 21.5 (Tune 1.52, Density 0.38, Ring 1.49, Bright 0.31, Swell 0.02, Shake 0.33, Spread
+   0.13, Click 0.94, Strike 0.88, Curve -0.32, Noise 0.09, Color 0.82). Igor picks by ear.
+
+## Layers
+
+1. Igor: the noise bed kept its tail too long, the metal should be less bright, the noise should be more like the
+   Leaves body, and the bodies should layer instead of choosing one Type and a noise. He chose three layer slots.
+2. **Type 1-3** (keys 21, 31, 32) and **Level 1-3** (keys 34, 35, 36): every collision rings each slot that has a
+   level, a slot has its own resonators, Leaves in a slot is the rustle (its fade follows Ring). Ring, Click, the
+   collision rate, the contact top and the strike are the slots' values weighted by their levels. The levels are
+   divided by their sum when it is above 1, the slots share their collisions and add up in phase. Noise and Color
+   (keys 31 and 32 before, never released) are gone, the keys hold Type 2 and Type 3.
+3. **Metal** now also tilts the partials down (1.5 per octave at 0), less metal is darker as well as shorter.
+4. `MAX_PARAMS` of the openDrum device glue goes from 24 to 32, the tambourine binds 26 parameters.
+5. Refit against the first two recordings with Type 1 Natural and Type 2 Leaves, Bright held at most 0.45 and Metal
+   at most 0.6: distance 23.7 (21.1 with Bright free, it went to 1), flatness -10.6 dB against -10 in the recordings
+   (-21 for the jingles alone). Default: Tune 2, Density 1, Ring 0.68, Bright 0.43, Swell 0.015, Shake 0.45, Head
+   0.11, Head Tune 3.5, Spread 0.1, Click 0, Strike 0, Curve 0.21, Width 1, Frame 0.12, Metal 0.55, Natural at 1,
+   Leaves at 0.81, Wood at 0.
+6. Acceptance: Leaves layered at full level more than doubles the flatness and stops within 250 ms, at Width 0 both
+   sides are equal, silent slots change nothing whatever their Type, three full slots stay bounded.
+

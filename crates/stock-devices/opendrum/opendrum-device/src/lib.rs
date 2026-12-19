@@ -31,7 +31,7 @@ fn play(value: f32) -> Play {
 }
 
 /// The most parameters an openDrum device has.
-pub const MAX_PARAMS: usize = 24;
+pub const MAX_PARAMS: usize = 32;
 const ROOT_KEY: f32 = 60.0;
 // the editor's display draws a dot per sounding hit, the slot after the last holds -1
 const POSITIONS_PATH: [u16; 1] = [1001];

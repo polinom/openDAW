@@ -31,7 +31,7 @@
                 "10": {
                     "type": "float32",
                     "name": "tune",
-                    "value": 1.2,
+                    "value": 2.0,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -56,7 +56,7 @@
                 "11": {
                     "type": "float32",
                     "name": "density",
-                    "value": 0.6,
+                    "value": 1.0,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -76,7 +76,7 @@
                 "12": {
                     "type": "float32",
                     "name": "ring",
-                    "value": 0.35,
+                    "value": 0.68,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -102,7 +102,7 @@
                 "13": {
                     "type": "float32",
                     "name": "bright",
-                    "value": 0.42,
+                    "value": 0.43,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -122,7 +122,7 @@
                 "14": {
                     "type": "float32",
                     "name": "swell",
-                    "value": 0,
+                    "value": 0.015,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -148,7 +148,7 @@
                 "15": {
                     "type": "float32",
                     "name": "shake",
-                    "value": 0.28,
+                    "value": 0.45,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -174,7 +174,7 @@
                 "16": {
                     "type": "float32",
                     "name": "head",
-                    "value": 0.45,
+                    "value": 0.11,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -282,7 +282,7 @@
                 "21": {
                     "type": "int32",
                     "name": "kind",
-                    "value": 2,
+                    "value": 9,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -293,11 +293,11 @@
                         "mandatory": false
                     },
                     "constraints": {
-                        "length": 9
+                        "length": 11
                     },
                     "unit": "",
                     "parameter": {
-                        "name": "Type",
+                        "name": "Type 1",
                         "labels": [
                             "Brass",
                             "Steel",
@@ -307,9 +307,11 @@
                             "Bronze",
                             "Wood",
                             "Beads",
-                            "Leaves"
+                            "Leaves",
+                            "Natural",
+                            "Crisp"
                         ],
-                        "description": "Type (0-8): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves"
+                        "description": "Type 1 (0-10): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves, Natural, Crisp"
                     }
                 },
                 "22": {
@@ -369,7 +371,7 @@
                 "24": {
                     "type": "float32",
                     "name": "spread",
-                    "value": 0.12,
+                    "value": 0.1,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -394,7 +396,7 @@
                 "25": {
                     "type": "float32",
                     "name": "click",
-                    "value": 0.3,
+                    "value": 0.0,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -414,7 +416,7 @@
                 "26": {
                     "type": "float32",
                     "name": "strike",
-                    "value": 1,
+                    "value": 0.0,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -434,7 +436,7 @@
                 "27": {
                     "type": "float32",
                     "name": "headTune",
-                    "value": 1.5,
+                    "value": 3.5,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -446,20 +448,20 @@
                     },
                     "constraints": {
                         "min": 0.5,
-                        "max": 2,
+                        "max": 4,
                         "scaling": "exponential"
                     },
                     "unit": "",
                     "parameter": {
                         "name": "Head Tune",
                         "fractionDigits": 2,
-                        "description": "Head Tune (0.5 to 2)"
+                        "description": "Head Tune (0.5 to 4)"
                     }
                 },
                 "28": {
                     "type": "float32",
                     "name": "curve",
-                    "value": 0,
+                    "value": 0.21,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -480,7 +482,7 @@
                 "29": {
                     "type": "float32",
                     "name": "width",
-                    "value": 0.6,
+                    "value": 1.0,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -500,7 +502,7 @@
                 "30": {
                     "type": "float32",
                     "name": "frame",
-                    "value": 0.5,
+                    "value": 0.12,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -515,6 +517,156 @@
                     "parameter": {
                         "name": "Frame",
                         "description": "Frame (0.0 to 1.0)"
+                    }
+                },
+                "31": {
+                    "type": "int32",
+                    "name": "kind2",
+                    "value": 8,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 11
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Type 2",
+                        "labels": [
+                            "Brass",
+                            "Steel",
+                            "Muted",
+                            "Seeds",
+                            "Sleigh",
+                            "Bronze",
+                            "Wood",
+                            "Beads",
+                            "Leaves",
+                            "Natural",
+                            "Crisp"
+                        ],
+                        "description": "Type 2 (0-10): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves, Natural, Crisp"
+                    }
+                },
+                "32": {
+                    "type": "int32",
+                    "name": "kind3",
+                    "value": 6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 11
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Type 3",
+                        "labels": [
+                            "Brass",
+                            "Steel",
+                            "Muted",
+                            "Seeds",
+                            "Sleigh",
+                            "Bronze",
+                            "Wood",
+                            "Beads",
+                            "Leaves",
+                            "Natural",
+                            "Crisp"
+                        ],
+                        "description": "Type 3 (0-10): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves, Natural, Crisp"
+                    }
+                },
+                "33": {
+                    "type": "float32",
+                    "name": "metal",
+                    "value": 0.55,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Metal",
+                        "description": "Metal (0.0 to 1.0)"
+                    }
+                },
+                "34": {
+                    "type": "float32",
+                    "name": "level",
+                    "value": 1.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Level 1",
+                        "description": "Level 1 (0.0 to 1.0)"
+                    }
+                },
+                "35": {
+                    "type": "float32",
+                    "name": "level2",
+                    "value": 0.81,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Level 2",
+                        "description": "Level 2 (0.0 to 1.0)"
+                    }
+                },
+                "36": {
+                    "type": "float32",
+                    "name": "level3",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Level 3",
+                        "description": "Level 3 (0.0 to 1.0)"
                     }
                 }
             }
