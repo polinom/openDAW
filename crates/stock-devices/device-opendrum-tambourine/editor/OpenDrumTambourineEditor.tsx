@@ -6,8 +6,9 @@ const Types = ["Brass", "Steel", "Muted", "Seeds", "Sleigh", "Bronze", "Wood", "
 export default (context: PluginEditorContext): HTMLElement => OpenDrumEditor.create(context, {
     engine: "tambourine",
     sections: [
-        {title: "LAYER", color: "orange", tabs: 3,
-            columns: [["kind", "level", "tune", "ring"], ["bright", "metal", "spread", "click"]]},
+        {title: "LAYERS", color: "yellow", picks: "LAYER",
+            columns: [["kind", "kind2", "kind3"], ["level", "level2", "level3"]]},
+        {title: "LAYER", color: "orange", tabs: 3, columns: [["tune", "ring", "bright"], ["metal", "spread", "click"]]},
         {title: "BODY", color: "purple", columns: [["head", "headTune", "frame"]]},
         {title: "SHAKE", color: "green",
             columns: [["gesture", "rate", "density", "strike"], ["swell", "shake", "curve"]]},

@@ -166,4 +166,7 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
    the section's head switches the page, the other pages' controls get `.hidden`. `MAX_PARAMS` 40, the tambourine
    binds 38.
 5. Acceptance: two Natural layers at full level sound within -2 dB to +2 dB of one, every other test kept.
+6. Igor: header numbers are not obvious, and every level should stay in sight. LAYERS (`picks: "LAYER"`) shows a
+   row per layer: a "Layer n" button, Type and Level; the LAYER section (`tabs: 3`) edits the chosen layer and its
+   head reads "LAYER n".
 

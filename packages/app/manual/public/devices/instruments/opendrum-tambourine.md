@@ -36,8 +36,9 @@ For one material alone (6 to 9), set the Type of layer 1 and turn the Level of l
 
 ## 1. Layer
 
-Three layers of jingles sound together, the tabs 1, 2 and 3 show one layer's controls at a time. Every layer
-collides on its own, so two layers alike add up instead of cancelling. A layer at Level 0 is silent.
+Three layers of jingles sound together. LAYERS shows every layer's Type and Level in a row, its button (Layer 1, 2
+or 3) chooses which layer the LAYER section next to it edits. Every layer collides on its own, so two layers alike
+add up instead of cancelling. A layer at Level 0 is silent.
 
 1. **Type**: what the layer's jingles are made of.
     1. **Brass**: a classic metallic tambourine.

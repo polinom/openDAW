@@ -13,15 +13,18 @@ const className = Html.adoptStyleSheet(css, "OpenDrumEditor")
 const PositionsKey = 1001
 const Rows = 4
 const PlayModes: ReadonlyArray<string> = ["Mono", "Poly", "Gate"]
+const capitalized = (title: string): string => `${title.charAt(0)}${title.slice(1).toLowerCase()}`
 
 export namespace OpenDrumEditor {
-    // a titled group of controls, one column of at most four parameters per entry in `columns`, with `tabs` it shows
-    // one page at a time, page n (from 2) holds the parameters named with n appended ("tune" then "tune2", "tune3")
+    // a titled group of controls, one column of at most four parameters per entry in `columns`. With `tabs` it shows
+    // one page at a time, page n (from 2) holds the parameters named with n appended ("tune" then "tune2", "tune3").
+    // `picks` names a section with tabs, a column of buttons in front, one per row, chooses its page.
     export type Section = {
         readonly title: string
         readonly color: string
         readonly columns: ReadonlyArray<ReadonlyArray<string>>
         readonly tabs?: int
+        readonly picks?: string
     }
 
     export type Value = Func<string, number>
@@ -57,31 +60,43 @@ export namespace OpenDrumEditor {
         const groups: Array<Element> = []
         const all: Array<PluginEditorContext.Parameter<number>> = []
         const keys: Map<PluginEditorContext.Parameter<number>, int> = new Map()
-        const columnCount = sections.reduce((column, {title, color, columns, tabs}) => {
+        const shown: Map<string, DefaultObservableValue<int>> = new Map(sections
+            .filter(({tabs}) => (tabs ?? 1) > 1)
+            .map(({title}) => [title, lifecycle.own(new DefaultObservableValue<int>(0))]))
+        const columnCount = sections.reduce((column, {title, color, columns, tabs, picks}) => {
+            const target = Option.wrap(picks)
+                .flatMap(name => Option.wrap(sections.find(section => section.title === name)))
+            const pickers: ReadonlyArray<HTMLElement> = target.mapOr(({title: name, tabs: count}) =>
+                Option.wrap(shown.get(name)).mapOr(selected => Array.from({length: count ?? 1}, (_unused, row) => (
+                    <div className={Html.buildClassList("control", "pick", `column-${column}`, `row-${row}`)}>
+                        {factory.radioGroup(selected, [{value: row, label: `${capitalized(name)} ${row + 1}`}],
+                            {className: "pill"})}
+                    </div>
+                )), []), [])
+            const start = column + (pickers.length > 0 ? 1 : 0)
+            const span = columns.length + start - column
             const pageCount = Math.max(1, tabs ?? 1)
             const pages: ReadonlyArray<Array<HTMLElement>> = Array.from({length: pageCount}, () => [])
-            pages.forEach((controls, page) => {
-                const suffix = pageCount > 1 ? String(page + 1) : ""
+            pages.forEach((controls, index) => {
+                const suffix = pageCount > 1 ? String(index + 1) : ""
                 columns.forEach((names, offset) => names.slice(0, Rows).forEach((name, row) => {
-                    const paged = page === 0 ? name : `${name}${suffix}`
+                    const paged = index === 0 ? name : `${name}${suffix}`
                     const parameter = parameters.number(paged)
                     all.push(parameter)
                     keys.set(parameter, parameters.key(paged))
-                    controls.push(controlOf(parameter, paged, title, suffix, column + offset, row))
+                    controls.push(controlOf(parameter, paged, title, suffix, start + offset, row))
                 }))
             })
-            const head: HTMLElement = (
-                <h3 className={`head from-${column} span-${columns.length} color-${color}`}>{title}</h3>)
-            if (pageCount > 1) {
-                const shown = lifecycle.own(new DefaultObservableValue<int>(0))
-                head.append(factory.radioGroup(shown, pages.map((_controls, page) =>
-                    ({value: page, label: String(page + 1)})), {framed: false, className: "tabs"}))
-                lifecycle.own(shown.catchupAndSubscribe(owner => pages.forEach((controls, page) =>
-                    controls.forEach(control => control.classList.toggle("hidden", page !== owner.getValue())))))
-            }
-            groups.push(<section className={`from-${column} span-${columns.length} color-${color}`}/>, head,
+            const head: HTMLElement = <h3 className={`head from-${column} span-${span} color-${color}`}>{title}</h3>
+            Option.wrap(shown.get(title)).ifSome(selected => lifecycle.own(selected.catchupAndSubscribe(owner => {
+                const current = owner.getValue()
+                head.textContent = `${title} ${current + 1}`
+                pages.forEach((controls, index) =>
+                    controls.forEach(control => control.classList.toggle("hidden", index !== current)))
+            })))
+            groups.push(<section className={`from-${column} span-${span} color-${color}`}/>, head, ...pickers,
                 ...pages.flat())
-            return column + columns.length
+            return column + span
         }, 0)
         const now: Value = name => parameters.number(name).getControlledValue()
         const ordered = [...all].sort((first, second) => (keys.get(first) ?? 0) - (keys.get(second) ?? 0))

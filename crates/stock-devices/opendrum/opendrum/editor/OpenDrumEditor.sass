@@ -38,15 +38,15 @@ component
     white-space: nowrap
     color: rgba(black, 0.8)
     background-color: color-mix(in srgb, var(--color) 66%, black)
-    display: flex
-    justify-content: center
-    align-items: center
-    column-gap: 6px
 
-    > .tabs
-      display: flex
-      column-gap: 2px
+  > div.control.pick
+    display: flex
+    align-items: center
+    justify-content: center
+
+    .pill
       font-size: 9px
+      white-space: nowrap
 
   > div.control
     display: grid
@@ -91,11 +91,20 @@ component
   .from-6
     grid-column-start: 8
 
+  .from-7
+    grid-column-start: 9
+
+  .from-8
+    grid-column-start: 10
+
   .span-1
     grid-column-end: span 1
 
   .span-2
     grid-column-end: span 2
+
+  .span-3
+    grid-column-end: span 3
 
   .color-orange
     --color: var(--color-orange)
@@ -135,6 +144,12 @@ component
 
   > div.control.column-6
     grid-column: 8 / 9
+
+  > div.control.column-7
+    grid-column: 9 / 10
+
+  > div.control.column-8
+    grid-column: 10 / 11
 
   > div.control.row-0
     grid-row: 2 / 4
