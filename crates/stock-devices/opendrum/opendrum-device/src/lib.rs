@@ -3,7 +3,7 @@
 #![cfg_attr(target_family = "wasm", no_std)]
 
 pub use abi;
-use abi::{float_value, int_value, Block, EventRecord, Instrument, ParamValue, EVENT_CHOKE, EVENT_NOTE_ON};
+use abi::{bool_value, float_value, int_value, Block, EventRecord, Instrument, ParamValue, EVENT_CHOKE, EVENT_NOTE_ON};
 use dsp::panning::{panning_to_gains, Mixing};
 use dsp::RENDER_QUANTUM;
 use math::value_mapping::{Exponential, Linear, LinearInteger};
@@ -31,7 +31,7 @@ fn play(value: f32) -> Play {
 }
 
 /// The most parameters an openDrum device has.
-pub const MAX_PARAMS: usize = 56;
+pub const MAX_PARAMS: usize = 64;
 const ROOT_KEY: f32 = 60.0;
 // the editor's display draws a dot per sounding hit, the slot after the last holds -1
 const POSITIONS_PATH: [u16; 1] = [1001];
@@ -45,7 +45,9 @@ pub enum Mapping {
     Exponential(f32, f32),
     /// A choice of this many entries, the value is the index.
     Index(i32),
-    Integer(i32, i32)
+    Integer(i32, i32),
+    /// A switch, the value is 0 or 1.
+    Toggle
 }
 
 impl Mapping {
@@ -54,7 +56,8 @@ impl Mapping {
             Mapping::Linear(min, max) => float_value(value, &Linear {min, max}),
             Mapping::Exponential(min, max) => float_value(value, &Exponential {min, max}),
             Mapping::Index(count) => int_value(value, &LinearInteger {min: 0, max: count - 1}) as f32,
-            Mapping::Integer(min, max) => int_value(value, &LinearInteger {min, max}) as f32
+            Mapping::Integer(min, max) => int_value(value, &LinearInteger {min, max}) as f32,
+            Mapping::Toggle => if bool_value(value) {1.0} else {0.0}
         }
     }
 }

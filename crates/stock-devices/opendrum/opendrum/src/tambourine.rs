@@ -161,13 +161,16 @@ pub struct Layer {
     pub strike: f32,
     pub swell: f32,
     pub shake: f32,
-    pub curve: f32
+    pub curve: f32,
+    pub mute: bool,
+    pub solo: bool
 }
 
 impl Layer {
     pub const fn of(kind: Kind, level: f32) -> Self {
         Self {kind, level, tune: 2.0, ring: 0.68, bright: 0.43, metal: 0.55, spread: 0.1, click: 0.0,
-            gesture: Gesture::Hit, rate: 8.0, density: 1.0, strike: 0.0, swell: 0.015, shake: 0.45, curve: 0.21}
+            gesture: Gesture::Hit, rate: 8.0, density: 1.0, strike: 0.0, swell: 0.015, shake: 0.45, curve: 0.21,
+            mute: false, solo: false}
     }
 }
 
@@ -503,8 +506,12 @@ impl Tambourine {
         let total = weights.iter().sum::<f32>();
         // the layers collide on their own and add up in power
         let mix = 1.0 / libm::sqrtf(total.max(1.0));
+        // Mute and Solo silence layers without moving the others
+        let soloed = params.layers.iter().any(|layer| layer.solo);
+        let audible = params.layers.map(|layer| !layer.mute && (!soloed || layer.solo));
         let layers = core::array::from_fn(|slot| {
-            let (layer, weight) = (&params.layers[slot], weights[slot]);
+            let (layer, level) = (&params.layers[slot], weights[slot]);
+            let weight = if audible[slot] {level} else {0.0};
             let jingle = layer.kind.jingle();
             let (bright, metal) = (layer.bright.clamp(0.0, 1.0), layer.metal.clamp(0.0, 1.0));
             let exponent = (bright - 0.5) * 2.0 * TILT_RANGE - (1.0 - metal) * METAL_TILT;
@@ -521,7 +528,7 @@ impl Tambourine {
             LayerShape {
                 sounding: weight > 0.0,
                 // the head and the frame follow the strokes of the layers by their levels
-                share: if total > 0.0 {weight / total} else if slot == 0 {1.0} else {0.0},
+                share: if total > 0.0 {level / total} else if slot == 0 {1.0} else {0.0},
                 gesture: layer.gesture,
                 period: ((sample_rate / strokes) as u32).max(1),
                 pulse_decay: libm::expf(-strokes / (STROKE_FADE * sample_rate)),
@@ -583,7 +590,8 @@ mod tests {
     // the first jingles of a Type, shaken as at first
     fn first(kind: Kind) -> Layer {
         Layer {kind, level: 1.0, tune: 1.0, ring: 0.3, bright: 0.5, metal: 1.0, spread: 0.07, click: 0.5,
-            gesture: Gesture::Hit, rate: 8.0, density: 0.45, strike: 1.0, swell: 0.0, shake: 0.18, curve: 0.0}
+            gesture: Gesture::Hit, rate: 8.0, density: 0.45, strike: 1.0, swell: 0.0, shake: 0.18, curve: 0.0,
+            mute: false, solo: false}
     }
 
     // one Type in the first slot, the other slots silent
@@ -637,10 +645,10 @@ mod tests {
     fn every_parameter_extreme_stays_finite_and_bounded() {
         let bottom = Layer {kind: Kind::Brass, level: 1.0, tune: 0.25, ring: 0.05, bright: 0.0, metal: 0.0, spread: 0.0,
             click: 0.0, gesture: Gesture::Hit, rate: 2.0, density: 0.0, strike: 0.0, swell: 0.0, shake: 0.01,
-            curve: -1.0};
+            curve: -1.0, mute: false, solo: false};
         let top = Layer {kind: Kind::Brass, level: 1.0, tune: 2.0, ring: 1.5, bright: 1.0, metal: 1.0, spread: 0.2,
             click: 1.0, gesture: Gesture::Hit, rate: 30.0, density: 1.0, strike: 1.0, swell: 0.2, shake: 2.0,
-            curve: 1.0};
+            curve: 1.0, mute: false, solo: false};
         let low = TambourineParams {head: 0.0, volume: -36.0, velocity: 0.0, play: Play::Mono, head_tune: 0.25,
             width: 0.0, frame: 0.0, layers: [bottom, Layer {level: 0.0, ..bottom}, Layer {level: 0.0, ..bottom}],
             ..base()};
@@ -886,6 +894,22 @@ mod tests {
         let hit = render(&mut Tambourine::new(RATE), &hit, 0.4);
         let rolled = render(&mut Tambourine::new(RATE), &rolled, 0.4);
         assert!(window(&rolled, 250.0, 20.0) > window(&hit, 250.0, 20.0) * 3.0, "the second layer still rolls");
+    }
+
+    #[test]
+    fn mute_and_solo_isolate_a_layer() {
+        let both = TambourineParams {layers: [first(Kind::Brass), first(Kind::Leaves), Layer::of(Kind::Wood, 0.0)],
+            head: 0.0, ..base()};
+        let alone = |layers: [Layer; SLOTS]| render(&mut Tambourine::new(RATE), &TambourineParams {layers, ..both}, 0.3);
+        let mut muted = both.layers;
+        muted[1].mute = true;
+        let mut soloed = both.layers;
+        soloed[0].solo = true;
+        assert_eq!(alone(muted), alone(soloed), "muting Leaves is soloing Brass");
+        let mut silent = both.layers;
+        silent[1].level = 0.0;
+        let quiet = alone(muted);
+        assert!(rms(&quiet) > 0.01 && rms(&quiet) < rms(&alone(silent)), "the Brass keeps its share of the mix");
     }
 
     #[test]

@@ -1274,6 +1274,114 @@
                         "anchor": 0.5,
                         "description": "Curve 3 (-1.0 to 1.0)"
                     }
+                },
+                "63": {
+                    "type": "boolean",
+                    "name": "mute",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Mute 1",
+                        "description": "Mute 1 (off or on)"
+                    }
+                },
+                "64": {
+                    "type": "boolean",
+                    "name": "mute2",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Mute 2",
+                        "description": "Mute 2 (off or on)"
+                    }
+                },
+                "65": {
+                    "type": "boolean",
+                    "name": "mute3",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Mute 3",
+                        "description": "Mute 3 (off or on)"
+                    }
+                },
+                "66": {
+                    "type": "boolean",
+                    "name": "solo",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Solo 1",
+                        "description": "Solo 1 (off or on)"
+                    }
+                },
+                "67": {
+                    "type": "boolean",
+                    "name": "solo2",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Solo 2",
+                        "description": "Solo 2 (off or on)"
+                    }
+                },
+                "68": {
+                    "type": "boolean",
+                    "name": "solo3",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Solo 3",
+                        "description": "Solo 3 (off or on)"
+                    }
                 }
             }
         },

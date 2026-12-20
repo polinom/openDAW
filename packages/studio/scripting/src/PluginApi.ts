@@ -1250,6 +1250,18 @@ export interface OpenDrumTambourine extends Instrument {
     shake3: float
     /** Curve 3 (-1.0 to 1.0) */
     curve3: bipolar
+    /** Mute 1 (off or on) */
+    mute: boolean
+    /** Mute 2 (off or on) */
+    mute2: boolean
+    /** Mute 3 (off or on) */
+    mute3: boolean
+    /** Solo 1 (off or on) */
+    solo: boolean
+    /** Solo 2 (off or on) */
+    solo2: boolean
+    /** Solo 3 (off or on) */
+    solo3: boolean
 }
 
 /**

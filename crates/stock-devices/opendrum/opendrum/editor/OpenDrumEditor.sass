@@ -39,6 +39,15 @@ component
     color: rgba(black, 0.8)
     background-color: color-mix(in srgb, var(--color) 66%, black)
 
+  > div.control.switches
+    display: flex
+    align-items: center
+    justify-content: center
+    column-gap: 3px
+
+    .switch
+      font-size: 9px
+
   > div.control.pick
     display: flex
     align-items: center
@@ -97,6 +106,9 @@ component
   .from-8
     grid-column-start: 10
 
+  .from-9
+    grid-column-start: 11
+
   .span-1
     grid-column-end: span 1
 
@@ -153,6 +165,9 @@ component
 
   > div.control.column-8
     grid-column: 10 / 11
+
+  > div.control.column-9
+    grid-column: 11 / 12
 
   > div.control.row-0
     grid-row: 2 / 4

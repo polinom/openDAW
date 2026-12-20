@@ -56,7 +56,13 @@ impl Engine for Tambourine {
         Param {key: 59, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 60, mapping: Mapping::Linear(0.0, 0.2)},
         Param {key: 61, mapping: Mapping::Exponential(0.01, 2.0)},
-        Param {key: 62, mapping: Mapping::Linear(-1.0, 1.0)}
+        Param {key: 62, mapping: Mapping::Linear(-1.0, 1.0)},
+        Param {key: 63, mapping: Mapping::Toggle},
+        Param {key: 64, mapping: Mapping::Toggle},
+        Param {key: 65, mapping: Mapping::Toggle},
+        Param {key: 66, mapping: Mapping::Toggle},
+        Param {key: 67, mapping: Mapping::Toggle},
+        Param {key: 68, mapping: Mapping::Toggle}
     ];
 
     // no Pan, the track pans and Width spreads the jingles
@@ -112,6 +118,8 @@ impl Engine for Tambourine {
                     _ => layer.curve = value
                 }
             }
+            52..=54 => layers[index - 52].mute = value >= 0.5,
+            55..=57 => layers[index - 55].solo = value >= 0.5,
             _ => {}
         }
     }

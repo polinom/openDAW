@@ -289,6 +289,12 @@ export class OpenDrumTambourineImpl extends PluginInstrumentImpl implements Open
     declare swell3: float
     declare shake3: float
     declare curve3: bipolar
+    declare mute: boolean
+    declare mute2: boolean
+    declare mute3: boolean
+    declare solo: boolean
+    declare solo2: boolean
+    declare solo3: boolean
 }
 
 export class OpenDrumTomImpl extends PluginInstrumentImpl implements OpenDrumTom {

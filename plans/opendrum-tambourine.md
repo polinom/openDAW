@@ -178,4 +178,8 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
 8. Acceptance: a second layer that rolls keeps striking at 250 ms while the first only hits.
 9. Igor: the display should show the chosen layer's transient. `pages.solo` renders a second picture with the other
    layers' levels, Head and Frame at 0, drawn in the layer's colour over the whole hit in grey.
+10. Igor: M and S per layer. Mute (keys 63-65) and Solo (66-68) are boolean fields, `Mapping::Toggle` reads them as
+    0 or 1 (`MAX_PARAMS` 64). A muted layer, or one left out while another is soloed, keeps its place in the level
+    sum, so the others do not get louder. `pages.toggles` draws them as checkboxes beside each layer's row.
+    Acceptance: muting Leaves sounds like soloing Brass, and quieter than Brass with Leaves at level 0.
 

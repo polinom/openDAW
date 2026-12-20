@@ -1,5 +1,5 @@
 import css from "./OpenDrumEditor.sass?inline"
-import {DefaultObservableValue, EmptyExec, Func, int, isDefined, Option, Terminable} from "@opendaw/lib-std"
+import {DefaultObservableValue, EmptyExec, Func, int, isDefined, Option, Provider, Terminable} from "@opendaw/lib-std"
 import {createElement} from "@opendaw/lib-jsx"
 import {deferNextFrame, Events, Html} from "@opendaw/lib-dom"
 import type {PluginEditorContext} from "@opendaw/studio-adapters"
@@ -33,6 +33,8 @@ export namespace OpenDrumEditor {
         readonly colors: ReadonlyArray<PluginEditorContext.ColorName>
         readonly named?: string
         readonly solo?: {readonly level: string, readonly mute: ReadonlyArray<string>}
+        // switches of every page beside its button ("M" for "mute", "mute2"), off in the display's page alone
+        readonly toggles?: ReadonlyArray<{readonly name: string, readonly label: string}>
     }
 
     export type Value = Func<string, number>
@@ -68,9 +70,20 @@ export namespace OpenDrumEditor {
             )
         }
         const groups: Array<Element> = []
-        const all: Array<PluginEditorContext.Parameter<number>> = []
-        const keys: Map<PluginEditorContext.Parameter<number>, int> = new Map()
-        const nameOf: Map<PluginEditorContext.Parameter<number>, string> = new Map()
+        // every value the picture is rendered from, numbers and switches (as 0 or 1)
+        const inputs: Array<{ readonly key: int, readonly name: string, readonly value: Provider<number>,
+            readonly parameter: PluginEditorContext.Parameter<number> | PluginEditorContext.Parameter<boolean> }> = []
+        const number = (name: string): PluginEditorContext.Parameter<number> => {
+            const parameter = parameters.number(name)
+            inputs.push({key: parameters.key(name), name, value: () => parameter.getControlledValue(), parameter})
+            return parameter
+        }
+        const toggle = (name: string): PluginEditorContext.Parameter<boolean> => {
+            const parameter = parameters.boolean(name)
+            inputs.push({key: parameters.key(name), name, value: () => parameter.getControlledValue() ? 1.0 : 0.0,
+                parameter})
+            return parameter
+        }
         const colors = pages?.colors ?? []
         const label = pages?.label ?? ""
         const chosen = lifecycle.own(new DefaultObservableValue<int>(0))
@@ -87,17 +100,22 @@ export namespace OpenDrumEditor {
                         {className: "pill", color: pageColor, activeColor: pageColor})}
                 </div>
             )) : []
+            const switches: ReadonlyArray<HTMLElement> = picks === true && (pages?.toggles ?? []).length > 0
+                ? colors.map((pageColor, row) => (
+                    <div className={Html.buildClassList("control", "switches",
+                        `column-${column + columns.length + 1}`, `row-${row}`)}>
+                        {(pages?.toggles ?? []).map(({name, label: text}) => factory.checkbox(
+                            toggle(pagedName(name, row)), text, {activeColor: pageColor, className: "switch"}))}
+                    </div>
+                )) : []
             const start = column + (pickers.length > 0 ? 1 : 0)
-            const span = columns.length + start - column
+            const span = columns.length + start - column + (switches.length > 0 ? 1 : 0)
             const pageCount = paged === true ? Math.max(1, colors.length) : 1
             const controls: ReadonlyArray<Array<HTMLElement>> = Array.from({length: pageCount}, () => [])
             controls.forEach((page, index) => columns.forEach((names, offset) =>
                 names.slice(0, Rows).forEach((name, row) => {
                     const paging = pageCount > 1 ? suffixOf(index) : ""
-                    const parameter = parameters.number(pagedName(name, index))
-                    all.push(parameter)
-                    keys.set(parameter, parameters.key(pagedName(name, index)))
-                    nameOf.set(parameter, pagedName(name, index))
+                    const parameter = number(pagedName(name, index))
                     page.push(controlOf(parameter, pagedName(name, index), title, paging, start + offset, row))
                 })))
             const frame: HTMLElement = <section className={`from-${column} span-${span} color-${color}`}/>
@@ -122,11 +140,11 @@ export namespace OpenDrumEditor {
                         page.forEach(control => control.classList.toggle("hidden", index !== current)))
                 }))
             }
-            groups.push(frame, head, ...pickers, ...controls.flat())
+            groups.push(frame, head, ...pickers, ...controls.flat(), ...switches)
             return column + span
         }, 0)
         const now: Value = name => parameters.number(name).getControlledValue()
-        const ordered = [...all].sort((first, second) => (keys.get(first) ?? 0) - (keys.get(second) ?? 0))
+        const ordered = [...inputs].sort((first, second) => first.key - second.key)
         const tempo = OpenDrumSynth.followsTempo(engine)
         const state: {
             picture: Option<OpenDrumSynth.Picture>, layer: Option<OpenDrumDisplay.Layer>, positions: Float32Array,
@@ -146,16 +164,18 @@ export namespace OpenDrumEditor {
         })
         const canvas = display.element
         const request = (): OpenDrumSynth.Request =>
-            ({engine, values: ordered.map(parameter => parameter.getControlledValue()),
+            ({engine, values: ordered.map(input => input.value()),
                 bpm: tempo ? project.tempoAt(project.position.getValue()) : 120,
                 contour: Option.wrap(contour).map(follow => follow(now))})
         // the chosen page alone, Option.None without `solo`
         const soloRequest = (): Option<OpenDrumSynth.Request> => Option.wrap(pages?.solo).map(({level, mute}) => {
             const page = chosen.getValue()
-            const silent = new Set([...mute, ...colors.map((_color, index) => pagedName(level, index))
-                .filter(name => name !== pagedName(level, page))])
-            const values = ordered.map(parameter =>
-                silent.has(nameOf.get(parameter) ?? "") ? 0.0 : parameter.getControlledValue())
+            const others = colors.map((_color, index) => pagedName(level, index))
+                .filter(name => name !== pagedName(level, page))
+            const switches = (pages?.toggles ?? [])
+                .flatMap(({name}) => colors.map((_color, index) => pagedName(name, index)))
+            const silent = new Set([...mute, ...others, ...switches])
+            const values = ordered.map(input => silent.has(input.name) ? 0.0 : input.value())
             return {...request(), values}
         })
         const closing = new AbortController()
@@ -212,7 +232,7 @@ export namespace OpenDrumEditor {
                 })
         }
         const scheduled = lifecycle.own(deferNextFrame(update))
-        all.forEach(parameter => lifecycle.own(parameter.subscribe(scheduled.request)))
+        inputs.forEach(({parameter}) => lifecycle.own(parameter.subscribe(scheduled.request)))
         lifecycle.own(chosen.subscribe(scheduled.request))
         if (tempo) {
             lifecycle.own(project.subscribeToTempo(scheduled.request))
