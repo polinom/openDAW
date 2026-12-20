@@ -50,7 +50,7 @@ export namespace OpenDrumEditor {
         readonly pages?: Pages
         // choice parameters that open a menu of these names when clicked
         readonly menus?: Readonly<Record<string, ReadonlyArray<string>>>
-        // frequency ratios shown as the note they sound at C3, the Hz at a ratio of 1 read from the current values
+        // frequency ratios shown in Hz as they sound at C3, the Hz at a ratio of 1 read from the current values
         readonly pitches?: Readonly<Record<string, Func<Value, number>>>
     }
 
@@ -78,18 +78,18 @@ export namespace OpenDrumEditor {
             )
         }
         const now: Value = name => parameters.number(name).getControlledValue()
-        // a ratio dragged in semitones, shown and typed as a note or in Hz
+        // a ratio shown in Hz at C3, dragged in tenths of a semitone, typed in Hz or as a note
         const pitchOf = (parameter: PluginEditorContext.Parameter<number>, base: Provider<number>): HTMLElement => {
             const [low, high] = [parameter.valueMapping.y(0.0), parameter.valueMapping.y(1.0)]
             const label = factory.valueLabel({
-                min: 12 * Math.log2(low), max: 12 * Math.log2(high), step: 1,
-                print: semitones => OpenDrumPitch.print(base() * Math.pow(2, semitones / 12)),
+                min: 12 * Math.log2(low), max: 12 * Math.log2(high), step: 0.1,
+                print: semitones => OpenDrumPitch.hertz(base() * Math.pow(2, semitones / 12)),
                 parse: text => Option.wrap(OpenDrumPitch.parse(text))
                     .map(hertz => 12 * Math.log2(clamp(hertz / base(), low, high))).unwrapOrUndefined(),
                 get: () => 12 * Math.log2(parameter.getValue()),
                 set: semitones => parameter.setValue(clamp(Math.pow(2, semitones / 12), low, high))
             }, observer => project.subscribeToUpdates(observer))
-            const hint = (): void => {label.title = `${OpenDrumPitch.hertzText(base() * parameter.getValue())} at C3`}
+            const hint = (): void => {label.title = `${OpenDrumPitch.print(base() * parameter.getValue())[0]} at C3`}
             lifecycle.own(project.subscribeToUpdates(hint))
             hint()
             return ui.parameter(label, parameter, {change: false})

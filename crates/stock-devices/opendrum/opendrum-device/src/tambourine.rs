@@ -5,7 +5,7 @@ impl Engine for Tambourine {
     type Params = TambourineParams;
 
     const PARAMS: &'static [Param] = &[
-        Param {key: 10, mapping: Mapping::Exponential(0.25, 2.0)},
+        Param {key: 10, mapping: Mapping::Exponential(0.0625, 4.0)},
         Param {key: 11, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 12, mapping: Mapping::Exponential(0.05, 1.5)},
         Param {key: 13, mapping: Mapping::Linear(0.0, 1.0)},
@@ -31,13 +31,13 @@ impl Engine for Tambourine {
         Param {key: 34, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 35, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 36, mapping: Mapping::Linear(0.0, 1.0)},
-        Param {key: 37, mapping: Mapping::Exponential(0.25, 2.0)},
+        Param {key: 37, mapping: Mapping::Exponential(0.0625, 4.0)},
         Param {key: 38, mapping: Mapping::Exponential(0.05, 1.5)},
         Param {key: 39, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 40, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 41, mapping: Mapping::Linear(0.0, 0.2)},
         Param {key: 42, mapping: Mapping::Linear(0.0, 1.0)},
-        Param {key: 43, mapping: Mapping::Exponential(0.25, 2.0)},
+        Param {key: 43, mapping: Mapping::Exponential(0.0625, 4.0)},
         Param {key: 44, mapping: Mapping::Exponential(0.05, 1.5)},
         Param {key: 45, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 46, mapping: Mapping::Linear(0.0, 1.0)},

@@ -92,7 +92,7 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
    presets. **Frame** (key 30, 0 to 1): five modes of a wooden frame (410 Hz to 2.55 kHz, ringing 45 to 13 ms),
    knocked with the strike and every stroke, and tapped by every collision (`FRAME_TAP` over the square root of the
    collisions per frame ring, so dense shakes stay bounded). Tune, the key and Head Tune move it like the skin.
-2. Tune reaches down to 0.25 (two octaves) for congas and hand drums, the key still transposes all of it.
+2. Tune reaches down to 0.0625 (four octaves) for congas and hand drums and up to 4 (two octaves), the key still transposes all of it.
    Head Tune reaches up to 4 (Igor), so the skin and the frame can sit two octaves higher.
 3. Defaults fitted to real tambourines (Igor: "take a realistic example and tune our device so it sounds similar").
    Reference: struck hits of two tambourines from the Versilian Community Sample Library (CC0). Features: the level
@@ -192,4 +192,6 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
 13. Igor: a Pan per layer. Keys 69-71 (pan, pan2, pan3, bipolar), in the LAYERS rows. A layer's four jingle pairs sit
     at Pan + spot x Width (clamped to the sides), its rustle follows them; head, frame and contact stay centred.
     Acceptance: `pan_moves_a_layer_to_its_side` (hard left leaves under 5% on the right).
+14. Igor: Tune 0.0625 to 4 (four octaves down, two up), Tune and Head Tune shown in Hz instead of a note (the note
+    in the tooltip, notes still typed), dragged in tenths of a semitone, menu font 7.5px.
 

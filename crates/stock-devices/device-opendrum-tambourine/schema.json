@@ -42,15 +42,15 @@
                         "mandatory": false
                     },
                     "constraints": {
-                        "min": 0.25,
-                        "max": 2,
+                        "min": 0.0625,
+                        "max": 4,
                         "scaling": "exponential"
                     },
                     "unit": "",
                     "parameter": {
                         "name": "Tune 1",
                         "fractionDigits": 2,
-                        "description": "Tune 1 (0.25 to 2)"
+                        "description": "Tune 1 (0.0625 to 4)"
                     }
                 },
                 "11": {
@@ -683,15 +683,15 @@
                         "mandatory": false
                     },
                     "constraints": {
-                        "min": 0.25,
-                        "max": 2,
+                        "min": 0.0625,
+                        "max": 4,
                         "scaling": "exponential"
                     },
                     "unit": "",
                     "parameter": {
                         "name": "Tune 2",
                         "fractionDigits": 2,
-                        "description": "Tune 2 (0.25 to 2)"
+                        "description": "Tune 2 (0.0625 to 4)"
                     }
                 },
                 "38": {
@@ -819,15 +819,15 @@
                         "mandatory": false
                     },
                     "constraints": {
-                        "min": 0.25,
-                        "max": 2,
+                        "min": 0.0625,
+                        "max": 4,
                         "scaling": "exponential"
                     },
                     "unit": "",
                     "parameter": {
                         "name": "Tune 3",
                         "fractionDigits": 2,
-                        "description": "Tune 3 (0.25 to 2)"
+                        "description": "Tune 3 (0.0625 to 4)"
                     }
                 },
                 "44": {

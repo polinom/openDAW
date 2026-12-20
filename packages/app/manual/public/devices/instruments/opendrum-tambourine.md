@@ -59,9 +59,9 @@ instead of cancelling. A layer at Level 0 is silent.
     10. **Natural**: jingles measured on a real tambourine, ringing evenly, the first layer of the default.
     11. **Crisp**: jingles measured on a brighter, smaller tambourine.
 2. **Level**: the level of the layer. The swell of the collisions follows the layers by their levels.
-3. **Tune**: the pitch of the layer's jingles, from large and dark (two octaves down) to small and bright (an octave
-   up), shown as the note of the lowest partial at key 60 (C3), with its cents. Dragging moves it in semitones,
-   double-click to type a note ("C#7", "Bb6 -20") or a frequency ("4.2k", "3800 Hz"); hover it for its frequency.
+3. **Tune**: the pitch of the layer's jingles, from large and dark (four octaves down) to small and bright (two octaves
+   up), shown as the frequency of the lowest partial at key 60 (C3). Double-click to type a frequency ("4.2k",
+   "3800 Hz") or a note ("C#7", "Bb6 -20"); hover it for its note.
 4. **Ring**: how long a jingle rings after a collision, the higher partials ring shorter (alike for Natural and
    Crisp).
 5. **Bright**: the balance of high against low partials.
@@ -75,7 +75,7 @@ instead of cancelling. A layer at Level 0 is silent.
 ## 2. Body
 
 1. **Head**: the level of the skin's thump. 0 is a headless tambourine.
-2. **Head Tune**: the pitch of the skin and the frame, shown and typed as a note or in Hz like Tune.
+2. **Head Tune**: the pitch of the skin and the frame, shown in Hz and typed like Tune.
 3. **Frame**: the knock of the wooden frame, struck with the skin and tapped by every jingle that hits it. 0 is a
    frame you don't hear, higher makes the tambourine woodier.
 

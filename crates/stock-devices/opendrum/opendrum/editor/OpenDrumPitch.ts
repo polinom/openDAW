@@ -13,8 +13,9 @@ export namespace OpenDrumPitch {
         return [cents === 0 ? name : `${name} ${cents > 0 ? "+" : ""}${cents}`, ""]
     }
 
-    export const hertzText = (hertz: number): string =>
-        hertz >= 1000 ? `${(hertz / 1000).toFixed(2)} kHz` : `${hertz.toFixed(1)} Hz`
+    // "4.04 kHz", "185 Hz", three digits
+    export const hertz = (value: number): readonly [value: string, unit: string] =>
+        value >= 1000 ? [(value / 1000).toPrecision(3), "kHz"] : [value.toPrecision(3), "Hz"]
 
     // a typed note ("C#7", "Bb6 -20") or frequency ("2400", "2.4k", "180 Hz") in Hz
     export const parse = (text: string): Optional<number> => {

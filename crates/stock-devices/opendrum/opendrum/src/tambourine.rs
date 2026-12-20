@@ -647,10 +647,10 @@ mod tests {
 
     #[test]
     fn every_parameter_extreme_stays_finite_and_bounded() {
-        let bottom = Layer {kind: Kind::Brass, level: 1.0, tune: 0.25, ring: 0.05, bright: 0.0, metal: 0.0, spread: 0.0,
+        let bottom = Layer {kind: Kind::Brass, level: 1.0, tune: 0.0625, ring: 0.05, bright: 0.0, metal: 0.0, spread: 0.0,
             click: 0.0, gesture: Gesture::Hit, rate: 2.0, density: 0.0, strike: 0.0, swell: 0.0, shake: 0.01,
             curve: -1.0, pan: -1.0, mute: false, solo: false};
-        let top = Layer {kind: Kind::Brass, level: 1.0, tune: 2.0, ring: 1.5, bright: 1.0, metal: 1.0, spread: 0.2,
+        let top = Layer {kind: Kind::Brass, level: 1.0, tune: 4.0, ring: 1.5, bright: 1.0, metal: 1.0, spread: 0.2,
             click: 1.0, gesture: Gesture::Hit, rate: 30.0, density: 1.0, strike: 1.0, swell: 0.2, shake: 2.0,
             curve: 1.0, pan: 1.0, mute: false, solo: false};
         let low = TambourineParams {head: 0.0, volume: -36.0, velocity: 0.0, play: Play::Mono, head_tune: 0.25,

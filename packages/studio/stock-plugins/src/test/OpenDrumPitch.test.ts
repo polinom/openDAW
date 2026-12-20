@@ -9,6 +9,11 @@ describe("OpenDrumPitch", () => {
         expect(OpenDrumPitch.print(8080)[0]).toBe("B7 +39")
         expect(OpenDrumPitch.print(440 * Math.pow(2, -0.2 / 12))[0]).toBe("A3 -20")
     })
+    it("prints a frequency in three digits", () => {
+        expect(OpenDrumPitch.hertz(4040)).toEqual(["4.04", "kHz"])
+        expect(OpenDrumPitch.hertz(185)).toEqual(["185", "Hz"])
+        expect(OpenDrumPitch.hertz(46.25)).toEqual(["46.3", "Hz"])
+    })
     it("reads notes and frequencies back", () => {
         expect(OpenDrumPitch.parse("A3")).toBeCloseTo(440, 6)
         expect(OpenDrumPitch.parse("c#4")).toBeCloseTo(554.365, 2)

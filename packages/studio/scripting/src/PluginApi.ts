@@ -1146,7 +1146,7 @@ export interface OpenDrumSnare extends Instrument {
 export interface OpenDrumTambourine extends Instrument {
     /** Always "OpenDrumTambourine" */
     readonly key: "OpenDrumTambourine"
-    /** Tune 1 (0.25 to 2) */
+    /** Tune 1 (0.0625 to 4) */
     tune: float
     /** Density 1 (0.0 to 1.0) */
     density: unitValue
@@ -1198,7 +1198,7 @@ export interface OpenDrumTambourine extends Instrument {
     level2: unitValue
     /** Level 3 (0.0 to 1.0) */
     level3: unitValue
-    /** Tune 2 (0.25 to 2) */
+    /** Tune 2 (0.0625 to 4) */
     tune2: float
     /** Ring 2 in seconds (0.05 to 1.5) */
     ring2: float
@@ -1210,7 +1210,7 @@ export interface OpenDrumTambourine extends Instrument {
     spread2: float
     /** Click 2 (0.0 to 1.0) */
     click2: unitValue
-    /** Tune 3 (0.25 to 2) */
+    /** Tune 3 (0.0625 to 4) */
     tune3: float
     /** Ring 3 in seconds (0.05 to 1.5) */
     ring3: float
