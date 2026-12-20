@@ -169,4 +169,11 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
 6. Igor: header numbers are not obvious, and every level should stay in sight. LAYERS (`picks: "LAYER"`) shows a
    row per layer: a "Layer n" button, Type and Level; the LAYER section (`tabs: 3`) edits the chosen layer and its
    head reads "LAYER n".
+7. Igor: a colour per layer, the LAYER head in the chosen layer's colour naming its Type, and the shake per layer,
+   the body shared. Every layer has Gesture, Rate, Density, Strike, Swell, Shake and Curve (layer 1 keeps keys 22,
+   23, 11, 26, 14, 15, 28, layer 2 adds 49-55, layer 3 56-62), its own envelope and strokes; the head and the frame
+   are knocked by every layer's strokes, weighted by its share of the levels. `OpenDrumEditor` takes `pages` (a
+   label, a colour per page, the parameter the head names) with `paged` and `picks` sections. `MAX_PARAMS` 56, the
+   tambourine binds 52.
+8. Acceptance: a second layer that rolls keeps striking at 250 ms while the first only hits.
 

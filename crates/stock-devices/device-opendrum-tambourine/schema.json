@@ -69,8 +69,8 @@
                     "constraints": "unipolar",
                     "unit": "%",
                     "parameter": {
-                        "name": "Density",
-                        "description": "Density (0.0 to 1.0)"
+                        "name": "Density 1",
+                        "description": "Density 1 (0.0 to 1.0)"
                     }
                 },
                 "12": {
@@ -139,10 +139,10 @@
                     },
                     "unit": "s",
                     "parameter": {
-                        "name": "Swell",
+                        "name": "Swell 1",
                         "unitPrefix": true,
                         "fractionDigits": 1,
-                        "description": "Swell in seconds (0 to 0.2)"
+                        "description": "Swell 1 in seconds (0 to 0.2)"
                     }
                 },
                 "15": {
@@ -165,10 +165,10 @@
                     },
                     "unit": "s",
                     "parameter": {
-                        "name": "Shake",
+                        "name": "Shake 1",
                         "unitPrefix": true,
                         "fractionDigits": 1,
-                        "description": "Shake in seconds (0.01 to 2)"
+                        "description": "Shake 1 in seconds (0.01 to 2)"
                     }
                 },
                 "16": {
@@ -332,7 +332,7 @@
                     },
                     "unit": "",
                     "parameter": {
-                        "name": "Gesture",
+                        "name": "Gesture 1",
                         "labels": [
                             "Hit",
                             "Shake",
@@ -340,7 +340,7 @@
                             "Swirl",
                             "Triplet"
                         ],
-                        "description": "Gesture (0-4): Hit, Shake, Roll, Swirl, Triplet"
+                        "description": "Gesture 1 (0-4): Hit, Shake, Roll, Swirl, Triplet"
                     }
                 },
                 "23": {
@@ -363,9 +363,9 @@
                     },
                     "unit": "Hz",
                     "parameter": {
-                        "name": "Rate",
+                        "name": "Rate 1",
                         "fractionDigits": 1,
-                        "description": "Rate in strokes per second (2 to 30)"
+                        "description": "Rate 1 in strokes per second (2 to 30)"
                     }
                 },
                 "24": {
@@ -429,8 +429,8 @@
                     "constraints": "unipolar",
                     "unit": "%",
                     "parameter": {
-                        "name": "Strike",
-                        "description": "Strike (0.0 to 1.0)"
+                        "name": "Strike 1",
+                        "description": "Strike 1 (0.0 to 1.0)"
                     }
                 },
                 "27": {
@@ -474,9 +474,9 @@
                     "constraints": "bipolar",
                     "unit": "%",
                     "parameter": {
-                        "name": "Curve",
+                        "name": "Curve 1",
                         "anchor": 0.5,
-                        "description": "Curve (-1.0 to 1.0)"
+                        "description": "Curve 1 (-1.0 to 1.0)"
                     }
                 },
                 "29": {
@@ -939,6 +939,340 @@
                     "parameter": {
                         "name": "Click 3",
                         "description": "Click 3 (0.0 to 1.0)"
+                    }
+                },
+                "49": {
+                    "type": "int32",
+                    "name": "gesture2",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 5
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Gesture 2",
+                        "labels": [
+                            "Hit",
+                            "Shake",
+                            "Roll",
+                            "Swirl",
+                            "Triplet"
+                        ],
+                        "description": "Gesture 2 (0-4): Hit, Shake, Roll, Swirl, Triplet"
+                    }
+                },
+                "50": {
+                    "type": "float32",
+                    "name": "rate2",
+                    "value": 8,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 2,
+                        "max": 30,
+                        "scaling": "exponential"
+                    },
+                    "unit": "Hz",
+                    "parameter": {
+                        "name": "Rate 2",
+                        "fractionDigits": 1,
+                        "description": "Rate 2 in strokes per second (2 to 30)"
+                    }
+                },
+                "51": {
+                    "type": "float32",
+                    "name": "density2",
+                    "value": 1.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Density 2",
+                        "description": "Density 2 (0.0 to 1.0)"
+                    }
+                },
+                "52": {
+                    "type": "float32",
+                    "name": "strike2",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Strike 2",
+                        "description": "Strike 2 (0.0 to 1.0)"
+                    }
+                },
+                "53": {
+                    "type": "float32",
+                    "name": "swell2",
+                    "value": 0.015,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 0.2,
+                        "scaling": "linear"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Swell 2",
+                        "unitPrefix": true,
+                        "fractionDigits": 1,
+                        "description": "Swell 2 in seconds (0 to 0.2)"
+                    }
+                },
+                "54": {
+                    "type": "float32",
+                    "name": "shake2",
+                    "value": 0.45,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.01,
+                        "max": 2,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Shake 2",
+                        "unitPrefix": true,
+                        "fractionDigits": 1,
+                        "description": "Shake 2 in seconds (0.01 to 2)"
+                    }
+                },
+                "55": {
+                    "type": "float32",
+                    "name": "curve2",
+                    "value": 0.21,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Curve 2",
+                        "anchor": 0.5,
+                        "description": "Curve 2 (-1.0 to 1.0)"
+                    }
+                },
+                "56": {
+                    "type": "int32",
+                    "name": "gesture3",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 5
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Gesture 3",
+                        "labels": [
+                            "Hit",
+                            "Shake",
+                            "Roll",
+                            "Swirl",
+                            "Triplet"
+                        ],
+                        "description": "Gesture 3 (0-4): Hit, Shake, Roll, Swirl, Triplet"
+                    }
+                },
+                "57": {
+                    "type": "float32",
+                    "name": "rate3",
+                    "value": 8,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 2,
+                        "max": 30,
+                        "scaling": "exponential"
+                    },
+                    "unit": "Hz",
+                    "parameter": {
+                        "name": "Rate 3",
+                        "fractionDigits": 1,
+                        "description": "Rate 3 in strokes per second (2 to 30)"
+                    }
+                },
+                "58": {
+                    "type": "float32",
+                    "name": "density3",
+                    "value": 1.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Density 3",
+                        "description": "Density 3 (0.0 to 1.0)"
+                    }
+                },
+                "59": {
+                    "type": "float32",
+                    "name": "strike3",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Strike 3",
+                        "description": "Strike 3 (0.0 to 1.0)"
+                    }
+                },
+                "60": {
+                    "type": "float32",
+                    "name": "swell3",
+                    "value": 0.015,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 0.2,
+                        "scaling": "linear"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Swell 3",
+                        "unitPrefix": true,
+                        "fractionDigits": 1,
+                        "description": "Swell 3 in seconds (0 to 0.2)"
+                    }
+                },
+                "61": {
+                    "type": "float32",
+                    "name": "shake3",
+                    "value": 0.45,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.01,
+                        "max": 2,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Shake 3",
+                        "unitPrefix": true,
+                        "fractionDigits": 1,
+                        "description": "Shake 3 in seconds (0.01 to 2)"
+                    }
+                },
+                "62": {
+                    "type": "float32",
+                    "name": "curve3",
+                    "value": 0.21,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Curve 3",
+                        "anchor": 0.5,
+                        "description": "Curve 3 (-1.0 to 1.0)"
                     }
                 }
             }

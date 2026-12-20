@@ -36,9 +36,10 @@ For one material alone (6 to 9), set the Type of layer 1 and turn the Level of l
 
 ## 1. Layer
 
-Three layers of jingles sound together. LAYERS shows every layer's Type and Level in a row, its button (Layer 1, 2
-or 3) chooses which layer the LAYER section next to it edits. Every layer collides on its own, so two layers alike
-add up instead of cancelling. A layer at Level 0 is silent.
+Three layers of jingles sound together, each shaken on its own. LAYERS shows every layer's Type and Level in a row,
+its coloured button (Layer 1, 2 or 3) chooses which layer the LAYER section next to it edits; the section takes the
+layer's colour and its head names the layer's Type. Every layer collides on its own, so two layers alike add up
+instead of cancelling. A layer at Level 0 is silent.
 
 1. **Type**: what the layer's jingles are made of.
     1. **Brass**: a classic metallic tambourine.
@@ -63,6 +64,7 @@ add up instead of cancelling. A layer at Level 0 is silent.
 6. **Metal**: lower damps the jingles and darkens them, so they sound less metallic.
 7. **Spread**: how far the jingles are detuned from each other, from one clean pitch to a wide shimmer.
 8. **Click**: the level of the contact noise when the layer's jingles collide.
+9. The layer's shake, see Shake below.
 
 ---
 
@@ -76,6 +78,9 @@ add up instead of cancelling. A layer at Level 0 is silent.
 ---
 
 ## 3. Shake
+
+Every layer has its own shake, set in the LAYER section. The head and the frame follow the strokes of all layers by
+their levels.
 
 1. **Gesture**: how the tambourine moves.
     1. **Hit**: one strike, then the jingles settle.

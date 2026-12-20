@@ -275,6 +275,20 @@ export class OpenDrumTambourineImpl extends PluginInstrumentImpl implements Open
     declare metal3: unitValue
     declare spread3: float
     declare click3: unitValue
+    declare gesture2: 0 | 1 | 2 | 3 | 4
+    declare rate2: float
+    declare density2: unitValue
+    declare strike2: unitValue
+    declare swell2: float
+    declare shake2: float
+    declare curve2: bipolar
+    declare gesture3: 0 | 1 | 2 | 3 | 4
+    declare rate3: float
+    declare density3: unitValue
+    declare strike3: unitValue
+    declare swell3: float
+    declare shake3: float
+    declare curve3: bipolar
 }
 
 export class OpenDrumTomImpl extends PluginInstrumentImpl implements OpenDrumTom {

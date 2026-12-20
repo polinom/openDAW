@@ -42,7 +42,21 @@ impl Engine for Tambourine {
         Param {key: 45, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 46, mapping: Mapping::Linear(0.0, 1.0)},
         Param {key: 47, mapping: Mapping::Linear(0.0, 0.2)},
-        Param {key: 48, mapping: Mapping::Linear(0.0, 1.0)}
+        Param {key: 48, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 49, mapping: Mapping::Index(5)},
+        Param {key: 50, mapping: Mapping::Exponential(2.0, 30.0)},
+        Param {key: 51, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 52, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 53, mapping: Mapping::Linear(0.0, 0.2)},
+        Param {key: 54, mapping: Mapping::Exponential(0.01, 2.0)},
+        Param {key: 55, mapping: Mapping::Linear(-1.0, 1.0)},
+        Param {key: 56, mapping: Mapping::Index(5)},
+        Param {key: 57, mapping: Mapping::Exponential(2.0, 30.0)},
+        Param {key: 58, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 59, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 60, mapping: Mapping::Linear(0.0, 0.2)},
+        Param {key: 61, mapping: Mapping::Exponential(0.01, 2.0)},
+        Param {key: 62, mapping: Mapping::Linear(-1.0, 1.0)}
     ];
 
     // no Pan, the track pans and Width spreads the jingles
@@ -52,23 +66,23 @@ impl Engine for Tambourine {
         let layers = &mut params.layers;
         match index {
             0 => layers[0].tune = value,
-            1 => params.density = value,
+            1 => layers[0].density = value,
             2 => layers[0].ring = value,
             3 => layers[0].bright = value,
-            4 => params.swell = value,
-            5 => params.shake = value,
+            4 => layers[0].swell = value,
+            5 => layers[0].shake = value,
             6 => params.head = value,
             7 => params.volume = value,
             8 => params.velocity = value,
             9 => params.play = play(value),
             10 => layers[0].kind = Kind::of(value),
-            11 => params.gesture = Gesture::of(value),
-            12 => params.rate = value,
+            11 => layers[0].gesture = Gesture::of(value),
+            12 => layers[0].rate = value,
             13 => layers[0].spread = value,
             14 => layers[0].click = value,
-            15 => params.strike = value,
+            15 => layers[0].strike = value,
             16 => params.head_tune = value,
-            17 => params.curve = value,
+            17 => layers[0].curve = value,
             18 => params.width = value,
             19 => params.frame = value,
             20 => layers[1].kind = Kind::of(value),
@@ -84,6 +98,18 @@ impl Engine for Tambourine {
                     3 => layer.metal = value,
                     4 => layer.spread = value,
                     _ => layer.click = value
+                }
+            }
+            38..=51 => {
+                let layer = &mut layers[1 + (index - 38) / 7];
+                match (index - 38) % 7 {
+                    0 => layer.gesture = Gesture::of(value),
+                    1 => layer.rate = value,
+                    2 => layer.density = value,
+                    3 => layer.strike = value,
+                    4 => layer.swell = value,
+                    5 => layer.shake = value,
+                    _ => layer.curve = value
                 }
             }
             _ => {}

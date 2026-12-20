@@ -1148,15 +1148,15 @@ export interface OpenDrumTambourine extends Instrument {
     readonly key: "OpenDrumTambourine"
     /** Tune 1 (0.25 to 2) */
     tune: float
-    /** Density (0.0 to 1.0) */
+    /** Density 1 (0.0 to 1.0) */
     density: unitValue
     /** Ring 1 in seconds (0.05 to 1.5) */
     ring: float
     /** Bright 1 (0.0 to 1.0) */
     bright: unitValue
-    /** Swell in seconds (0 to 0.2) */
+    /** Swell 1 in seconds (0 to 0.2) */
     swell: float
-    /** Shake in seconds (0.01 to 2) */
+    /** Shake 1 in seconds (0.01 to 2) */
     shake: float
     /** Head (0.0 to 1.0) */
     head: unitValue
@@ -1168,19 +1168,19 @@ export interface OpenDrumTambourine extends Instrument {
     play: 0 | 1 | 2
     /** Type 1 (0-10): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves, Natural, Crisp */
     kind: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
-    /** Gesture (0-4): Hit, Shake, Roll, Swirl, Triplet */
+    /** Gesture 1 (0-4): Hit, Shake, Roll, Swirl, Triplet */
     gesture: 0 | 1 | 2 | 3 | 4
-    /** Rate in strokes per second (2 to 30) */
+    /** Rate 1 in strokes per second (2 to 30) */
     rate: float
     /** Spread 1 (0 to 0.2) */
     spread: float
     /** Click 1 (0.0 to 1.0) */
     click: unitValue
-    /** Strike (0.0 to 1.0) */
+    /** Strike 1 (0.0 to 1.0) */
     strike: unitValue
     /** Head Tune (0.25 to 8) */
     headTune: float
-    /** Curve (-1.0 to 1.0) */
+    /** Curve 1 (-1.0 to 1.0) */
     curve: bipolar
     /** Width (0.0 to 1.0) */
     width: unitValue
@@ -1222,6 +1222,34 @@ export interface OpenDrumTambourine extends Instrument {
     spread3: float
     /** Click 3 (0.0 to 1.0) */
     click3: unitValue
+    /** Gesture 2 (0-4): Hit, Shake, Roll, Swirl, Triplet */
+    gesture2: 0 | 1 | 2 | 3 | 4
+    /** Rate 2 in strokes per second (2 to 30) */
+    rate2: float
+    /** Density 2 (0.0 to 1.0) */
+    density2: unitValue
+    /** Strike 2 (0.0 to 1.0) */
+    strike2: unitValue
+    /** Swell 2 in seconds (0 to 0.2) */
+    swell2: float
+    /** Shake 2 in seconds (0.01 to 2) */
+    shake2: float
+    /** Curve 2 (-1.0 to 1.0) */
+    curve2: bipolar
+    /** Gesture 3 (0-4): Hit, Shake, Roll, Swirl, Triplet */
+    gesture3: 0 | 1 | 2 | 3 | 4
+    /** Rate 3 in strokes per second (2 to 30) */
+    rate3: float
+    /** Density 3 (0.0 to 1.0) */
+    density3: unitValue
+    /** Strike 3 (0.0 to 1.0) */
+    strike3: unitValue
+    /** Swell 3 in seconds (0 to 0.2) */
+    swell3: float
+    /** Shake 3 in seconds (0.01 to 2) */
+    shake3: float
+    /** Curve 3 (-1.0 to 1.0) */
+    curve3: bipolar
 }
 
 /**

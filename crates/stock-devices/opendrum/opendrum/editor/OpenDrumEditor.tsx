@@ -13,18 +13,24 @@ const className = Html.adoptStyleSheet(css, "OpenDrumEditor")
 const PositionsKey = 1001
 const Rows = 4
 const PlayModes: ReadonlyArray<string> = ["Mono", "Poly", "Gate"]
-const capitalized = (title: string): string => `${title.charAt(0)}${title.slice(1).toLowerCase()}`
 
 export namespace OpenDrumEditor {
-    // a titled group of controls, one column of at most four parameters per entry in `columns`. With `tabs` it shows
-    // one page at a time, page n (from 2) holds the parameters named with n appended ("tune" then "tune2", "tune3").
-    // `picks` names a section with tabs, a column of buttons in front, one per row, chooses its page.
+    // a titled group of controls, one column of at most four parameters per entry in `columns`. A `paged` section
+    // shows the chosen page, page n (from 2) holds the parameters named with n appended ("tune" then "tune2"), a
+    // `picks` section has a column of buttons in front, one per row, that choose the page.
     export type Section = {
         readonly title: string
         readonly color: string
         readonly columns: ReadonlyArray<ReadonlyArray<string>>
-        readonly tabs?: int
-        readonly picks?: string
+        readonly paged?: boolean
+        readonly picks?: boolean
+    }
+
+    // pages of parameters, a colour each, a button reads "`label` n", a paged head names the choice of `named`
+    export type Pages = {
+        readonly label: string
+        readonly colors: ReadonlyArray<PluginEditorContext.ColorName>
+        readonly named?: string
     }
 
     export type Value = Func<string, number>
@@ -33,12 +39,14 @@ export namespace OpenDrumEditor {
         readonly engine: OpenDrumSynth.Engine
         readonly contour?: Func<Value, OpenDrumSynth.Contour>
         readonly sections: ReadonlyArray<Section>
+        readonly pages?: Pages
         // choice parameters that open a menu of these names when clicked
         readonly menus?: Readonly<Record<string, ReadonlyArray<string>>>
     }
 
     // an openDrum instrument's controls: the hit's picture, which plays the hit when pressed, and its sections
-    export const create = (context: PluginEditorContext, {engine, contour, sections, menus}: Construct): HTMLElement => {
+    export const create = (context: PluginEditorContext,
+                           {engine, contour, sections, pages, menus}: Construct): HTMLElement => {
         const {lifecycle, parameters, ui, project, theme} = context
         const factory = DefaultFactory.of(context)
         // "Noise Decay" shows as "Decay" under NOISE, "Tune 2" as "Tune" on the second page
@@ -60,42 +68,57 @@ export namespace OpenDrumEditor {
         const groups: Array<Element> = []
         const all: Array<PluginEditorContext.Parameter<number>> = []
         const keys: Map<PluginEditorContext.Parameter<number>, int> = new Map()
-        const shown: Map<string, DefaultObservableValue<int>> = new Map(sections
-            .filter(({tabs}) => (tabs ?? 1) > 1)
-            .map(({title}) => [title, lifecycle.own(new DefaultObservableValue<int>(0))]))
-        const columnCount = sections.reduce((column, {title, color, columns, tabs, picks}) => {
-            const target = Option.wrap(picks)
-                .flatMap(name => Option.wrap(sections.find(section => section.title === name)))
-            const pickers: ReadonlyArray<HTMLElement> = target.mapOr(({title: name, tabs: count}) =>
-                Option.wrap(shown.get(name)).mapOr(selected => Array.from({length: count ?? 1}, (_unused, row) => (
-                    <div className={Html.buildClassList("control", "pick", `column-${column}`, `row-${row}`)}>
-                        {factory.radioGroup(selected, [{value: row, label: `${capitalized(name)} ${row + 1}`}],
-                            {className: "pill"})}
-                    </div>
-                )), []), [])
+        const colors = pages?.colors ?? []
+        const label = pages?.label ?? ""
+        const chosen = lifecycle.own(new DefaultObservableValue<int>(0))
+        const suffixOf = (page: int): string => colors.length > 1 ? String(page + 1) : ""
+        const pagedName = (name: string, page: int): string => page === 0 ? name : `${name}${suffixOf(page)}`
+        const paint = (element: HTMLElement, from: string, to: string): void => {
+            element.classList.remove(`color-${from}`, ...colors.map(name => `color-${name}`))
+            element.classList.add(`color-${to}`)
+        }
+        const columnCount = sections.reduce((column, {title, color, columns, paged, picks}) => {
+            const pickers: ReadonlyArray<HTMLElement> = picks === true ? colors.map((pageColor, row) => (
+                <div className={Html.buildClassList("control", "pick", `column-${column}`, `row-${row}`)}>
+                    {factory.radioGroup(chosen, [{value: row, label: `${label} ${row + 1}`}],
+                        {className: "pill", color: pageColor, activeColor: pageColor})}
+                </div>
+            )) : []
             const start = column + (pickers.length > 0 ? 1 : 0)
             const span = columns.length + start - column
-            const pageCount = Math.max(1, tabs ?? 1)
-            const pages: ReadonlyArray<Array<HTMLElement>> = Array.from({length: pageCount}, () => [])
-            pages.forEach((controls, index) => {
-                const suffix = pageCount > 1 ? String(index + 1) : ""
-                columns.forEach((names, offset) => names.slice(0, Rows).forEach((name, row) => {
-                    const paged = index === 0 ? name : `${name}${suffix}`
-                    const parameter = parameters.number(paged)
+            const pageCount = paged === true ? Math.max(1, colors.length) : 1
+            const controls: ReadonlyArray<Array<HTMLElement>> = Array.from({length: pageCount}, () => [])
+            controls.forEach((page, index) => columns.forEach((names, offset) =>
+                names.slice(0, Rows).forEach((name, row) => {
+                    const paging = pageCount > 1 ? suffixOf(index) : ""
+                    const parameter = parameters.number(pagedName(name, index))
                     all.push(parameter)
-                    keys.set(parameter, parameters.key(paged))
-                    controls.push(controlOf(parameter, paged, title, suffix, start + offset, row))
-                }))
-            })
+                    keys.set(parameter, parameters.key(pagedName(name, index)))
+                    page.push(controlOf(parameter, pagedName(name, index), title, paging, start + offset, row))
+                })))
+            const frame: HTMLElement = <section className={`from-${column} span-${span} color-${color}`}/>
             const head: HTMLElement = <h3 className={`head from-${column} span-${span} color-${color}`}>{title}</h3>
-            Option.wrap(shown.get(title)).ifSome(selected => lifecycle.own(selected.catchupAndSubscribe(owner => {
-                const current = owner.getValue()
-                head.textContent = `${title} ${current + 1}`
-                pages.forEach((controls, index) =>
-                    controls.forEach(control => control.classList.toggle("hidden", index !== current)))
-            })))
-            groups.push(<section className={`from-${column} span-${span} color-${color}`}/>, head, ...pickers,
-                ...pages.flat())
+            if (pageCount > 1) {
+                const caption = (): void => {
+                    const page = chosen.getValue()
+                    const named = Option.wrap(pages?.named).map(name => {
+                        const value = Math.round(parameters.number(pagedName(name, page)).getControlledValue())
+                        return ` · ${menus?.[pagedName(name, page)]?.[value] ?? ""}`
+                    }).unwrapOrElse("")
+                    head.textContent = `${title} ${page + 1}${named}`
+                }
+                Option.wrap(pages?.named).ifSome(name => controls.forEach((_page, index) =>
+                    lifecycle.own(parameters.number(pagedName(name, index)).subscribe(caption))))
+                lifecycle.own(chosen.catchupAndSubscribe(owner => {
+                    const current = owner.getValue()
+                    caption()
+                    paint(frame, color, colors[current] ?? color)
+                    paint(head, color, colors[current] ?? color)
+                    controls.forEach((page, index) =>
+                        page.forEach(control => control.classList.toggle("hidden", index !== current)))
+                }))
+            }
+            groups.push(frame, head, ...pickers, ...controls.flat())
             return column + span
         }, 0)
         const now: Value = name => parameters.number(name).getControlledValue()
