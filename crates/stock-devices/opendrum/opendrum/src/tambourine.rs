@@ -162,6 +162,7 @@ pub struct Layer {
     pub swell: f32,
     pub shake: f32,
     pub curve: f32,
+    pub pan: f32,
     pub mute: bool,
     pub solo: bool
 }
@@ -170,7 +171,7 @@ impl Layer {
     pub const fn of(kind: Kind, level: f32) -> Self {
         Self {kind, level, tune: 2.0, ring: 0.68, bright: 0.43, metal: 0.55, spread: 0.1, click: 0.0,
             gesture: Gesture::Hit, rate: 8.0, density: 1.0, strike: 0.0, swell: 0.015, shake: 0.45, curve: 0.21,
-            mute: false, solo: false}
+            pan: 0.0, mute: false, solo: false}
     }
 }
 
@@ -382,11 +383,11 @@ impl Voice {
                 contact = contact.max(amplitude * layer.click);
                 tap += signed * layer.tap;
                 if layer.rustle > 0.0 {
-                    self.rustle[slot][0] += amplitude * shape.pans[pair][0];
-                    self.rustle[slot][1] += amplitude * shape.pans[pair][1];
+                    self.rustle[slot][0] += amplitude * layer.pans[pair][0];
+                    self.rustle[slot][1] += amplitude * layer.pans[pair][1];
                 }
             }
-            for ((pair, impulse), gains) in self.jingles[slot].iter_mut().zip(impulses.iter()).zip(shape.pans.iter()) {
+            for ((pair, impulse), gains) in self.jingles[slot].iter_mut().zip(impulses.iter()).zip(layer.pans.iter()) {
                 let ringing = pair.iter_mut().zip(layer.levels.iter())
                     .map(|(mode, level)| mode.process(*impulse * level)).sum::<f32>();
                 jingles[0] += ringing * gains[0];
@@ -447,12 +448,12 @@ struct LayerShape {
     tap: f32,
     rustle: f32,
     rustle_decay: f32,
-    leaves: [SvfCoefficients; 2]
+    leaves: [SvfCoefficients; 2],
+    pans: [[f32; 2]; PAIRS]
 }
 
 // the per block values every voice renders with
 struct Shape {
-    pans: [[f32; 2]; PAIRS],
     layers: [LayerShape; SLOTS],
     click_decay: f32,
     rustle_rise: f32,
@@ -509,6 +510,7 @@ impl Tambourine {
         // Mute and Solo silence layers without moving the others
         let soloed = params.layers.iter().any(|layer| layer.solo);
         let audible = params.layers.map(|layer| !layer.mute && (!soloed || layer.solo));
+        let width = params.width.clamp(0.0, 1.0);
         let layers = core::array::from_fn(|slot| {
             let (layer, level) = (&params.layers[slot], weights[slot]);
             let weight = if audible[slot] {level} else {0.0};
@@ -541,13 +543,15 @@ impl Tambourine {
                 rustle: jingle.rustle * weight * mix * RUSTLE_GAIN * libm::powf(1.0 + per_second * fade, -0.75),
                 rustle_decay: libm::expf(-1.0 / (fade * sample_rate)),
                 leaves: [RUSTLE_LOW * layer.tune, RUSTLE_HIGH * layer.tune * libm::exp2f((bright - 0.5) * 2.0)]
-                    .map(|frequency| SvfCoefficients::new(frequency.min(sample_rate * 0.4), 0.707, sample_rate))
+                    .map(|frequency| SvfCoefficients::new(frequency.min(sample_rate * 0.4), 0.707, sample_rate)),
+                pans: PAN_SPOTS.map(|spot| {
+                    let place = (layer.pan.clamp(-1.0, 1.0) + spot * width).clamp(-1.0, 1.0);
+                    [1.0 - place, 1.0 + place]
+                })
             }
         });
         let top = blend(params, |layer| layer.kind.jingle().top);
-        let width = params.width.clamp(0.0, 1.0);
         let shape = Shape {
-            pans: PAN_SPOTS.map(|spot| [1.0 - spot * width, 1.0 + spot * width]),
             layers,
             click_decay: libm::expf(-1.0 / (CLICK_DECAY * sample_rate)),
             rustle_rise: 1.0 - libm::expf(-1.0 / (RUSTLE_RISE * sample_rate)),
@@ -591,7 +595,7 @@ mod tests {
     fn first(kind: Kind) -> Layer {
         Layer {kind, level: 1.0, tune: 1.0, ring: 0.3, bright: 0.5, metal: 1.0, spread: 0.07, click: 0.5,
             gesture: Gesture::Hit, rate: 8.0, density: 0.45, strike: 1.0, swell: 0.0, shake: 0.18, curve: 0.0,
-            mute: false, solo: false}
+            pan: 0.0, mute: false, solo: false}
     }
 
     // one Type in the first slot, the other slots silent
@@ -645,10 +649,10 @@ mod tests {
     fn every_parameter_extreme_stays_finite_and_bounded() {
         let bottom = Layer {kind: Kind::Brass, level: 1.0, tune: 0.25, ring: 0.05, bright: 0.0, metal: 0.0, spread: 0.0,
             click: 0.0, gesture: Gesture::Hit, rate: 2.0, density: 0.0, strike: 0.0, swell: 0.0, shake: 0.01,
-            curve: -1.0, mute: false, solo: false};
+            curve: -1.0, pan: -1.0, mute: false, solo: false};
         let top = Layer {kind: Kind::Brass, level: 1.0, tune: 2.0, ring: 1.5, bright: 1.0, metal: 1.0, spread: 0.2,
             click: 1.0, gesture: Gesture::Hit, rate: 30.0, density: 1.0, strike: 1.0, swell: 0.2, shake: 2.0,
-            curve: 1.0, mute: false, solo: false};
+            curve: 1.0, pan: 1.0, mute: false, solo: false};
         let low = TambourineParams {head: 0.0, volume: -36.0, velocity: 0.0, play: Play::Mono, head_tune: 0.25,
             width: 0.0, frame: 0.0, layers: [bottom, Layer {level: 0.0, ..bottom}, Layer {level: 0.0, ..bottom}],
             ..base()};
@@ -956,6 +960,26 @@ mod tests {
             samples.windows(2).filter(|pair| (pair[0] < 0.0) != (pair[1] < 0.0)).count()
         };
         assert!(skin(0.5) * 3 < skin(1.0) * 2);
+    }
+
+    #[test]
+    fn pan_moves_a_layer_to_its_side() {
+        let render_stereo = |pan: f32| {
+            let params = TambourineParams {width: 0.0, head: 0.0, frame: 0.0, ..edit(base(), |layer| layer.pan = pan)};
+            let params = TambourineParams {layers: [params.layers[0], Layer {level: 0.0, ..params.layers[1]},
+                Layer {level: 0.0, ..params.layers[2]}], ..params};
+            let mut tambourine = Tambourine::new(RATE);
+            tambourine.note_on(1, 1.0, 0.0, &params);
+            let (mut left, mut right) = (vec![0.0; 14_400], vec![0.0; 14_400]);
+            tambourine.process_stereo(&params, &mut left, &mut right);
+            (rms(&left), rms(&right))
+        };
+        let (left, right) = render_stereo(0.0);
+        assert!((left - right).abs() < left * 0.01, "centred");
+        let (left, right) = render_stereo(-1.0);
+        assert!(right < left * 0.05, "hard left, {left} {right}");
+        let (left, right) = render_stereo(0.5);
+        assert!(right > left * 2.0 && left > right * 0.2, "half right, {left} {right}");
     }
 
     #[test]

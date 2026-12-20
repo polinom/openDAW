@@ -62,10 +62,13 @@ impl Engine for Tambourine {
         Param {key: 65, mapping: Mapping::Toggle},
         Param {key: 66, mapping: Mapping::Toggle},
         Param {key: 67, mapping: Mapping::Toggle},
-        Param {key: 68, mapping: Mapping::Toggle}
+        Param {key: 68, mapping: Mapping::Toggle},
+        Param {key: 69, mapping: Mapping::Linear(-1.0, 1.0)},
+        Param {key: 70, mapping: Mapping::Linear(-1.0, 1.0)},
+        Param {key: 71, mapping: Mapping::Linear(-1.0, 1.0)}
     ];
 
-    // no Pan, the track pans and Width spreads the jingles
+    // no device Pan, the track pans, every layer has its own and Width spreads the jingles
     const PANNING: usize = usize::MAX;
 
     fn set(params: &mut TambourineParams, index: usize, value: f32) {
@@ -120,6 +123,7 @@ impl Engine for Tambourine {
             }
             52..=54 => layers[index - 52].mute = value >= 0.5,
             55..=57 => layers[index - 55].solo = value >= 0.5,
+            58..=60 => layers[index - 58].pan = value,
             _ => {}
         }
     }

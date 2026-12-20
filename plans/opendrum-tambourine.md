@@ -189,4 +189,7 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
     Head Tune as the note of their lowest partial at key 60 (`OpenDrumPitch`, 60 = C3), drags in semitones, reads typed
     notes or Hz. The editor's table of lowest partials is checked against `JINGLES` by
     `the_editor_names_the_notes_of_these_partials`. Ratios stay in the schema, so no field changes.
+13. Igor: a Pan per layer. Keys 69-71 (pan, pan2, pan3, bipolar), in the LAYERS rows. A layer's four jingle pairs sit
+    at Pan + spot x Width (clamped to the sides), its rustle follows them; head, frame and contact stay centred.
+    Acceptance: `pan_moves_a_layer_to_its_side` (hard left leaves under 5% on the right).
 

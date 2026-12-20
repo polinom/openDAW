@@ -1382,6 +1382,66 @@
                         "name": "Solo 3",
                         "description": "Solo 3 (off or on)"
                     }
+                },
+                "69": {
+                    "type": "float32",
+                    "name": "pan",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pan 1",
+                        "description": "Pan 1 (-1.0 to 1.0)"
+                    }
+                },
+                "70": {
+                    "type": "float32",
+                    "name": "pan2",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pan 2",
+                        "description": "Pan 2 (-1.0 to 1.0)"
+                    }
+                },
+                "71": {
+                    "type": "float32",
+                    "name": "pan3",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pan 3",
+                        "description": "Pan 3 (-1.0 to 1.0)"
+                    }
                 }
             }
         },

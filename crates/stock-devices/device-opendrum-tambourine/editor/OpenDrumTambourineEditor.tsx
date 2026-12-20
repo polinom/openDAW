@@ -18,7 +18,7 @@ export default (context: PluginEditorContext): HTMLElement => OpenDrumEditor.cre
             {name: "solo", label: "Solo", icon: "Solo", activeColor: "yellow"}]},
     sections: [
         {title: "LAYERS", color: "gray", picks: true,
-            columns: [["kind", "kind2", "kind3"], ["level", "level2", "level3"]]},
+            columns: [["kind", "kind2", "kind3"], ["level", "level2", "level3"], ["pan", "pan2", "pan3"]]},
         {title: "LAYER", color: "orange", paged: true,
             columns: [["tune", "ring", "bright"], ["metal", "spread", "click"],
                 ["gesture", "rate", "density", "strike"], ["swell", "shake", "curve"]]},

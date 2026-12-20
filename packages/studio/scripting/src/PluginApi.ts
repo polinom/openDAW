@@ -1262,6 +1262,12 @@ export interface OpenDrumTambourine extends Instrument {
     solo2: boolean
     /** Solo 3 (off or on) */
     solo3: boolean
+    /** Pan 1 (-1.0 to 1.0) */
+    pan: bipolar
+    /** Pan 2 (-1.0 to 1.0) */
+    pan2: bipolar
+    /** Pan 3 (-1.0 to 1.0) */
+    pan3: bipolar
 }
 
 /**

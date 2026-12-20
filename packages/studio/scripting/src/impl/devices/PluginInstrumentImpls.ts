@@ -295,6 +295,9 @@ export class OpenDrumTambourineImpl extends PluginInstrumentImpl implements Open
     declare solo: boolean
     declare solo2: boolean
     declare solo3: boolean
+    declare pan: bipolar
+    declare pan2: bipolar
+    declare pan3: bipolar
 }
 
 export class OpenDrumTomImpl extends PluginInstrumentImpl implements OpenDrumTom {

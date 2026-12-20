@@ -36,7 +36,8 @@ For one material alone (6 to 9), set the Type of layer 1 and turn the Level of l
 
 ## 1. Layer
 
-Three layers of jingles sound together, each shaken on its own. LAYERS shows every layer's Type and Level in a row,
+Three layers of jingles sound together, each shaken on its own. LAYERS shows every layer's Type, Level and Pan in a
+row (Pan sets the side the layer sits on, Width spreads its jingles around it),
 its coloured button (Layer 1, 2 or 3) chooses which layer the LAYER section next to it edits; the chosen row lights up
 in the layer's colour and points into that section, which takes the layer's colour and names the layer's Type. The display draws the chosen layer's own hit in its colour (a
 dashed level curve) over the whole hit. The **Mute** and **Solo** buttons, the same as on a track, mute or solo a
