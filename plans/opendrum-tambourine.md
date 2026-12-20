@@ -182,4 +182,11 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
     0 or 1 (`MAX_PARAMS` 64). A muted layer, or one left out while another is soloed, keeps its place in the level
     sum, so the others do not get louder. `pages.toggles` draws them as checkboxes beside each layer's row.
     Acceptance: muting Leaves sounds like soloing Brass, and quieter than Brass with Leaves at level 0.
+11. Igor: Mute and Solo look like the track header's (icons, orange and yellow, 8px), Type and Gesture menus 7px,
+    roomier Layer buttons, grey LAYERS head.
+12. Igor: show which panel the chosen layer opens, and tune by note. The chosen LAYERS row gets a band in the layer's
+    colour that points into the LAYER section (`div.link`), whose border takes that colour. `pitches` shows Tune and
+    Head Tune as the note of their lowest partial at key 60 (`OpenDrumPitch`, 60 = C3), drags in semitones, reads typed
+    notes or Hz. The editor's table of lowest partials is checked against `JINGLES` by
+    `the_editor_names_the_notes_of_these_partials`. Ratios stay in the schema, so no field changes.
 

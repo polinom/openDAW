@@ -37,10 +37,10 @@ For one material alone (6 to 9), set the Type of layer 1 and turn the Level of l
 ## 1. Layer
 
 Three layers of jingles sound together, each shaken on its own. LAYERS shows every layer's Type and Level in a row,
-its coloured button (Layer 1, 2 or 3) chooses which layer the LAYER section next to it edits; the section takes the
-layer's colour and its head names the layer's Type. The display draws the chosen layer's own hit in its colour (a
-dashed level curve) over the whole hit. **M** mutes a layer, **S** solos it (with any layer soloed only the soloed
-ones sound); the other layers keep their level. Every layer collides on its own, so two layers alike add up
+its coloured button (Layer 1, 2 or 3) chooses which layer the LAYER section next to it edits; the chosen row lights up
+in the layer's colour and points into that section, which takes the layer's colour and names the layer's Type. The display draws the chosen layer's own hit in its colour (a
+dashed level curve) over the whole hit. The **Mute** and **Solo** buttons, the same as on a track, mute or solo a
+layer (with any layer soloed only the soloed ones sound); the other layers keep their level. Every layer collides on its own, so two layers alike add up
 instead of cancelling. A layer at Level 0 is silent.
 
 1. **Type**: what the layer's jingles are made of.
@@ -59,7 +59,8 @@ instead of cancelling. A layer at Level 0 is silent.
     11. **Crisp**: jingles measured on a brighter, smaller tambourine.
 2. **Level**: the level of the layer. The swell of the collisions follows the layers by their levels.
 3. **Tune**: the pitch of the layer's jingles, from large and dark (two octaves down) to small and bright (an octave
-   up).
+   up), shown as the note of the lowest partial at key 60 (C3), with its cents. Dragging moves it in semitones,
+   double-click to type a note ("C#7", "Bb6 -20") or a frequency ("4.2k", "3800 Hz"); hover it for its frequency.
 4. **Ring**: how long a jingle rings after a collision, the higher partials ring shorter (alike for Natural and
    Crisp).
 5. **Bright**: the balance of high against low partials.
@@ -73,7 +74,7 @@ instead of cancelling. A layer at Level 0 is silent.
 ## 2. Body
 
 1. **Head**: the level of the skin's thump. 0 is a headless tambourine.
-2. **Head Tune**: the pitch of the skin and the frame.
+2. **Head Tune**: the pitch of the skin and the frame, shown and typed as a note or in Hz like Tune.
 3. **Frame**: the knock of the wooden frame, struck with the skin and tapped by every jingle that hits it. 0 is a
    frame you don't hear, higher makes the tambourine woodier.
 

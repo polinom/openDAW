@@ -1,11 +1,12 @@
 import css from "./OpenDrumEditor.sass?inline"
-import {DefaultObservableValue, EmptyExec, Func, int, isDefined, Option, Provider, Terminable} from "@opendaw/lib-std"
+import {clamp, DefaultObservableValue, EmptyExec, Func, int, isDefined, Option, Provider, Terminable} from "@opendaw/lib-std"
 import {createElement} from "@opendaw/lib-jsx"
 import {deferNextFrame, Events, Html} from "@opendaw/lib-dom"
 import type {PluginEditorContext} from "@opendaw/studio-adapters"
 import {DefaultFactory} from "@opendaw/plugin-ui"
 import {OpenDrumSynth} from "./OpenDrumSynth"
 import {OpenDrumDisplay} from "./OpenDrumDisplay"
+import {OpenDrumPitch} from "./OpenDrumPitch"
 
 const className = Html.adoptStyleSheet(css, "OpenDrumEditor")
 
@@ -33,8 +34,11 @@ export namespace OpenDrumEditor {
         readonly colors: ReadonlyArray<PluginEditorContext.ColorName>
         readonly named?: string
         readonly solo?: {readonly level: string, readonly mute: ReadonlyArray<string>}
-        // switches of every page beside its button ("M" for "mute", "mute2"), off in the display's page alone
-        readonly toggles?: ReadonlyArray<{readonly name: string, readonly label: string}>
+        // switches of every page beside its button ("mute", "mute2"), an icon each, off in the display's page alone
+        readonly toggles?: ReadonlyArray<{
+            readonly name: string, readonly label: string, readonly icon: string,
+            readonly activeColor: PluginEditorContext.ColorName
+        }>
     }
 
     export type Value = Func<string, number>
@@ -46,11 +50,13 @@ export namespace OpenDrumEditor {
         readonly pages?: Pages
         // choice parameters that open a menu of these names when clicked
         readonly menus?: Readonly<Record<string, ReadonlyArray<string>>>
+        // frequency ratios shown as the note they sound at C3, the Hz at a ratio of 1 read from the current values
+        readonly pitches?: Readonly<Record<string, Func<Value, number>>>
     }
 
     // an openDrum instrument's controls: the hit's picture, which plays the hit when pressed, and its sections
     export const create = (context: PluginEditorContext,
-                           {engine, contour, sections, pages, menus}: Construct): HTMLElement => {
+                           {engine, contour, sections, pages, menus, pitches}: Construct): HTMLElement => {
         const {lifecycle, parameters, ui, project, theme} = context
         const factory = DefaultFactory.of(context)
         // "Noise Decay" shows as "Decay" under NOISE, "Tune 2" as "Tune" on the second page
@@ -62,12 +68,31 @@ export namespace OpenDrumEditor {
         const controlOf = (parameter: PluginEditorContext.Parameter<number>, name: string, title: string, page: string,
                            column: int, row: int): HTMLElement => {
             const menu = name === "play" ? PlayModes : menus?.[name]
+            const pitch = pitches?.[name]
             return (
-                <div className={Html.buildClassList("control", `column-${column}`, `row-${row}`)}>
+                <div className={Html.buildClassList("control", isDefined(menu) && "menu", `column-${column}`, `row-${row}`)}>
                     <h3>{shortName(parameter.name, title, page)}</h3>
-                    {factory.parameterLabel(parameter, isDefined(menu) ? {menu} : undefined)}
+                    {isDefined(pitch) ? pitchOf(parameter, () => pitch(now))
+                        : factory.parameterLabel(parameter, isDefined(menu) ? {menu} : undefined)}
                 </div>
             )
+        }
+        const now: Value = name => parameters.number(name).getControlledValue()
+        // a ratio dragged in semitones, shown and typed as a note or in Hz
+        const pitchOf = (parameter: PluginEditorContext.Parameter<number>, base: Provider<number>): HTMLElement => {
+            const [low, high] = [parameter.valueMapping.y(0.0), parameter.valueMapping.y(1.0)]
+            const label = factory.valueLabel({
+                min: 12 * Math.log2(low), max: 12 * Math.log2(high), step: 1,
+                print: semitones => OpenDrumPitch.print(base() * Math.pow(2, semitones / 12)),
+                parse: text => Option.wrap(OpenDrumPitch.parse(text))
+                    .map(hertz => 12 * Math.log2(clamp(hertz / base(), low, high))).unwrapOrUndefined(),
+                get: () => 12 * Math.log2(parameter.getValue()),
+                set: semitones => parameter.setValue(clamp(Math.pow(2, semitones / 12), low, high))
+            }, observer => project.subscribeToUpdates(observer))
+            const hint = (): void => {label.title = `${OpenDrumPitch.hertzText(base() * parameter.getValue())} at C3`}
+            lifecycle.own(project.subscribeToUpdates(hint))
+            hint()
+            return ui.parameter(label, parameter, {change: false})
         }
         const groups: Array<Element> = []
         // every value the picture is rendered from, numbers and switches (as 0 or 1)
@@ -104,12 +129,20 @@ export namespace OpenDrumEditor {
                 ? colors.map((pageColor, row) => (
                     <div className={Html.buildClassList("control", "switches",
                         `column-${column + columns.length + 1}`, `row-${row}`)}>
-                        {(pages?.toggles ?? []).map(({name, label: text}) => factory.checkbox(
-                            toggle(pagedName(name, row)), text, {activeColor: pageColor, className: "switch"}))}
+                        {(pages?.toggles ?? []).map(({name, label: text, icon, activeColor}) => factory.checkbox(
+                            toggle(pagedName(name, row)), {icon}, {activeColor, tooltip: text, className: "switch"}))}
                     </div>
                 )) : []
             const start = column + (pickers.length > 0 ? 1 : 0)
             const span = columns.length + start - column + (switches.length > 0 ? 1 : 0)
+            // the chosen row's band, pointing at the paged section it opens
+            const links: ReadonlyArray<HTMLElement> = pickers.map((_picker, row) => (
+                <div className={`link from-${column} span-${span} row-${row} color-${colors[row]}`}/>
+            ))
+            if (links.length > 0) {
+                lifecycle.own(chosen.catchupAndSubscribe(owner => links.forEach((link, row) =>
+                    link.classList.toggle("hidden", row !== owner.getValue()))))
+            }
             const pageCount = paged === true ? Math.max(1, colors.length) : 1
             const controls: ReadonlyArray<Array<HTMLElement>> = Array.from({length: pageCount}, () => [])
             controls.forEach((page, index) => columns.forEach((names, offset) =>
@@ -118,7 +151,8 @@ export namespace OpenDrumEditor {
                     const parameter = number(pagedName(name, index))
                     page.push(controlOf(parameter, pagedName(name, index), title, paging, start + offset, row))
                 })))
-            const frame: HTMLElement = <section className={`from-${column} span-${span} color-${color}`}/>
+            const frame: HTMLElement = <section className={Html.buildClassList(`from-${column}`, `span-${span}`,
+                `color-${color}`, pageCount > 1 && "paged")}/>
             const head: HTMLElement = <h3 className={`head from-${column} span-${span} color-${color}`}>{title}</h3>
             if (pageCount > 1) {
                 const caption = (): void => {
@@ -140,10 +174,9 @@ export namespace OpenDrumEditor {
                         page.forEach(control => control.classList.toggle("hidden", index !== current)))
                 }))
             }
-            groups.push(frame, head, ...pickers, ...controls.flat(), ...switches)
+            groups.push(frame, ...links, head, ...pickers, ...controls.flat(), ...switches)
             return column + span
         }, 0)
-        const now: Value = name => parameters.number(name).getControlledValue()
         const ordered = [...inputs].sort((first, second) => first.key - second.key)
         const tempo = OpenDrumSynth.followsTempo(engine)
         const state: {

@@ -933,6 +933,20 @@ mod tests {
     }
 
     #[test]
+    fn the_editor_names_the_notes_of_these_partials() {
+        let editor = include_str!("../../../device-opendrum-tambourine/editor/OpenDrumTambourineEditor.tsx");
+        let numbers = |prefix: &str| -> std::vec::Vec<f32> {
+            let start = editor.find(prefix).expect(prefix) + prefix.len();
+            let end = start + editor[start..].find(|c: char| c == ']' || c == '\n').unwrap();
+            editor[start..end].split(',').map(|text| text.trim().parse::<f32>().unwrap()).collect()
+        };
+        let lowest: std::vec::Vec<f32> = JINGLES.iter().enumerate()
+            .map(|(index, jingle)| if index == Kind::Leaves as usize {RUSTLE_LOW} else {jingle.partials[0]}).collect();
+        assert_eq!(numbers("const TypeHertz = ["), lowest);
+        assert_eq!(numbers("const HeadHertz = "), [HEAD_MODES[0]]);
+    }
+
+    #[test]
     fn head_tune_lowers_the_skin() {
         let skin = |head_tune: f32| {
             let params = TambourineParams {head: 1.0, head_tune, ..base()};
