@@ -13,12 +13,11 @@ use crate::common::Play;
 
 pub const VOICES: usize = 8;
 
-// a value of the layered Types, weighted by their levels
-fn blend<F: Fn(&Jingle) -> f32>(params: &TambourineParams, value: F) -> f32 {
-    let total = params.levels.iter().map(|level| level.clamp(0.0, 1.0)).sum::<f32>();
-    if total <= 0.0 {return value(params.layers[0].jingle());}
-    params.layers.iter().zip(params.levels.iter())
-        .map(|(kind, level)| value(kind.jingle()) * level.clamp(0.0, 1.0)).sum::<f32>() / total
+// a value of the layers, weighted by their levels
+fn blend<F: Fn(&Layer) -> f32>(params: &TambourineParams, value: F) -> f32 {
+    let total = params.layers.iter().map(|layer| layer.level.clamp(0.0, 1.0)).sum::<f32>();
+    if total <= 0.0 {return value(&params.layers[0]);}
+    params.layers.iter().map(|layer| value(layer) * layer.level.clamp(0.0, 1.0)).sum::<f32>() / total
 }
 
 /// What the jingles are made of.
@@ -126,7 +125,7 @@ const RUSTLE_HIGH: f32 = 5000.0;
 const RUSTLE_DECAY: f32 = 0.006;
 const RUSTLE_RISE: f32 = 0.001;
 const RUSTLE_GAIN: f32 = 25.0;
-// Metal 0 rings the jingles this fraction of Ring, the noise keeps Ring
+// Metal 0 rings the jingles this fraction of Ring
 const METAL_FLOOR: f32 = 0.05;
 // and tilts the partials down by this exponent over the lowest one
 const METAL_TILT: f32 = 1.5;
@@ -144,14 +143,29 @@ const RING_FLOOR: f32 = 0.00002;
 // in Gate a hit ends this fast when its note ends
 const RELEASE: f32 = 0.002;
 
-/// Times in seconds, Volume in dB, Tune as a frequency ratio, Rate in strokes per second, Spread as a detuning
-/// ratio, the rest 0 to 1.
+/// One body of jingles: Ring in seconds, Tune as a frequency ratio, Spread as a detuning ratio, the rest 0 to 1.
 #[derive(Clone, Copy, Debug)]
-pub struct TambourineParams {
+pub struct Layer {
+    pub kind: Kind,
+    pub level: f32,
     pub tune: f32,
-    pub density: f32,
     pub ring: f32,
     pub bright: f32,
+    pub metal: f32,
+    pub spread: f32,
+    pub click: f32
+}
+
+impl Layer {
+    pub const fn of(kind: Kind, level: f32) -> Self {
+        Self {kind, level, tune: 2.0, ring: 0.68, bright: 0.43, metal: 0.55, spread: 0.1, click: 0.0}
+    }
+}
+
+/// Times in seconds, Volume in dB, Head Tune as a frequency ratio, Rate in strokes per second, the rest 0 to 1.
+#[derive(Clone, Copy, Debug)]
+pub struct TambourineParams {
+    pub density: f32,
     pub swell: f32,
     pub shake: f32,
     pub head: f32,
@@ -160,25 +174,20 @@ pub struct TambourineParams {
     pub play: Play,
     pub gesture: Gesture,
     pub rate: f32,
-    pub spread: f32,
-    pub click: f32,
     pub strike: f32,
     pub head_tune: f32,
     pub curve: f32,
     pub width: f32,
     pub frame: f32,
-    pub metal: f32,
-    pub layers: [Kind; SLOTS],
-    pub levels: [f32; SLOTS]
+    pub layers: [Layer; SLOTS]
 }
 
 impl Default for TambourineParams {
     fn default() -> Self {
         Self {
-            tune: 2.0, density: 1.0, ring: 0.68, bright: 0.43, swell: 0.015, shake: 0.45, head: 0.11,
-            volume: 0.0, velocity: 0.5, play: Play::Mono, gesture: Gesture::Hit, rate: 8.0,
-            spread: 0.1, click: 0.0, strike: 0.0, head_tune: 3.5, curve: 0.21, width: 1.0, frame: 0.12, metal: 0.55,
-            layers: [Kind::Natural, Kind::Leaves, Kind::Wood], levels: [1.0, 0.81, 0.0]
+            density: 1.0, swell: 0.015, shake: 0.45, head: 0.11, volume: 0.0, velocity: 0.5, play: Play::Mono,
+            gesture: Gesture::Hit, rate: 8.0, strike: 0.0, head_tune: 7.0, curve: 0.21, width: 1.0, frame: 0.12,
+            layers: [Layer::of(Kind::Natural, 1.0), Layer::of(Kind::Leaves, 0.81), Layer::of(Kind::Wood, 0.0)]
         }
     }
 }
@@ -225,9 +234,9 @@ struct Voice {
     level: f32,
     elapsed: u32,
     transpose: f32,
-    strike: f32,
+    strike: [f32; SLOTS],
     pulse: f32,
-    detune: [[f32; 6]; PAIRS],
+    detune: [[[f32; 6]; PAIRS]; SLOTS],
     jingles: [[[Mode; 6]; PAIRS]; SLOTS],
     head: [Mode; 2],
     head_level: f32,
@@ -235,11 +244,13 @@ struct Voice {
     frame_level: f32,
     energy: HitEnvelope,
     random: WhiteNoise,
+    // every layer collides on its own, so layers alike do not cancel
+    collide: [WhiteNoise; SLOTS],
     contact: f32,
     click: [Svf; 2],
-    rustle: [f32; 2],
-    soft: [f32; 2],
-    leaves: [[Svf; 2]; 2],
+    rustle: [[f32; 2]; SLOTS],
+    soft: [[f32; 2]; SLOTS],
+    leaves: [[[Svf; 2]; 2]; SLOTS],
     slap: Svf,
     cut: Cut
 }
@@ -255,8 +266,11 @@ impl Voice {
         self.level = strength;
         self.transpose = transpose;
         self.random.reset(age.wrapping_mul(0x27D4_EB2F) ^ 0x7A3B);
-        let spread = params.spread.max(0.0);
-        self.detune = core::array::from_fn(|_| core::array::from_fn(|_| 1.0 + self.random.next() * spread));
+        for (slot, (collide, layer)) in self.collide.iter_mut().zip(params.layers.iter()).enumerate() {
+            collide.reset(age.wrapping_mul(0x27D4_EB2F) ^ (0x7A3B + (slot as u32).wrapping_mul(0x9E37_79B9)));
+            let spread = layer.spread.max(0.0);
+            self.detune[slot] = core::array::from_fn(|_| core::array::from_fn(|_| 1.0 + collide.next() * spread));
+        }
         self.pulse = 1.0;
         if restart {
             self.jingles = [[[Mode::default(); 6]; PAIRS]; SLOTS];
@@ -264,28 +278,28 @@ impl Voice {
             self.frame = [Mode::default(); 5];
             self.contact = 0.0;
             self.click.iter_mut().for_each(|filter| filter.reset());
-            (self.rustle, self.soft) = ([0.0; 2], [0.0; 2]);
-            self.leaves.iter_mut().flatten().for_each(|filter| filter.reset());
+            (self.rustle, self.soft) = ([[0.0; 2]; SLOTS], [[0.0; 2]; SLOTS]);
+            self.leaves.iter_mut().flatten().flatten().for_each(|filter| filter.reset());
             self.slap.reset();
         }
         let swell = params.swell.max(0.0);
         let gesture = if params.gesture == Gesture::Swirl {0.25} else {1.0};
-        let hit = blend(params, |jingle| jingle.hit);
-        self.strike = params.strike.max(0.0) * gesture * hit / ((1.0 + swell * 100.0) * PAIRS as f32);
+        let strike = params.strike.max(0.0) * gesture / ((1.0 + swell * 100.0) * PAIRS as f32);
+        self.strike = params.layers.map(|layer| strike * layer.kind.jingle().hit);
         self.head_level = params.head.clamp(0.0, 1.0);
         self.frame_level = params.frame.clamp(0.0, 1.0);
-        self.energy.set(swell + blend(params, |jingle| jingle.onset), 0.0, params.shake.max(0.005), sample_rate);
+        let onset = blend(params, |layer| layer.kind.jingle().onset);
+        self.energy.set(swell + onset, 0.0, params.shake.max(0.005), sample_rate);
         self.energy.set_curve(params.curve);
         self.energy.set_floor(ENERGY_FLOOR);
         self.energy.trigger(1.0);
     }
 
     fn tune(&mut self, params: &TambourineParams, sample_rate: f32) {
-        let scale = params.tune * libm::exp2f(self.transpose / 12.0);
-        let damp = libm::powf(METAL_FLOOR, 1.0 - params.metal.clamp(0.0, 1.0));
-        let ring = params.ring * damp;
-        for (pairs, kind) in self.jingles.iter_mut().zip(params.layers.iter()) {
-            Self::retune(pairs, &self.detune, kind.jingle(), scale, ring, sample_rate);
+        let scale = libm::exp2f(self.transpose / 12.0);
+        for ((pairs, detune), layer) in self.jingles.iter_mut().zip(self.detune.iter()).zip(params.layers.iter()) {
+            let ring = layer.ring * libm::powf(METAL_FLOOR, 1.0 - layer.metal.clamp(0.0, 1.0));
+            Self::retune(pairs, detune, layer.kind.jingle(), scale * layer.tune, ring, sample_rate);
         }
         for ((mode, frequency), ring) in self.head.iter_mut().zip(HEAD_MODES.iter()).zip(HEAD_RINGS.iter()) {
             let (y1, y2) = (mode.y1, mode.y2);
@@ -337,61 +351,57 @@ impl Voice {
                 pulse
             }
         };
-        let mut impulses = [0.0; PAIRS];
-        let mut contact = 0.0;
+        let mut contact = 0.0f32;
         let mut tap = 0.0;
-        if since == 0 {
-            impulses = [self.strike; PAIRS];
-            contact = self.strike;
-        } else if stroke {
-            let snap = self.strike * motion * energy;
-            impulses = [snap; PAIRS];
-            contact = snap;
-        }
-        let rustling = shape.rustle > 0.0;
-        if rustling {
-            self.rustle.iter_mut().for_each(|side| *side += contact * PAIRS as f32);
-        }
-        if energy > 0.0 && (self.random.next() + 1.0) * 0.5 < shape.rate * energy * motion {
-            let swing = if shape.gesture == Gesture::Hit {1.0} else {0.3 + 0.7 * motion};
-            let amplitude = shape.collision * energy * swing * (0.4 + 0.6 * (self.random.next() + 1.0) * 0.5);
-            let signed = if self.random.next() < 0.0 {-amplitude} else {amplitude};
-            let pair = (((self.random.next() + 1.0) * 0.5 * PAIRS as f32) as usize).min(PAIRS - 1);
-            impulses[pair] += signed;
-            contact = contact.max(amplitude);
-            tap = signed * shape.tap;
-            if rustling {
-                self.rustle[0] += amplitude * shape.pans[pair][0];
-                self.rustle[1] += amplitude * shape.pans[pair][1];
-            }
-        }
         let mut jingles = [0.0; 2];
-        for ((pairs, levels), sounding) in self.jingles.iter_mut().zip(shape.levels.iter()).zip(shape.sounding.iter()) {
-            if !sounding {continue;}
-            for ((pair, impulse), gains) in pairs.iter_mut().zip(impulses.iter()).zip(shape.pans.iter()) {
-                let ringing = pair.iter_mut().zip(levels.iter())
+        for (slot, layer) in shape.layers.iter().enumerate() {
+            if !layer.sounding {continue;}
+            let mut impulses = [0.0; PAIRS];
+            if since == 0 || stroke {
+                let snap = if since == 0 {self.strike[slot]} else {self.strike[slot] * motion * energy};
+                impulses = [snap; PAIRS];
+                contact = contact.max(snap * layer.click);
+                if layer.rustle > 0.0 {
+                    self.rustle[slot].iter_mut().for_each(|side| *side += snap * PAIRS as f32);
+                }
+            }
+            let collide = &mut self.collide[slot];
+            if energy > 0.0 && (collide.next() + 1.0) * 0.5 < layer.rate * energy * motion {
+                let swing = if shape.gesture == Gesture::Hit {1.0} else {0.3 + 0.7 * motion};
+                let amplitude = layer.collision * energy * swing * (0.4 + 0.6 * (collide.next() + 1.0) * 0.5);
+                let signed = if collide.next() < 0.0 {-amplitude} else {amplitude};
+                let pair = (((collide.next() + 1.0) * 0.5 * PAIRS as f32) as usize).min(PAIRS - 1);
+                impulses[pair] += signed;
+                contact = contact.max(amplitude * layer.click);
+                tap += signed * layer.tap;
+                if layer.rustle > 0.0 {
+                    self.rustle[slot][0] += amplitude * shape.pans[pair][0];
+                    self.rustle[slot][1] += amplitude * shape.pans[pair][1];
+                }
+            }
+            for ((pair, impulse), gains) in self.jingles[slot].iter_mut().zip(impulses.iter()).zip(shape.pans.iter()) {
+                let ringing = pair.iter_mut().zip(layer.levels.iter())
                     .map(|(mode, level)| mode.process(*impulse * level)).sum::<f32>();
                 jingles[0] += ringing * gains[0];
                 jingles[1] += ringing * gains[1];
+            }
+            if layer.rustle > 0.0 {
+                let first = self.random.next();
+                let whites = [first, first * shape.spread[0] + self.random.next() * shape.spread[1]];
+                for (side, white) in whites.into_iter().enumerate() {
+                    self.rustle[slot][side] *= layer.rustle_decay;
+                    self.soft[slot][side] += (self.rustle[slot][side] - self.soft[slot][side]) * shape.rustle_rise;
+                    let noise = white * self.soft[slot][side];
+                    let [low, high] = &mut self.leaves[slot][side];
+                    let band = high.process(low.process(noise, &layer.leaves[0]).high, &layer.leaves[1]).low;
+                    jingles[side] += band * layer.rustle;
+                }
             }
         }
         self.contact = (self.contact * shape.click_decay).max(contact);
         let noise = self.random.next() * self.contact;
         let clicked = self.click[0].process(noise, &shape.click[0]).high;
-        let clicked = self.click[1].process(clicked, &shape.click[1]).low * shape.click_gain;
-        let mut value = clicked;
-        if rustling {
-            let first = self.random.next();
-            let whites = [first, first * shape.spread[0] + self.random.next() * shape.spread[1]];
-            for (side, white) in whites.into_iter().enumerate() {
-                self.rustle[side] *= shape.rustle_decay;
-                self.soft[side] += (self.rustle[side] - self.soft[side]) * shape.rustle_rise;
-                let noise = white * self.soft[side];
-                let [low, high] = &mut self.leaves[side];
-                let band = high.process(low.process(noise, &shape.leaves[0]).high, &shape.leaves[1]).low;
-                jingles[side] += band * shape.rustle;
-            }
-        }
+        let mut value = self.click[1].process(clicked, &shape.click[1]).low;
         if self.frame_level > 0.0 {
             let knock = if since == 0 || stroke {self.level.min(1.0) * motion} else {0.0};
             let wood = self.frame.iter_mut().zip(FRAME_LEVELS.iter())
@@ -415,6 +425,19 @@ impl Voice {
     }
 }
 
+// the per block values of one layer
+struct LayerShape {
+    sounding: bool,
+    levels: [f32; 6],
+    rate: f32,
+    collision: f32,
+    click: f32,
+    tap: f32,
+    rustle: f32,
+    rustle_decay: f32,
+    leaves: [SvfCoefficients; 2]
+}
+
 // the per block values every voice renders with
 struct Shape {
     gesture: Gesture,
@@ -422,17 +445,9 @@ struct Shape {
     period: u32,
     pulse_decay: f32,
     swirl: f32,
-    rate: f32,
-    collision: f32,
-    levels: [[f32; 6]; SLOTS],
-    sounding: [bool; SLOTS],
-    click_gain: f32,
+    layers: [LayerShape; SLOTS],
     click_decay: f32,
-    tap: f32,
-    rustle: f32,
-    rustle_decay: f32,
     rustle_rise: f32,
-    leaves: [SvfCoefficients; 2],
     spread: [f32; 2],
     click: [SvfCoefficients; 2],
     slap: SvfCoefficients,
@@ -479,49 +494,50 @@ impl Tambourine {
 
     fn render<F: FnMut(usize, f32, f32)>(&mut self, params: &TambourineParams, frames: usize, mut write: F) {
         let sample_rate = self.sample_rate;
-        let bright = params.bright.clamp(0.0, 1.0);
-        let metal = params.metal.clamp(0.0, 1.0);
-        let exponent = (bright - 0.5) * 2.0 * TILT_RANGE - (1.0 - metal) * METAL_TILT;
-        let levels = |jingle: &Jingle, weight: f32| -> [f32; 6] {
+        let density = libm::powf(RATE_SPAN, params.density.clamp(0.0, 1.0));
+        let weights = params.layers.map(|layer| layer.level.clamp(0.0, 1.0));
+        let total = weights.iter().sum::<f32>();
+        // the layers collide on their own and add up in power
+        let mix = 1.0 / libm::sqrtf(total.max(1.0));
+        let layers = core::array::from_fn(|slot| {
+            let (layer, weight) = (&params.layers[slot], weights[slot]);
+            let jingle = layer.kind.jingle();
+            let (bright, metal) = (layer.bright.clamp(0.0, 1.0), layer.metal.clamp(0.0, 1.0));
+            let exponent = (bright - 0.5) * 2.0 * TILT_RANGE - (1.0 - metal) * METAL_TILT;
             let tilted: [f32; 6] = core::array::from_fn(|index| {
                 jingle.levels[index] * libm::powf(jingle.partials[index] / jingle.partials[0], exponent)
             });
             let power = |levels: &[f32; 6]| libm::sqrtf(levels.iter().map(|level| level * level).sum::<f32>());
-            let normal = power(&jingle.levels) / power(&tilted);
-            tilted.map(|level| level * normal * jingle.gain * weight)
-        };
-        let density = libm::powf(RATE_SPAN, params.density.clamp(0.0, 1.0));
-        let per_second = RATE_MIN * density * blend(params, |jingle| jingle.rate);
-        let damp = libm::powf(METAL_FLOOR, 1.0 - metal);
-        let overlap = 1.0 + per_second * params.ring.max(0.0) * blend(params, |jingle| jingle.ring) * damp / 6.91;
-        let top = blend(params, |jingle| jingle.top);
-        let weights = params.levels.map(|level| level.clamp(0.0, 1.0));
-        // the layers share their collisions, so they add up in phase
-        let mix = 1.0 / weights.iter().sum::<f32>().max(1.0);
-        let weights = weights.map(|weight| weight * mix);
-        let rustle = params.layers.iter().zip(weights.iter())
-            .map(|(kind, weight)| kind.jingle().rustle * weight).sum::<f32>();
+            let normal = power(&jingle.levels) / power(&tilted) * jingle.gain * weight * mix;
+            let per_second = RATE_MIN * density * jingle.rate;
+            let damp = libm::powf(METAL_FLOOR, 1.0 - metal);
+            let overlap = 1.0 + per_second * layer.ring.max(0.0) * jingle.ring * damp / 6.91;
+            let fade = RUSTLE_DECAY * layer.ring.max(0.0) / 0.3;
+            LayerShape {
+                sounding: weight > 0.0,
+                levels: tilted.map(|level| level * normal),
+                rate: per_second / sample_rate,
+                collision: libm::powf(overlap, -PILE_UP),
+                click: CLICK_GAIN * layer.click.clamp(0.0, 1.0) * 2.0 * jingle.click * weight,
+                tap: FRAME_TAP * weight / (total.max(1.0) * libm::sqrtf(1.0 + per_second * FRAME_RINGS[0])),
+                rustle: jingle.rustle * weight * mix * RUSTLE_GAIN * libm::powf(1.0 + per_second * fade, -0.75),
+                rustle_decay: libm::expf(-1.0 / (fade * sample_rate)),
+                leaves: [RUSTLE_LOW * layer.tune, RUSTLE_HIGH * layer.tune * libm::exp2f((bright - 0.5) * 2.0)]
+                    .map(|frequency| SvfCoefficients::new(frequency.min(sample_rate * 0.4), 0.707, sample_rate))
+            }
+        });
+        let top = blend(params, |layer| layer.kind.jingle().top);
         let strokes = params.rate.max(0.1);
         let width = params.width.clamp(0.0, 1.0);
-        let fade = RUSTLE_DECAY * params.ring.max(0.0) / 0.3;
         let shape = Shape {
             gesture: params.gesture,
             pans: PAN_SPOTS.map(|spot| [1.0 - spot * width, 1.0 + spot * width]),
             period: ((sample_rate / strokes) as u32).max(1),
             pulse_decay: libm::expf(-strokes / (STROKE_FADE * sample_rate)),
             swirl: core::f32::consts::TAU * strokes / sample_rate,
-            rate: per_second / sample_rate,
-            collision: libm::powf(overlap, -PILE_UP),
-            levels: core::array::from_fn(|slot| levels(params.layers[slot].jingle(), weights[slot])),
-            sounding: params.levels.map(|level| level > 0.0),
-            click_gain: CLICK_GAIN * params.click.clamp(0.0, 1.0) * 2.0 * blend(params, |jingle| jingle.click),
+            layers,
             click_decay: libm::expf(-1.0 / (CLICK_DECAY * sample_rate)),
-            tap: FRAME_TAP / libm::sqrtf(1.0 + per_second * FRAME_RINGS[0]),
-            rustle: rustle * RUSTLE_GAIN * libm::powf(1.0 + per_second * fade, -0.75),
-            rustle_decay: libm::expf(-1.0 / (fade * sample_rate)),
             rustle_rise: 1.0 - libm::expf(-1.0 / (RUSTLE_RISE * sample_rate)),
-            leaves: [RUSTLE_LOW * params.tune, RUSTLE_HIGH * params.tune * libm::exp2f((bright - 0.5) * 2.0)]
-                .map(|frequency| SvfCoefficients::new(frequency.min(sample_rate * 0.4), 0.707, sample_rate)),
             spread: [libm::cosf(width * core::f32::consts::FRAC_PI_2),
                 libm::sinf(width * core::f32::consts::FRAC_PI_2)],
             click: [CLICK_LOW.min(top * 0.5), top]
@@ -554,14 +570,25 @@ mod tests {
 
     // the first defaults, metal jingles without a frame, which the tests of the jingles keep
     fn base() -> TambourineParams {
-        TambourineParams {tune: 1.0, density: 0.45, ring: 0.3, bright: 0.5, swell: 0.0, shake: 0.18, head: 0.2,
-            spread: 0.07, click: 0.5, strike: 1.0, head_tune: 1.0, curve: 0.0, width: 0.0, frame: 0.0, metal: 1.0,
-            layers: one(Kind::Brass), levels: [1.0, 0.0, 0.0], ..TambourineParams::default()}
+        TambourineParams {density: 0.45, swell: 0.0, shake: 0.18, head: 0.2, strike: 1.0, head_tune: 1.0, curve: 0.0,
+            width: 0.0, frame: 0.0, layers: one(Kind::Brass), ..TambourineParams::default()}
     }
 
-    // one type in the first slot, the other slots silent
-    fn one(kind: Kind) -> [Kind; SLOTS] {
-        [kind, Kind::Leaves, Kind::Wood]
+    // the first jingles of a Type
+    fn first(kind: Kind) -> Layer {
+        Layer {kind, level: 1.0, tune: 1.0, ring: 0.3, bright: 0.5, metal: 1.0, spread: 0.07, click: 0.5}
+    }
+
+    // one Type in the first slot, the other slots silent
+    fn one(kind: Kind) -> [Layer; SLOTS] {
+        [first(kind), Layer::of(Kind::Leaves, 0.0), Layer::of(Kind::Wood, 0.0)]
+    }
+
+    // the params with the first layer changed
+    fn edit<F: Fn(&mut Layer)>(params: TambourineParams, change: F) -> TambourineParams {
+        let mut layers = params.layers;
+        change(&mut layers[0]);
+        TambourineParams {layers, ..params}
     }
 
     fn render(tambourine: &mut Tambourine, params: &TambourineParams, seconds: f32) -> Vec<f32> {
@@ -594,18 +621,21 @@ mod tests {
 
     #[test]
     fn every_parameter_extreme_stays_finite_and_bounded() {
-        let low = TambourineParams {tune: 0.25, density: 0.0, ring: 0.05, bright: 0.0, swell: 0.0, shake: 0.01,
-            head: 0.0, volume: -36.0, velocity: 0.0, play: Play::Mono, rate: 2.0, spread: 0.0, click: 0.0,
-            strike: 0.0, head_tune: 0.5, curve: -1.0, width: 0.0, frame: 0.0,
-            metal: 0.0, levels: [1.0, 0.0, 0.0], ..base()};
-        let high = TambourineParams {tune: 2.0, density: 1.0, ring: 1.5, bright: 1.0, swell: 0.2, shake: 2.0,
-            head: 1.0, volume: 0.0, velocity: 1.0, play: Play::Poly, rate: 30.0, spread: 0.2, click: 1.0,
-            strike: 1.0, head_tune: 4.0, curve: 1.0, width: 1.0, frame: 1.0,
-            levels: [1.0, 1.0, 1.0], ..base()};
+        let bottom = Layer {kind: Kind::Brass, level: 1.0, tune: 0.25, ring: 0.05, bright: 0.0, metal: 0.0, spread: 0.0,
+            click: 0.0};
+        let top = Layer {kind: Kind::Brass, level: 1.0, tune: 2.0, ring: 1.5, bright: 1.0, metal: 1.0, spread: 0.2,
+            click: 1.0};
+        let low = TambourineParams {density: 0.0, swell: 0.0, shake: 0.01, head: 0.0, volume: -36.0, velocity: 0.0,
+            play: Play::Mono, rate: 2.0, strike: 0.0, head_tune: 0.25, curve: -1.0, width: 0.0, frame: 0.0,
+            layers: [bottom, Layer {level: 0.0, ..bottom}, Layer {level: 0.0, ..bottom}], ..base()};
+        let high = TambourineParams {density: 1.0, swell: 0.2, shake: 2.0, head: 1.0, volume: 0.0, velocity: 1.0,
+            play: Play::Poly, rate: 30.0, strike: 1.0, head_tune: 8.0, curve: 1.0, width: 1.0, frame: 1.0,
+            layers: [top; SLOTS], ..base()};
         for kind in KINDS {
             for gesture in GESTURES {
                 for params in [low, high, base(), TambourineParams::default()] {
-                    let params = TambourineParams {layers: [kind, kind, Kind::Leaves], gesture, ..params};
+                    let layers = params.layers.map(|layer| Layer {kind, ..layer});
+                    let params = TambourineParams {layers, gesture, ..params};
                     let samples = render(&mut Tambourine::new(RATE), &params, 2.0);
                     assert!(samples.iter().all(|value| value.is_finite() && value.abs() < 4.0), "{kind:?} {gesture:?}");
                 }
@@ -629,9 +659,10 @@ mod tests {
 
     #[test]
     fn seeds_rattle_without_ringing() {
-        let params = TambourineParams {shake: 0.05, head: 0.0, click: 0.0, ..base()};
+        let params = TambourineParams {shake: 0.05, head: 0.0, ..base()};
         let tail = |kind| {
-            let samples = render(&mut Tambourine::new(RATE), &TambourineParams {layers: one(kind), ..params}, 0.6);
+            let params = edit(params, |layer| (layer.kind, layer.click) = (kind, 0.0));
+            let samples = render(&mut Tambourine::new(RATE), &params, 0.6);
             window(&samples, 300.0, 50.0) / window(&samples, 0.0, 50.0)
         };
         assert!(tail(Kind::Seeds) < tail(Kind::Brass) * 0.1);
@@ -683,7 +714,8 @@ mod tests {
         for kind in KINDS {
             // the shortest Ring hissed (0.12 to 0.21) and so did Seeds and Muted at any Ring (0.3 and 0.05)
             for ring in [0.05, 0.3] {
-                let params = TambourineParams {layers: one(kind), ring, shake: 0.5, head: 0.0, ..base()};
+                let params = TambourineParams {shake: 0.5, head: 0.0, ..base()};
+                let params = edit(params, |layer| (layer.kind, layer.ring) = (kind, ring));
                 let samples = render(&mut Tambourine::new(RATE), &params, 0.3);
                 let flat = flatness(&samples[6000..]);
                 assert!(flat < 0.06, "{kind:?} at Ring {ring} flatness {flat}");
@@ -721,9 +753,9 @@ mod tests {
             let changes = samples.windows(2).filter(|pair| (pair[0] < 0.0) != (pair[1] < 0.0)).count();
             changes as f32 / samples.len() as f32
         };
-        let params = TambourineParams {head: 0.0, bright: 0.0, ..base()};
+        let params = edit(TambourineParams {head: 0.0, ..base()}, |layer| layer.bright = 0.0);
         let low = render(&mut Tambourine::new(RATE), &params, 0.2);
-        let high = render(&mut Tambourine::new(RATE), &TambourineParams {tune: 1.5, ..params}, 0.2);
+        let high = render(&mut Tambourine::new(RATE), &edit(params, |layer| layer.tune = 1.5), 0.2);
         assert!(centroid(&high) > centroid(&low) * 1.2);
     }
 
@@ -775,8 +807,8 @@ mod tests {
     #[test]
     fn full_density_thickens_the_shake() {
         let shake = |density| {
-            let params = TambourineParams {density, shake: 1.0, ring: 0.3, bright: 0.5, spread: 0.07, head: 0.0,
-                click: 0.0, frame: 0.0, ..base()};
+            let params = TambourineParams {density, shake: 1.0, head: 0.0, frame: 0.0, ..base()};
+            let params = edit(params, |layer| layer.click = 0.0);
             render(&mut Tambourine::new(RATE), &params, 0.4)[4800..9600].to_vec()
         };
         let (sparse, default, full) = (shake(0.0), shake(0.45), shake(1.0));
@@ -785,7 +817,8 @@ mod tests {
 
     #[test]
     fn the_frame_knocks_in_wood() {
-        let params = TambourineParams {density: 0.0, strike: 0.0, click: 0.0, head: 0.0, ..base()};
+        // the jingles silent, only the frame's knock is left
+        let params = edit(TambourineParams {strike: 0.0, head: 0.0, ..base()}, |layer| layer.level = 0.0);
         let silent = render(&mut Tambourine::new(RATE), &TambourineParams {frame: 0.0, ..params}, 0.1);
         assert!(rms(&silent) < 0.0001, "nothing but the frame sounds");
         let wood = render(&mut Tambourine::new(RATE), &TambourineParams {frame: 1.0, ..params}, 0.2);
@@ -798,14 +831,16 @@ mod tests {
     #[test]
     fn leaves_layered_fill_in_between_the_jingles() {
         let layered = |level: f32| {
-            let params = TambourineParams {layers: one(Kind::Natural), levels: [1.0, level, 0.0], shake: 0.5,
+            let params = TambourineParams {layers: [first(Kind::Natural), Layer {level, ..first(Kind::Leaves)},
+                Layer::of(Kind::Wood, 0.0)], shake: 0.5,
                 head: 0.0, ..base()};
             render(&mut Tambourine::new(RATE), &params, 0.3)
         };
         let (bare, leaves) = (layered(0.0), layered(1.0));
         assert!(flatness(&leaves[2400..]) > flatness(&bare[2400..]) * 2.0, "flatter with leaves");
         assert!(window(&leaves, 250.0, 40.0) < window(&leaves, 0.0, 40.0) * 0.05, "and the rustle stops early");
-        let params = TambourineParams {levels: [1.0, 1.0, 0.0], width: 0.0, ..base()};
+        let params = TambourineParams {layers: [first(Kind::Brass), first(Kind::Leaves), Layer::of(Kind::Wood, 0.0)],
+            width: 0.0, ..base()};
         let mut tambourine = Tambourine::new(RATE);
         tambourine.note_on(1, 1.0, 0.0, &params);
         let (mut left, mut right) = (vec![0.0; 9600], vec![0.0; 9600]);
@@ -814,17 +849,30 @@ mod tests {
     }
 
     #[test]
+    fn layers_alike_add_up_instead_of_cancelling() {
+        let level = |layers: [Layer; SLOTS]| {
+            let params = TambourineParams {layers, head: 0.0, shake: 0.5, ..base()};
+            let samples = render(&mut Tambourine::new(RATE), &params, 0.4);
+            window(&samples, 20.0, 300.0)
+        };
+        let alone = level(one(Kind::Natural));
+        let twice = level([first(Kind::Natural), first(Kind::Natural), Layer::of(Kind::Wood, 0.0)]);
+        assert!(twice > alone * 0.8 && twice < alone * 1.25, "{alone} {twice}");
+    }
+
+    #[test]
     fn silent_slots_change_nothing() {
         let params = base();
-        let other = TambourineParams {layers: [Kind::Brass, Kind::Crisp, Kind::Seeds], ..params};
+        let other = TambourineParams {layers: [first(Kind::Brass), Layer {level: 0.0, ..first(Kind::Crisp)},
+            Layer::of(Kind::Seeds, 0.0)], ..params};
         assert_eq!(render(&mut Tambourine::new(RATE), &params, 0.3), render(&mut Tambourine::new(RATE), &other, 0.3));
     }
 
     #[test]
     fn less_metal_rings_shorter() {
         let tail = |metal: f32| {
-            let params = TambourineParams {layers: one(Kind::Natural), metal, density: 0.0, head: 0.0, click: 0.0,
-                ..base()};
+            let params = TambourineParams {layers: one(Kind::Natural), density: 0.0, head: 0.0, ..base()};
+            let params = edit(params, |layer| (layer.metal, layer.click) = (metal, 0.0));
             let samples = render(&mut Tambourine::new(RATE), &params, 0.3);
             window(&samples, 100.0, 50.0) / window(&samples, 0.0, 20.0)
         };
@@ -834,8 +882,8 @@ mod tests {
     #[test]
     fn head_tune_lowers_the_skin() {
         let skin = |head_tune: f32| {
-            let params = TambourineParams {head: 1.0, ring: 0.02, click: 0.0, strike: 0.0, density: 0.0, head_tune,
-                ..base()};
+            let params = TambourineParams {head: 1.0, strike: 0.0, density: 0.0, head_tune, ..base()};
+            let params = edit(params, |layer| layer.level = 0.0);
             let samples = render(&mut Tambourine::new(RATE), &params, 0.1);
             samples.windows(2).filter(|pair| (pair[0] < 0.0) != (pair[1] < 0.0)).count()
         };

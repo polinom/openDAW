@@ -1,5 +1,5 @@
 import css from "./OpenDrumEditor.sass?inline"
-import {EmptyExec, Func, int, isDefined, Option, Terminable} from "@opendaw/lib-std"
+import {DefaultObservableValue, EmptyExec, Func, int, isDefined, Option, Terminable} from "@opendaw/lib-std"
 import {createElement} from "@opendaw/lib-jsx"
 import {deferNextFrame, Events, Html} from "@opendaw/lib-dom"
 import type {PluginEditorContext} from "@opendaw/studio-adapters"
@@ -15,11 +15,13 @@ const Rows = 4
 const PlayModes: ReadonlyArray<string> = ["Mono", "Poly", "Gate"]
 
 export namespace OpenDrumEditor {
-    // a titled group of controls, one column of at most four parameters per entry in `columns`
+    // a titled group of controls, one column of at most four parameters per entry in `columns`, with `tabs` it shows
+    // one page at a time, page n (from 2) holds the parameters named with n appended ("tune" then "tune2", "tune3")
     export type Section = {
         readonly title: string
         readonly color: string
         readonly columns: ReadonlyArray<ReadonlyArray<string>>
+        readonly tabs?: int
     }
 
     export type Value = Func<string, number>
@@ -36,15 +38,18 @@ export namespace OpenDrumEditor {
     export const create = (context: PluginEditorContext, {engine, contour, sections, menus}: Construct): HTMLElement => {
         const {lifecycle, parameters, ui, project, theme} = context
         const factory = DefaultFactory.of(context)
-        // "Noise Decay" shows as "Decay" under NOISE
-        const shortName = (name: string, title: string): string =>
-            name.toLowerCase().startsWith(`${title.toLowerCase()} `) ? name.slice(title.length + 1) : name
-        const controlOf = (parameter: PluginEditorContext.Parameter<number>, name: string, title: string, column: int,
-                           row: int) => {
+        // "Noise Decay" shows as "Decay" under NOISE, "Tune 2" as "Tune" on the second page
+        const shortName = (name: string, title: string, page: string): string => {
+            const unpaged = page.length > 0 && name.endsWith(` ${page}`) ? name.slice(0, -(page.length + 1)) : name
+            const titled = unpaged.toLowerCase().startsWith(`${title.toLowerCase()} `)
+            return titled ? unpaged.slice(title.length + 1) : unpaged
+        }
+        const controlOf = (parameter: PluginEditorContext.Parameter<number>, name: string, title: string, page: string,
+                           column: int, row: int): HTMLElement => {
             const menu = name === "play" ? PlayModes : menus?.[name]
             return (
                 <div className={Html.buildClassList("control", `column-${column}`, `row-${row}`)}>
-                    <h3>{shortName(parameter.name, title)}</h3>
+                    <h3>{shortName(parameter.name, title, page)}</h3>
                     {factory.parameterLabel(parameter, isDefined(menu) ? {menu} : undefined)}
                 </div>
             )
@@ -52,15 +57,30 @@ export namespace OpenDrumEditor {
         const groups: Array<Element> = []
         const all: Array<PluginEditorContext.Parameter<number>> = []
         const keys: Map<PluginEditorContext.Parameter<number>, int> = new Map()
-        const columnCount = sections.reduce((column, {title, color, columns}) => {
-            groups.push(<section className={`from-${column} span-${columns.length} color-${color}`}/>)
-            groups.push(<h3 className={`head from-${column} span-${columns.length} color-${color}`}>{title}</h3>)
-            columns.forEach((names, offset) => names.slice(0, Rows).forEach((name, row) => {
-                const parameter = parameters.number(name)
-                all.push(parameter)
-                keys.set(parameter, parameters.key(name))
-                groups.push(controlOf(parameter, name, title, column + offset, row))
-            }))
+        const columnCount = sections.reduce((column, {title, color, columns, tabs}) => {
+            const pageCount = Math.max(1, tabs ?? 1)
+            const pages: ReadonlyArray<Array<HTMLElement>> = Array.from({length: pageCount}, () => [])
+            pages.forEach((controls, page) => {
+                const suffix = pageCount > 1 ? String(page + 1) : ""
+                columns.forEach((names, offset) => names.slice(0, Rows).forEach((name, row) => {
+                    const paged = page === 0 ? name : `${name}${suffix}`
+                    const parameter = parameters.number(paged)
+                    all.push(parameter)
+                    keys.set(parameter, parameters.key(paged))
+                    controls.push(controlOf(parameter, paged, title, suffix, column + offset, row))
+                }))
+            })
+            const head: HTMLElement = (
+                <h3 className={`head from-${column} span-${columns.length} color-${color}`}>{title}</h3>)
+            if (pageCount > 1) {
+                const shown = lifecycle.own(new DefaultObservableValue<int>(0))
+                head.append(factory.radioGroup(shown, pages.map((_controls, page) =>
+                    ({value: page, label: String(page + 1)})), {framed: false, className: "tabs"}))
+                lifecycle.own(shown.catchupAndSubscribe(owner => pages.forEach((controls, page) =>
+                    controls.forEach(control => control.classList.toggle("hidden", page !== owner.getValue())))))
+            }
+            groups.push(<section className={`from-${column} span-${columns.length} color-${color}`}/>, head,
+                ...pages.flat())
             return column + columns.length
         }, 0)
         const now: Value = name => parameters.number(name).getControlledValue()

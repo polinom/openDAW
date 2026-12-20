@@ -151,3 +151,19 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
 6. Acceptance: Leaves layered at full level more than doubles the flatness and stops within 250 ms, at Width 0 both
    sides are equal, silent slots change nothing whatever their Type, three full slots stay bounded.
 
+## Layer tabs
+
+1. Igor: layers alike should not cancel each other, and he wants a tab per layer with its own jingle controls,
+   Shake shared.
+2. Each layer has Type, Level, Tune, Ring, Bright, Metal, Spread and Click. Layer 1 keeps the keys it had (21, 34,
+   10, 12, 13, 33, 24, 25), layer 2 adds 37-42 and layer 3 43-48 (tune, ring, bright, metal, spread, click), all
+   unreleased. Head, Head Tune and Frame move to a BODY section; Head Tune is now the skin's pitch on its own (0.25
+   to 8, was relative to Tune), the default 7 keeps the sound.
+3. Every layer collides from its own random stream with its own detuning, strike, rustle and frame taps (scaled by
+   its share of the levels), so layers alike add up in power instead of in phase. The levels are divided by the
+   square root of their sum above 1.
+4. `OpenDrumEditor` sections take `tabs`: page n from 2 shows the parameters named with n appended, a radio group in
+   the section's head switches the page, the other pages' controls get `.hidden`. `MAX_PARAMS` 40, the tambourine
+   binds 38.
+5. Acceptance: two Natural layers at full level sound within -2 dB to +2 dB of one, every other test kept.
+

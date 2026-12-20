@@ -48,9 +48,9 @@
                     },
                     "unit": "",
                     "parameter": {
-                        "name": "Tune",
+                        "name": "Tune 1",
                         "fractionDigits": 2,
-                        "description": "Tune (0.25 to 2)"
+                        "description": "Tune 1 (0.25 to 2)"
                     }
                 },
                 "11": {
@@ -93,10 +93,10 @@
                     },
                     "unit": "s",
                     "parameter": {
-                        "name": "Ring",
+                        "name": "Ring 1",
                         "unitPrefix": true,
                         "fractionDigits": 1,
-                        "description": "Ring in seconds (0.05 to 1.5)"
+                        "description": "Ring 1 in seconds (0.05 to 1.5)"
                     }
                 },
                 "13": {
@@ -115,8 +115,8 @@
                     "constraints": "unipolar",
                     "unit": "%",
                     "parameter": {
-                        "name": "Bright",
-                        "description": "Bright (0.0 to 1.0)"
+                        "name": "Bright 1",
+                        "description": "Bright 1 (0.0 to 1.0)"
                     }
                 },
                 "14": {
@@ -388,9 +388,9 @@
                     },
                     "unit": "",
                     "parameter": {
-                        "name": "Spread",
+                        "name": "Spread 1",
                         "fractionDigits": 2,
-                        "description": "Spread (0 to 0.2)"
+                        "description": "Spread 1 (0 to 0.2)"
                     }
                 },
                 "25": {
@@ -409,8 +409,8 @@
                     "constraints": "unipolar",
                     "unit": "%",
                     "parameter": {
-                        "name": "Click",
-                        "description": "Click (0.0 to 1.0)"
+                        "name": "Click 1",
+                        "description": "Click 1 (0.0 to 1.0)"
                     }
                 },
                 "26": {
@@ -436,7 +436,7 @@
                 "27": {
                     "type": "float32",
                     "name": "headTune",
-                    "value": 3.5,
+                    "value": 7.0,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -447,15 +447,15 @@
                         "mandatory": false
                     },
                     "constraints": {
-                        "min": 0.5,
-                        "max": 4,
+                        "min": 0.25,
+                        "max": 8,
                         "scaling": "exponential"
                     },
                     "unit": "",
                     "parameter": {
                         "name": "Head Tune",
                         "fractionDigits": 2,
-                        "description": "Head Tune (0.5 to 4)"
+                        "description": "Head Tune (0.25 to 8)"
                     }
                 },
                 "28": {
@@ -605,8 +605,8 @@
                     "constraints": "unipolar",
                     "unit": "%",
                     "parameter": {
-                        "name": "Metal",
-                        "description": "Metal (0.0 to 1.0)"
+                        "name": "Metal 1",
+                        "description": "Metal 1 (0.0 to 1.0)"
                     }
                 },
                 "34": {
@@ -667,6 +667,278 @@
                     "parameter": {
                         "name": "Level 3",
                         "description": "Level 3 (0.0 to 1.0)"
+                    }
+                },
+                "37": {
+                    "type": "float32",
+                    "name": "tune2",
+                    "value": 2.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.25,
+                        "max": 2,
+                        "scaling": "exponential"
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Tune 2",
+                        "fractionDigits": 2,
+                        "description": "Tune 2 (0.25 to 2)"
+                    }
+                },
+                "38": {
+                    "type": "float32",
+                    "name": "ring2",
+                    "value": 0.68,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.05,
+                        "max": 1.5,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Ring 2",
+                        "unitPrefix": true,
+                        "fractionDigits": 1,
+                        "description": "Ring 2 in seconds (0.05 to 1.5)"
+                    }
+                },
+                "39": {
+                    "type": "float32",
+                    "name": "bright2",
+                    "value": 0.43,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Bright 2",
+                        "description": "Bright 2 (0.0 to 1.0)"
+                    }
+                },
+                "40": {
+                    "type": "float32",
+                    "name": "metal2",
+                    "value": 0.55,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Metal 2",
+                        "description": "Metal 2 (0.0 to 1.0)"
+                    }
+                },
+                "41": {
+                    "type": "float32",
+                    "name": "spread2",
+                    "value": 0.1,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 0.2,
+                        "scaling": "linear"
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Spread 2",
+                        "fractionDigits": 2,
+                        "description": "Spread 2 (0 to 0.2)"
+                    }
+                },
+                "42": {
+                    "type": "float32",
+                    "name": "click2",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Click 2",
+                        "description": "Click 2 (0.0 to 1.0)"
+                    }
+                },
+                "43": {
+                    "type": "float32",
+                    "name": "tune3",
+                    "value": 2.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.25,
+                        "max": 2,
+                        "scaling": "exponential"
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Tune 3",
+                        "fractionDigits": 2,
+                        "description": "Tune 3 (0.25 to 2)"
+                    }
+                },
+                "44": {
+                    "type": "float32",
+                    "name": "ring3",
+                    "value": 0.68,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.05,
+                        "max": 1.5,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Ring 3",
+                        "unitPrefix": true,
+                        "fractionDigits": 1,
+                        "description": "Ring 3 in seconds (0.05 to 1.5)"
+                    }
+                },
+                "45": {
+                    "type": "float32",
+                    "name": "bright3",
+                    "value": 0.43,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Bright 3",
+                        "description": "Bright 3 (0.0 to 1.0)"
+                    }
+                },
+                "46": {
+                    "type": "float32",
+                    "name": "metal3",
+                    "value": 0.55,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Metal 3",
+                        "description": "Metal 3 (0.0 to 1.0)"
+                    }
+                },
+                "47": {
+                    "type": "float32",
+                    "name": "spread3",
+                    "value": 0.1,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 0.2,
+                        "scaling": "linear"
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Spread 3",
+                        "fractionDigits": 2,
+                        "description": "Spread 3 (0 to 0.2)"
+                    }
+                },
+                "48": {
+                    "type": "float32",
+                    "name": "click3",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Click 3",
+                        "description": "Click 3 (0.0 to 1.0)"
                     }
                 }
             }

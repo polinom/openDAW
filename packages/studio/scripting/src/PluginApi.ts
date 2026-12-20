@@ -1146,13 +1146,13 @@ export interface OpenDrumSnare extends Instrument {
 export interface OpenDrumTambourine extends Instrument {
     /** Always "OpenDrumTambourine" */
     readonly key: "OpenDrumTambourine"
-    /** Tune (0.25 to 2) */
+    /** Tune 1 (0.25 to 2) */
     tune: float
     /** Density (0.0 to 1.0) */
     density: unitValue
-    /** Ring in seconds (0.05 to 1.5) */
+    /** Ring 1 in seconds (0.05 to 1.5) */
     ring: float
-    /** Bright (0.0 to 1.0) */
+    /** Bright 1 (0.0 to 1.0) */
     bright: unitValue
     /** Swell in seconds (0 to 0.2) */
     swell: float
@@ -1172,13 +1172,13 @@ export interface OpenDrumTambourine extends Instrument {
     gesture: 0 | 1 | 2 | 3 | 4
     /** Rate in strokes per second (2 to 30) */
     rate: float
-    /** Spread (0 to 0.2) */
+    /** Spread 1 (0 to 0.2) */
     spread: float
-    /** Click (0.0 to 1.0) */
+    /** Click 1 (0.0 to 1.0) */
     click: unitValue
     /** Strike (0.0 to 1.0) */
     strike: unitValue
-    /** Head Tune (0.5 to 4) */
+    /** Head Tune (0.25 to 8) */
     headTune: float
     /** Curve (-1.0 to 1.0) */
     curve: bipolar
@@ -1190,7 +1190,7 @@ export interface OpenDrumTambourine extends Instrument {
     kind2: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
     /** Type 3 (0-10): Brass, Steel, Muted, Seeds, Sleigh, Bronze, Wood, Beads, Leaves, Natural, Crisp */
     kind3: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
-    /** Metal (0.0 to 1.0) */
+    /** Metal 1 (0.0 to 1.0) */
     metal: unitValue
     /** Level 1 (0.0 to 1.0) */
     level: unitValue
@@ -1198,6 +1198,30 @@ export interface OpenDrumTambourine extends Instrument {
     level2: unitValue
     /** Level 3 (0.0 to 1.0) */
     level3: unitValue
+    /** Tune 2 (0.25 to 2) */
+    tune2: float
+    /** Ring 2 in seconds (0.05 to 1.5) */
+    ring2: float
+    /** Bright 2 (0.0 to 1.0) */
+    bright2: unitValue
+    /** Metal 2 (0.0 to 1.0) */
+    metal2: unitValue
+    /** Spread 2 (0 to 0.2) */
+    spread2: float
+    /** Click 2 (0.0 to 1.0) */
+    click2: unitValue
+    /** Tune 3 (0.25 to 2) */
+    tune3: float
+    /** Ring 3 in seconds (0.05 to 1.5) */
+    ring3: float
+    /** Bright 3 (0.0 to 1.0) */
+    bright3: unitValue
+    /** Metal 3 (0.0 to 1.0) */
+    metal3: unitValue
+    /** Spread 3 (0 to 0.2) */
+    spread3: float
+    /** Click 3 (0.0 to 1.0) */
+    click3: unitValue
 }
 
 /**

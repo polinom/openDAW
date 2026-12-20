@@ -263,6 +263,18 @@ export class OpenDrumTambourineImpl extends PluginInstrumentImpl implements Open
     declare level: unitValue
     declare level2: unitValue
     declare level3: unitValue
+    declare tune2: float
+    declare ring2: float
+    declare bright2: unitValue
+    declare metal2: unitValue
+    declare spread2: float
+    declare click2: unitValue
+    declare tune3: float
+    declare ring3: float
+    declare bright3: unitValue
+    declare metal3: unitValue
+    declare spread3: float
+    declare click3: unitValue
 }
 
 export class OpenDrumTomImpl extends PluginInstrumentImpl implements OpenDrumTom {

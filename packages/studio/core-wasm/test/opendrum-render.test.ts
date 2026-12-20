@@ -44,7 +44,8 @@ const Devices: Record<string, { install: Install, values: ReadonlyArray<number> 
             box.host.refer(unit.input)
             DeviceFields.typed(box, "width", Float32Field).setValue(0)
         }),
-        values: [2, 1, 0.68, 0.43, 0.015, 0.45, 0.11, 0, 1, 0, 9, 0, 8, 0.1, 0, 0, 3.5, 0.21, 0, 0.12, 8, 6, 0.55, 1, 0.81, 0]}
+        values: [2, 1, 0.68, 0.43, 0.015, 0.45, 0.11, 0, 1, 0, 9, 0, 8, 0.1, 0, 0, 7, 0.21, 0, 0.12, 8, 6, 0.55, 1, 0.81, 0,
+            2, 0.68, 0.43, 0.55, 0.1, 0, 2, 0.68, 0.43, 0.55, 0.1, 0]}
 }
 
 const render = async (install: Install, notes: ReadonlyArray<Note>, frames: int, channel: 0 | 1 = 0): Promise<Float32Array> => {

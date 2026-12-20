@@ -14,31 +14,32 @@ The strike rings every jingle at once. Then the jingles keep colliding for as lo
 as it fades. Each collision rings one of four pairs of jingles, and the pairs are detuned a little differently on every
 hit, so no two hits sound the same.
 
-1. The key moves the jingles' pitch, key 60 plays them at Tune.
+1. The key moves the jingles' pitch, key 60 plays every layer at its Tune.
 2. In a Playfield pad, every hit plays at Tune.
 3. Every value can be automated.
 
 Example uses:
 
 1. A struck tambourine on 2 and 4 (the defaults, fitted to a recording of a real tambourine)
-2. Congas or hand drums: Head and Frame up, Density and Click down, a short Shake, play the keys low
+2. Congas or hand drums: Head and Frame up, Head Tune, Density and Click down, a short Shake
 3. A shaken tambourine on 8ths or 16ths: a short Shake, a little Swell and no Head
 4. A thumb roll: a long Shake with a high Density
 5. A small, bright headless tambourine: Tune up, Bright up, Head at 0
-6. A shaker: Type 1 Seeds, Gesture Shake, Head at 0
-7. Sleigh bells: Type 1 Sleigh, Gesture Roll, a long Shake
-8. A cabasa: Type 1 Beads, Gesture Triplet, Head at 0
-9. A broom of leaves: Type 1 Leaves, Head at 0, Shake and Density up, a little Swell for a softer brush
+6. A shaker: Type Seeds, Gesture Shake, Head at 0
+7. Sleigh bells: Type Sleigh, Gesture Roll, a long Shake
+8. A cabasa: Type Beads, Gesture Triplet, Head at 0
+9. A broom of leaves: Type Leaves, Head at 0, Shake and Density up, a little Swell for a softer brush
 
-For one material alone (6 to 9), set Type 1 and turn Level 2 and Level 3 down.
+For one material alone (6 to 9), set the Type of layer 1 and turn the Level of layers 2 and 3 down.
 
 ---
 
-## 1. Layers
+## 1. Layer
 
-Three layers sound together, every collision rings each of them. A layer at Level 0 is silent.
+Three layers of jingles sound together, the tabs 1, 2 and 3 show one layer's controls at a time. Every layer
+collides on its own, so two layers alike add up instead of cancelling. A layer at Level 0 is silent.
 
-1. **Type 1**, **Type 2**, **Type 3**: what each layer's jingles are made of.
+1. **Type**: what the layer's jingles are made of.
     1. **Brass**: a classic metallic tambourine.
     2. **Steel**: higher, brighter jingles that ring longer.
     3. **Muted**: taped or damped jingles, short and dull.
@@ -52,25 +53,24 @@ Three layers sound together, every collision rings each of them. A layer at Leve
        tambourine.
     10. **Natural**: jingles measured on a real tambourine, ringing evenly, the first layer of the default.
     11. **Crisp**: jingles measured on a brighter, smaller tambourine.
-2. **Level 1**, **Level 2**, **Level 3**: the level of each layer. Ring, Click and the collision rate follow the
-   layers by their levels.
-3. **Frame**: the knock of the wooden frame, struck with the skin and tapped by every jingle that hits it. 0 is a
-   frame you don't hear, higher makes the tambourine woodier.
+2. **Level**: the level of the layer. The swell of the collisions follows the layers by their levels.
+3. **Tune**: the pitch of the layer's jingles, from large and dark (two octaves down) to small and bright (an octave
+   up).
+4. **Ring**: how long a jingle rings after a collision, the higher partials ring shorter (alike for Natural and
+   Crisp).
+5. **Bright**: the balance of high against low partials.
+6. **Metal**: lower damps the jingles and darkens them, so they sound less metallic.
+7. **Spread**: how far the jingles are detuned from each other, from one clean pitch to a wide shimmer.
+8. **Click**: the level of the contact noise when the layer's jingles collide.
 
 ---
 
-## 2. Jingles
+## 2. Body
 
-1. **Tune**: the pitch of the jingles, the skin and the frame, from large and dark (two octaves down) to small and
-   bright.
-2. **Ring**: how long a jingle rings after a collision, the higher partials ring shorter (alike for Natural and
-   Crisp).
-3. **Bright**: the balance of high against low partials.
-4. **Metal**: lower damps the jingles and darkens them, so they sound less metallic.
-5. **Spread**: how far the jingles are detuned from each other, from one clean pitch to a wide shimmer.
-6. **Click**: the level of the contact noise when the jingles collide.
-7. **Head**: the level of the skin's thump. 0 is a headless tambourine.
-8. **Head Tune**: the pitch of the skin and the frame.
+1. **Head**: the level of the skin's thump. 0 is a headless tambourine.
+2. **Head Tune**: the pitch of the skin and the frame.
+3. **Frame**: the knock of the wooden frame, struck with the skin and tapped by every jingle that hits it. 0 is a
+   frame you don't hear, higher makes the tambourine woodier.
 
 ---
 
