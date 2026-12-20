@@ -38,7 +38,8 @@ For one material alone (6 to 9), set the Type of layer 1 and turn the Level of l
 
 Three layers of jingles sound together, each shaken on its own. LAYERS shows every layer's Type and Level in a row,
 its coloured button (Layer 1, 2 or 3) chooses which layer the LAYER section next to it edits; the section takes the
-layer's colour and its head names the layer's Type. Every layer collides on its own, so two layers alike add up
+layer's colour and its head names the layer's Type. The display draws the chosen layer's own hit in its colour (a
+dashed level curve) over the whole hit. Every layer collides on its own, so two layers alike add up
 instead of cancelling. A layer at Level 0 is silent.
 
 1. **Type**: what the layer's jingles are made of.

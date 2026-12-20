@@ -1,30 +1,42 @@
+import type {Option} from "@opendaw/lib-std"
 import type {PluginEditorContext} from "@opendaw/studio-adapters"
 import {OpenDrumSynth} from "./OpenDrumSynth"
 
-// Paints a hit's picture and a dot on its level curve per sounding hit (`positions` in seconds, -1 ends the list)
+// Paints a hit's picture and a dot on its level curve per sounding hit (`positions` in seconds, -1 ends the list),
+// a `layer` of the hit in its colour over it
 export namespace OpenDrumDisplay {
+    export type Layer = {
+        readonly picture: OpenDrumSynth.Picture
+        readonly color: PluginEditorContext.ColorName
+    }
+
     export const paint = (context: CanvasRenderingContext2D, width: number, height: number, pixelRatio: number,
-                          picture: OpenDrumSynth.Picture, positions: Float32Array, theme: PluginEditorContext.Theme): void => {
+                          picture: OpenDrumSynth.Picture, positions: Float32Array, theme: PluginEditorContext.Theme,
+                          layer: Option<Layer>): void => {
         const middle = height / 2
         const columns = OpenDrumSynth.Columns
-        const {length, span, peaks, envelope, pitch} = picture
-        const lastColumn = length / (span * OpenDrumSynth.SampleRate) * columns
+        const {span, envelope, pitch} = picture
         context.fillStyle = theme.color("shadow", 0.2)
         context.fillRect(0, Math.round(middle), width, pixelRatio)
-        context.fillStyle = theme.color("blue", 0.6)
-        for (let x = 0; x < width; x++) {
-            const from = Math.floor(x / width * columns)
-            const to = Math.min(columns, Math.max(from + 1, Math.floor((x + 1) / width * columns)))
-            if (from >= lastColumn) {break}
-            const range = {min: 0.0, max: 0.0}
-            for (let column = from; column < to; column++) {
-                range.min = Math.min(range.min, peaks[column * 2])
-                range.max = Math.max(range.max, peaks[column * 2 + 1])
+        const wave = ({length, peaks}: OpenDrumSynth.Picture, style: string): void => {
+            const lastColumn = length / (span * OpenDrumSynth.SampleRate) * columns
+            context.fillStyle = style
+            for (let x = 0; x < width; x++) {
+                const from = Math.floor(x / width * columns)
+                const to = Math.min(columns, Math.max(from + 1, Math.floor((x + 1) / width * columns)))
+                if (from >= lastColumn) {break}
+                const range = {min: 0.0, max: 0.0}
+                for (let column = from; column < to; column++) {
+                    range.min = Math.min(range.min, peaks[column * 2])
+                    range.max = Math.max(range.max, peaks[column * 2 + 1])
+                }
+                const top = middle - Math.min(1.0, range.max) * (middle - pixelRatio)
+                const bottom = middle - Math.max(-1.0, range.min) * (middle - pixelRatio)
+                context.fillRect(x, top, 1, Math.max(pixelRatio, bottom - top))
             }
-            const top = middle - Math.min(1.0, range.max) * (middle - pixelRatio)
-            const bottom = middle - Math.max(-1.0, range.min) * (middle - pixelRatio)
-            context.fillRect(x, top, 1, Math.max(pixelRatio, bottom - top))
         }
+        wave(picture, layer.isEmpty() ? theme.color("blue", 0.6) : theme.color("white", 0.12))
+        layer.ifSome(({picture: solo, color}) => wave(solo, theme.color(color, 0.6)))
         const curve = (values: Float32Array, style: string, dash: ReadonlyArray<number>): void => {
             if (values.length === 0) {return}
             context.strokeStyle = style
@@ -39,6 +51,7 @@ export namespace OpenDrumDisplay {
             context.stroke()
         }
         curve(envelope, theme.color("white", 0.9), [])
+        layer.ifSome(({picture: solo, color}) => curve(solo.envelope, theme.color(color), [2, 2]))
         curve(pitch, theme.color("blue"), [3, 2])
         context.setLineDash([])
         context.fillStyle = theme.color("white")

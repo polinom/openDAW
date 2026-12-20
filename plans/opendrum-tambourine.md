@@ -176,4 +176,6 @@ Short Ring hissed too (flatness 0.12 to 0.21 at 0.02 s): every jingle now rings 
    label, a colour per page, the parameter the head names) with `paged` and `picks` sections. `MAX_PARAMS` 56, the
    tambourine binds 52.
 8. Acceptance: a second layer that rolls keeps striking at 250 ms while the first only hits.
+9. Igor: the display should show the chosen layer's transient. `pages.solo` renders a second picture with the other
+   layers' levels, Head and Frame at 0, drawn in the layer's colour over the whole hit in grey.
 

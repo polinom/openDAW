@@ -6,7 +6,8 @@ const Gestures = ["Hit", "Shake", "Roll", "Swirl", "Triplet"]
 
 export default (context: PluginEditorContext): HTMLElement => OpenDrumEditor.create(context, {
     engine: "tambourine",
-    pages: {label: "Layer", colors: ["orange", "green", "blue"], named: "kind"},
+    pages: {label: "Layer", colors: ["orange", "green", "blue"], named: "kind",
+        solo: {level: "level", mute: ["head", "frame"]}},
     sections: [
         {title: "LAYERS", color: "yellow", picks: true,
             columns: [["kind", "kind2", "kind3"], ["level", "level2", "level3"]]},

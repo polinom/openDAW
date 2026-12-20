@@ -26,11 +26,13 @@ export namespace OpenDrumEditor {
         readonly picks?: boolean
     }
 
-    // pages of parameters, a colour each, a button reads "`label` n", a paged head names the choice of `named`
+    // pages of parameters, a colour each, a button reads "`label` n", a paged head names the choice of `named`. With
+    // `solo` the display draws the chosen page alone over the hit: the other pages' `level` and the `mute`s at 0.
     export type Pages = {
         readonly label: string
         readonly colors: ReadonlyArray<PluginEditorContext.ColorName>
         readonly named?: string
+        readonly solo?: {readonly level: string, readonly mute: ReadonlyArray<string>}
     }
 
     export type Value = Func<string, number>
@@ -68,6 +70,7 @@ export namespace OpenDrumEditor {
         const groups: Array<Element> = []
         const all: Array<PluginEditorContext.Parameter<number>> = []
         const keys: Map<PluginEditorContext.Parameter<number>, int> = new Map()
+        const nameOf: Map<PluginEditorContext.Parameter<number>, string> = new Map()
         const colors = pages?.colors ?? []
         const label = pages?.label ?? ""
         const chosen = lifecycle.own(new DefaultObservableValue<int>(0))
@@ -94,6 +97,7 @@ export namespace OpenDrumEditor {
                     const parameter = parameters.number(pagedName(name, index))
                     all.push(parameter)
                     keys.set(parameter, parameters.key(pagedName(name, index)))
+                    nameOf.set(parameter, pagedName(name, index))
                     page.push(controlOf(parameter, pagedName(name, index), title, paging, start + offset, row))
                 })))
             const frame: HTMLElement = <section className={`from-${column} span-${span} color-${color}`}/>
@@ -125,23 +129,35 @@ export namespace OpenDrumEditor {
         const ordered = [...all].sort((first, second) => (keys.get(first) ?? 0) - (keys.get(second) ?? 0))
         const tempo = OpenDrumSynth.followsTempo(engine)
         const state: {
-            picture: Option<OpenDrumSynth.Picture>, positions: Float32Array, showing: boolean,
+            picture: Option<OpenDrumSynth.Picture>, layer: Option<OpenDrumDisplay.Layer>, positions: Float32Array,
+            showing: boolean,
             renderer: Option<Promise<OpenDrumSynth.Renderer>>, rendering: boolean, outdated: boolean,
             requested: string, retried: boolean, stale: boolean
         } = {
-            picture: Option.None, positions: new Float32Array([-1]), showing: false, renderer: Option.None,
+            picture: Option.None, layer: Option.None, positions: new Float32Array([-1]), showing: false,
+            renderer: Option.None,
             rendering: false, outdated: false, requested: "", retried: false, stale: false
         }
         const display = factory.canvas(({context: graphics, width, height, devicePixelRatio}) => {
             graphics.clearRect(0, 0, width, height)
             state.picture.ifSome(current =>
-                OpenDrumDisplay.paint(graphics, width, height, devicePixelRatio, current, state.positions, theme))
+                OpenDrumDisplay.paint(graphics, width, height, devicePixelRatio, current, state.positions, theme,
+                    state.layer))
         })
         const canvas = display.element
         const request = (): OpenDrumSynth.Request =>
             ({engine, values: ordered.map(parameter => parameter.getControlledValue()),
                 bpm: tempo ? project.tempoAt(project.position.getValue()) : 120,
                 contour: Option.wrap(contour).map(follow => follow(now))})
+        // the chosen page alone, Option.None without `solo`
+        const soloRequest = (): Option<OpenDrumSynth.Request> => Option.wrap(pages?.solo).map(({level, mute}) => {
+            const page = chosen.getValue()
+            const silent = new Set([...mute, ...colors.map((_color, index) => pagedName(level, index))
+                .filter(name => name !== pagedName(level, page))])
+            const values = ordered.map(parameter =>
+                silent.has(nameOf.get(parameter) ?? "") ? 0.0 : parameter.getControlledValue())
+            return {...request(), values}
+        })
         const closing = new AbortController()
         const obtain = (): Promise<OpenDrumSynth.Renderer> => {
             if (state.renderer.isEmpty()) {
@@ -158,16 +174,21 @@ export namespace OpenDrumEditor {
                 return
             }
             const next = request()
-            const key = OpenDrumSynth.keyOf(next)
+            const solo = soloRequest()
+            const key = `${OpenDrumSynth.keyOf(next)}|${solo.mapOr(OpenDrumSynth.keyOf, "")}`
             if (key === state.requested) {return}
             state.requested = key
             state.rendering = true
             state.outdated = false
             obtain()
-                .then(loaded => loaded.picture(next, closing.signal))
-                .then(result => {
+                .then(loaded => Promise.all([loaded.picture(next, closing.signal), solo.match({
+                    none: () => Promise.resolve(Option.None),
+                    some: alone => loaded.picture(alone, closing.signal).then(picture => Option.wrap(picture))
+                })]))
+                .then(([result, alone]) => {
                     state.retried = false
                     state.picture = Option.wrap(result)
+                    state.layer = alone.map(picture => ({picture, color: colors[chosen.getValue()] ?? "blue"}))
                     display.update()
                 }, (error: unknown) => {
                     state.requested = ""
@@ -192,6 +213,7 @@ export namespace OpenDrumEditor {
         }
         const scheduled = lifecycle.own(deferNextFrame(update))
         all.forEach(parameter => lifecycle.own(parameter.subscribe(scheduled.request)))
+        lifecycle.own(chosen.subscribe(scheduled.request))
         if (tempo) {
             lifecycle.own(project.subscribeToTempo(scheduled.request))
             lifecycle.own(project.position.subscribe(scheduled.request))
