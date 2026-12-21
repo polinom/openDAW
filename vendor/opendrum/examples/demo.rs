@@ -52,6 +52,11 @@ fn alone(kind: Kind) -> BetterSnareParams {
         ..BetterSnareParams::default()}
 }
 
+// every layer of `params` with this pre-attack, Length in ms
+fn lead(params: BetterSnareParams, pre: Pre, sync: f32, length: f32, amount: f32, pre_tone: f32, curve: f32) -> BetterSnareParams {
+    BetterSnareParams {layers: params.layers.map(|layer| Layer {pre, sync, length, amount, pre_tone, curve, ..layer}), ..params}
+}
+
 /// The kits of the demo, also listed in the README.
 fn kits() -> Vec<(&'static str, BetterSnareParams, f32, Vec<(f32, f32)>)> {
     let backbeat: Vec<(f32, f32)> = (0..4).flat_map(|bar| [(bar as f32 * 4.0 + 1.0, 1.0), (bar as f32 * 4.0 + 3.0, 0.9)]).collect();
@@ -65,13 +70,13 @@ fn kits() -> Vec<(&'static str, BetterSnareParams, f32, Vec<(f32, f32)>)> {
             Layer {decay: 0.6, wires: 0.0, snap: 0.0, ..Layer::of(Kind::Steel, 0.35)}, Layer::of(Kind::Noise, 0.0)],
         ..BetterSnareParams::default()};
     let smack = BetterSnareParams {punch: 0.8, drive: 6.0, clip: 0.7, room: 0.35, width: 0.8,
-        pre: Pre::Reverse, sync: 4.0, amount: 0.6, pre_tone: 0.7,
         layers: [Layer {tune: 1.2, decay: 0.25, strike: 0.9, wires: 0.8, wire_decay: 0.3, snap: 0.7, rim: 0.5, ..Layer::of(Kind::Piccolo, 1.0)},
             Layer {tune: 0.9, bend: 12.0, decay: 0.2, wires: 0.0, snap: 0.3, position: 0.2, ..Layer::of(Kind::Nine, 0.7)},
             Layer {decay: 0.25, tone: 0.8, wires: 0.0, snap: 0.0, ..Layer::of(Kind::Noise, 0.6)}],
         ..BetterSnareParams::default()};
-    let riser = BetterSnareParams {pre: Pre::Riser, sync: 5.0, amount: 0.5, pre_tone: 0.8, curve: 0.5, ..smack};
-    let suck = BetterSnareParams {pre: Pre::Suck, sync: 4.0, amount: 0.8, ..smack};
+    let riser = lead(smack, Pre::Riser, 5.0, 250.0, 0.5, 0.8, 0.5);
+    let suck = lead(smack, Pre::Suck, 4.0, 250.0, 0.8, 0.6, 0.0);
+    let smack = lead(smack, Pre::Reverse, 4.0, 250.0, 0.6, 0.7, 0.0);
     let junk = BetterSnareParams {punch: 0.5, clip: 0.4, room: 0.25,
         layers: [Layer {decay: 0.3, wires: 0.5, tension: 0.2, snap: 0.5, ..Layer::of(Kind::Trash, 1.0)},
             Layer {tune: 0.8, decay: 0.6, wires: 0.0, snap: 0.2, ..Layer::of(Kind::Pipe, 0.5)},
@@ -80,10 +85,10 @@ fn kits() -> Vec<(&'static str, BetterSnareParams, f32, Vec<(f32, f32)>)> {
         layers: [Layer {decay: 0.4, wires: 0.6, snap: 0.5, ..Layer::of(Kind::Cajon, 1.0)},
             Layer {decay: 0.3, wires: 0.0, snap: 0.4, ..Layer::of(Kind::Block, 0.4)},
             Layer {decay: 0.3, wires: 0.0, snap: 0.2, ..Layer::of(Kind::Plank, 0.5)}], ..BetterSnareParams::default()};
-    let flam = BetterSnareParams {pre: Pre::Flam, length: 35.0, amount: 0.7, ..natural};
-    let ruff = BetterSnareParams {pre: Pre::Ruff, length: 90.0, amount: 0.8, play: Play::Poly,
+    let flam = lead(natural, Pre::Flam, 0.0, 35.0, 0.7, 0.6, 0.0);
+    let ruff = lead(BetterSnareParams {play: Play::Poly,
         layers: [Layer {decay: 0.6, wires: 0.8, wire_decay: 0.45, tension: 0.3, ..Layer::of(Kind::Field, 1.0)},
-            Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Noise, 0.0)], ..natural};
+            Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Noise, 0.0)], ..natural}, Pre::Ruff, 0.0, 90.0, 0.8, 0.6, 0.0);
     let analog = BetterSnareParams {punch: 0.5, clip: 0.3, room: 0.15,
         layers: [Layer {decay: 0.25, bend: 4.0, wires: 0.7, wire_decay: 0.2, wire_tone: 0.3, tension: 1.0, snap: 0.3, ..Layer::of(Kind::Eight, 1.0)},
             Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Noise, 0.0)], ..BetterSnareParams::default()};

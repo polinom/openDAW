@@ -16,17 +16,11 @@ GLOBAL = [
     (11, "velocity", "Velocity", "uni", None, 0.5, "%", None, "params.velocity"),
     (12, "play", "Mode", "menu", MODES, 0, "", None, "params.play = play(value)"),
     (13, "width", "Width", "uni", None, 0.5, "%", None, "params.width"),
-    (14, "pre", "Pre Type", "menu", PRES, 0, "", None, "params.pre = Pre::of(value)"),
-    (15, "sync", "Pre Sync", "menu", SYNCS, 0, "", None, "params.sync"),
-    (16, "length", "Pre Length", "exp", (2.0, 2000.0), 250.0, "ms", 1, "params.length"),
-    (17, "amount", "Pre Amount", "uni", None, 0.7, "%", None, "params.amount"),
-    (18, "preTone", "Pre Tone", "uni", None, 0.6, "%", None, "params.pre_tone"),
-    (19, "curve", "Pre Curve", "bi", None, 0.0, "%", None, "params.curve"),
     (20, "punch", "Punch", "bi", None, 0.3, "%", None, "params.punch"),
     (21, "drive", "Drive", "lin", (0, 24), 0.0, "dB", None, "params.drive"),
     (22, "clip", "Clip", "uni", None, 0.2, "%", None, "params.clip"),
     (23, "room", "Room", "uni", None, 0.15, "%", None, "params.room"),
-    (24, "grid", "Pre On Grid", "bool", None, False, "", None, "params.grid = value >= 0.5"),
+    (24, "align", "Phase Align", "bool", None, False, "", None, "params.align = value >= 0.5"),
 ]
 # offset, field, label, kind, range, defaults of the three layers, unit, digits, Layer field
 LAYER = [
@@ -60,8 +54,21 @@ NOISE = [
     (3, "noiseWidth", "Noise Width", "uni", None, (0.6, 0.6, 0.6), "%", None, "noise_width"),
     (4, "noiseDecay", "Noise Decay", "exp", (0.02, 2.0), (0.15, 0.15, 0.12), "s", 1, "noise_decay"),
 ]
+# 1.2.0: the pre-attack per layer, the first layer's at the former global keys 14 to 19
+PRE = [
+    (0, "pre", "Pre Type", "menu", PRES, (0, 0, 0), "", None, "pre = Pre::of(value)"),
+    (1, "sync", "Pre Sync", "menu", SYNCS, (0, 0, 0), "", None, "sync"),
+    (2, "length", "Pre Length", "exp", (2.0, 2000.0), (250.0, 250.0, 250.0), "ms", 1, "length"),
+    (3, "amount", "Pre Amount", "uni", None, (0.7, 0.7, 0.7), "%", None, "amount"),
+    (4, "preTone", "Pre Tone", "uni", None, (0.6, 0.6, 0.6), "%", None, "pre_tone"),
+    (5, "curve", "Pre Curve", "bi", None, (0.0, 0.0, 0.0), "%", None, "curve"),
+]
+# 1.2.0: each layer's polarity
+INVERT = [(0, "invert", "Invert", "bool", None, (False, False, False), "", None, "invert = value >= 0.5")]
 LAYER_KEYS = [30, 50, 70]
 NOISE_KEYS = [90, 95, 100]
+PRE_KEYS = [14, 105, 111]
+INVERT_KEYS = [117, 118, 119]
 
 RULES = {"accepts": ["Modulation", "Automation", "MIDIControl", "MacroMapping"], "mandatory": False}
 
@@ -113,7 +120,7 @@ def mapping(kind, span):
 def rows():
     entries = [(key, name, label, kind, span, value, unit, digits, ("global", target))
                for key, name, label, kind, span, value, unit, digits, target in GLOBAL]
-    tables = [(LAYER_KEYS, LAYER), (NOISE_KEYS, NOISE)]
+    tables = [(LAYER_KEYS, LAYER), (NOISE_KEYS, NOISE), (PRE_KEYS, PRE), (INVERT_KEYS, INVERT)]
     for slot, base, table in [(slot, keys[slot], table) for keys, table in tables for slot in range(3)]:
         for offset, name, label, kind, span, values, unit, digits, target in table:
             suffix = "" if slot == 0 else str(slot + 1)
@@ -129,6 +136,8 @@ def schema():
         "3": {"type": "string", "name": "icon"},
         "4": {"type": "boolean", "name": "enabled", "value": True},
         "5": {"type": "boolean", "name": "minimized", "value": False},
+        # 1.2.0: the editor's controls that adjust every layer together, their names comma separated
+        "200": {"type": "string", "name": "linked"},
     }
     for key, name, label, kind, span, value, unit, digits, _target in rows():
         fields[str(key)] = field(name, label, kind, span, value, unit, digits)
@@ -176,8 +185,6 @@ impl Engine for BetterSnare {{
     }}
 
     fn rest(&mut self) {{BetterSnare::rest(self)}}
-
-    fn latency(&self, params: &BetterSnareParams) -> u32 {{BetterSnare::latency(self, params)}}
 
     crate::forward!(BetterSnare, BetterSnareParams, bpm);
 }}

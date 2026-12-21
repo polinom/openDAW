@@ -28,6 +28,10 @@
                     "name": "minimized",
                     "value": false
                 },
+                "200": {
+                    "type": "string",
+                    "name": "linked"
+                },
                 "10": {
                     "type": "float32",
                     "name": "volume",
@@ -137,7 +141,7 @@
                     },
                     "unit": "",
                     "parameter": {
-                        "name": "Pre Type",
+                        "name": "Pre Type 1",
                         "labels": [
                             "Off",
                             "Reverse",
@@ -146,7 +150,7 @@
                             "Flam",
                             "Ruff"
                         ],
-                        "description": "Pre Type (0-5): Off, Reverse, Riser, Suck, Flam, Ruff"
+                        "description": "Pre Type 1 (0-5): Off, Reverse, Riser, Suck, Flam, Ruff"
                     }
                 },
                 "15": {
@@ -167,7 +171,7 @@
                     },
                     "unit": "",
                     "parameter": {
-                        "name": "Pre Sync",
+                        "name": "Pre Sync 1",
                         "labels": [
                             "Free",
                             "1/64",
@@ -178,7 +182,7 @@
                             "1/2",
                             "1 Bar"
                         ],
-                        "description": "Pre Sync (0-7): Free, 1/64, 1/32, 1/16, 1/8, 1/4, 1/2, 1 Bar"
+                        "description": "Pre Sync 1 (0-7): Free, 1/64, 1/32, 1/16, 1/8, 1/4, 1/2, 1 Bar"
                     }
                 },
                 "16": {
@@ -201,8 +205,8 @@
                     },
                     "unit": "ms",
                     "parameter": {
-                        "name": "Pre Length",
-                        "description": "Pre Length in ms (2.0 to 2000.0)",
+                        "name": "Pre Length 1",
+                        "description": "Pre Length 1 in ms (2.0 to 2000.0)",
                         "fractionDigits": 1
                     }
                 },
@@ -222,8 +226,8 @@
                     "constraints": "unipolar",
                     "unit": "%",
                     "parameter": {
-                        "name": "Pre Amount",
-                        "description": "Pre Amount (0.0 to 1.0)"
+                        "name": "Pre Amount 1",
+                        "description": "Pre Amount 1 (0.0 to 1.0)"
                     }
                 },
                 "18": {
@@ -242,8 +246,8 @@
                     "constraints": "unipolar",
                     "unit": "%",
                     "parameter": {
-                        "name": "Pre Tone",
-                        "description": "Pre Tone (0.0 to 1.0)"
+                        "name": "Pre Tone 1",
+                        "description": "Pre Tone 1 (0.0 to 1.0)"
                     }
                 },
                 "19": {
@@ -262,8 +266,8 @@
                     "constraints": "bipolar",
                     "unit": "%",
                     "parameter": {
-                        "name": "Pre Curve",
-                        "description": "Pre Curve (-1.0 to 1.0)"
+                        "name": "Pre Curve 1",
+                        "description": "Pre Curve 1 (-1.0 to 1.0)"
                     }
                 },
                 "20": {
@@ -352,7 +356,7 @@
                 },
                 "24": {
                     "type": "boolean",
-                    "name": "grid",
+                    "name": "align",
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -364,8 +368,8 @@
                     },
                     "value": false,
                     "parameter": {
-                        "name": "Pre On Grid",
-                        "description": "Pre On Grid (off or on)"
+                        "name": "Phase Align",
+                        "description": "Phase Align (off or on)"
                     }
                 },
                 "30": {
@@ -2067,6 +2071,354 @@
                         "description": "Noise Decay 3 in seconds (0.02 to 2.0)",
                         "unitPrefix": true,
                         "fractionDigits": 1
+                    }
+                },
+                "105": {
+                    "type": "int32",
+                    "name": "pre2",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 6
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Pre Type 2",
+                        "labels": [
+                            "Off",
+                            "Reverse",
+                            "Riser",
+                            "Suck",
+                            "Flam",
+                            "Ruff"
+                        ],
+                        "description": "Pre Type 2 (0-5): Off, Reverse, Riser, Suck, Flam, Ruff"
+                    }
+                },
+                "106": {
+                    "type": "int32",
+                    "name": "sync2",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 8
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Pre Sync 2",
+                        "labels": [
+                            "Free",
+                            "1/64",
+                            "1/32",
+                            "1/16",
+                            "1/8",
+                            "1/4",
+                            "1/2",
+                            "1 Bar"
+                        ],
+                        "description": "Pre Sync 2 (0-7): Free, 1/64, 1/32, 1/16, 1/8, 1/4, 1/2, 1 Bar"
+                    }
+                },
+                "107": {
+                    "type": "float32",
+                    "name": "length2",
+                    "value": 250.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 2.0,
+                        "max": 2000.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "ms",
+                    "parameter": {
+                        "name": "Pre Length 2",
+                        "description": "Pre Length 2 in ms (2.0 to 2000.0)",
+                        "fractionDigits": 1
+                    }
+                },
+                "108": {
+                    "type": "float32",
+                    "name": "amount2",
+                    "value": 0.7,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pre Amount 2",
+                        "description": "Pre Amount 2 (0.0 to 1.0)"
+                    }
+                },
+                "109": {
+                    "type": "float32",
+                    "name": "preTone2",
+                    "value": 0.6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pre Tone 2",
+                        "description": "Pre Tone 2 (0.0 to 1.0)"
+                    }
+                },
+                "110": {
+                    "type": "float32",
+                    "name": "curve2",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pre Curve 2",
+                        "description": "Pre Curve 2 (-1.0 to 1.0)"
+                    }
+                },
+                "111": {
+                    "type": "int32",
+                    "name": "pre3",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 6
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Pre Type 3",
+                        "labels": [
+                            "Off",
+                            "Reverse",
+                            "Riser",
+                            "Suck",
+                            "Flam",
+                            "Ruff"
+                        ],
+                        "description": "Pre Type 3 (0-5): Off, Reverse, Riser, Suck, Flam, Ruff"
+                    }
+                },
+                "112": {
+                    "type": "int32",
+                    "name": "sync3",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 8
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Pre Sync 3",
+                        "labels": [
+                            "Free",
+                            "1/64",
+                            "1/32",
+                            "1/16",
+                            "1/8",
+                            "1/4",
+                            "1/2",
+                            "1 Bar"
+                        ],
+                        "description": "Pre Sync 3 (0-7): Free, 1/64, 1/32, 1/16, 1/8, 1/4, 1/2, 1 Bar"
+                    }
+                },
+                "113": {
+                    "type": "float32",
+                    "name": "length3",
+                    "value": 250.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 2.0,
+                        "max": 2000.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "ms",
+                    "parameter": {
+                        "name": "Pre Length 3",
+                        "description": "Pre Length 3 in ms (2.0 to 2000.0)",
+                        "fractionDigits": 1
+                    }
+                },
+                "114": {
+                    "type": "float32",
+                    "name": "amount3",
+                    "value": 0.7,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pre Amount 3",
+                        "description": "Pre Amount 3 (0.0 to 1.0)"
+                    }
+                },
+                "115": {
+                    "type": "float32",
+                    "name": "preTone3",
+                    "value": 0.6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pre Tone 3",
+                        "description": "Pre Tone 3 (0.0 to 1.0)"
+                    }
+                },
+                "116": {
+                    "type": "float32",
+                    "name": "curve3",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pre Curve 3",
+                        "description": "Pre Curve 3 (-1.0 to 1.0)"
+                    }
+                },
+                "117": {
+                    "type": "boolean",
+                    "name": "invert",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Invert 1",
+                        "description": "Invert 1 (off or on)"
+                    }
+                },
+                "118": {
+                    "type": "boolean",
+                    "name": "invert2",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Invert 2",
+                        "description": "Invert 2 (off or on)"
+                    }
+                },
+                "119": {
+                    "type": "boolean",
+                    "name": "invert3",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Invert 3",
+                        "description": "Invert 3 (off or on)"
                     }
                 }
             }

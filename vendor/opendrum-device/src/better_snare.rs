@@ -96,7 +96,22 @@ impl Engine for BetterSnare {
         Param {key: 101, mapping: Mapping::Index(6)},
         Param {key: 102, mapping: Mapping::Exponential(100.0, 16000.0)},
         Param {key: 103, mapping: Mapping::Linear(0.0, 1.0)},
-        Param {key: 104, mapping: Mapping::Exponential(0.02, 2.0)}
+        Param {key: 104, mapping: Mapping::Exponential(0.02, 2.0)},
+        Param {key: 105, mapping: Mapping::Index(6)},
+        Param {key: 106, mapping: Mapping::Index(8)},
+        Param {key: 107, mapping: Mapping::Exponential(2.0, 2000.0)},
+        Param {key: 108, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 109, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 110, mapping: Mapping::Linear(-1.0, 1.0)},
+        Param {key: 111, mapping: Mapping::Index(6)},
+        Param {key: 112, mapping: Mapping::Index(8)},
+        Param {key: 113, mapping: Mapping::Exponential(2.0, 2000.0)},
+        Param {key: 114, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 115, mapping: Mapping::Linear(0.0, 1.0)},
+        Param {key: 116, mapping: Mapping::Linear(-1.0, 1.0)},
+        Param {key: 117, mapping: Mapping::Toggle},
+        Param {key: 118, mapping: Mapping::Toggle},
+        Param {key: 119, mapping: Mapping::Toggle}
     ];
 
     // no device Pan, the track pans and every layer has its own
@@ -108,17 +123,17 @@ impl Engine for BetterSnare {
             1 => params.velocity = value,
             2 => params.play = play(value),
             3 => params.width = value,
-            4 => params.pre = Pre::of(value),
-            5 => params.sync = value,
-            6 => params.length = value,
-            7 => params.amount = value,
-            8 => params.pre_tone = value,
-            9 => params.curve = value,
+            4 => params.layers[0].pre = Pre::of(value),
+            5 => params.layers[0].sync = value,
+            6 => params.layers[0].length = value,
+            7 => params.layers[0].amount = value,
+            8 => params.layers[0].pre_tone = value,
+            9 => params.layers[0].curve = value,
             10 => params.punch = value,
             11 => params.drive = value,
             12 => params.clip = value,
             13 => params.room = value,
-            14 => params.grid = value >= 0.5,
+            14 => params.align = value >= 0.5,
             15 => params.layers[0].kind = Kind::of(value),
             16 => params.layers[0].level = value,
             17 => params.layers[0].pan = value,
@@ -194,6 +209,21 @@ impl Engine for BetterSnare {
             87 => params.layers[2].noise_pitch = value,
             88 => params.layers[2].noise_width = value,
             89 => params.layers[2].noise_decay = value,
+            90 => params.layers[1].pre = Pre::of(value),
+            91 => params.layers[1].sync = value,
+            92 => params.layers[1].length = value,
+            93 => params.layers[1].amount = value,
+            94 => params.layers[1].pre_tone = value,
+            95 => params.layers[1].curve = value,
+            96 => params.layers[2].pre = Pre::of(value),
+            97 => params.layers[2].sync = value,
+            98 => params.layers[2].length = value,
+            99 => params.layers[2].amount = value,
+            100 => params.layers[2].pre_tone = value,
+            101 => params.layers[2].curve = value,
+            102 => params.layers[0].invert = value >= 0.5,
+            103 => params.layers[1].invert = value >= 0.5,
+            104 => params.layers[2].invert = value >= 0.5,
             _ => {}
         }
     }
@@ -203,8 +233,6 @@ impl Engine for BetterSnare {
     }
 
     fn rest(&mut self) {BetterSnare::rest(self)}
-
-    fn latency(&self, params: &BetterSnareParams) -> u32 {BetterSnare::latency(self, params)}
 
     crate::forward!(BetterSnare, BetterSnareParams, bpm);
 }

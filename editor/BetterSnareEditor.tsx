@@ -17,7 +17,8 @@ export default (context: PluginEditorContext): HTMLElement => OpenDrumEditor.cre
     pages: {label: "Layer", colors: ["orange", "green", "blue"], named: "kind",
         solo: {level: "level", mute: ["room"]},
         toggles: [{name: "mute", label: "Mute", icon: "Mute", activeColor: "orange"},
-            {name: "solo", label: "Solo", icon: "Solo", activeColor: "yellow"}]},
+            {name: "solo", label: "Solo", icon: "Solo", activeColor: "yellow"},
+            {name: "invert", label: "Invert polarity", text: "Ø", activeColor: "blue"}]},
     sections: [
         {title: "LAYERS", color: "gray", picks: true,
             columns: [["kind", "kind2", "kind3"], ["level", "level2", "level3"], ["pan", "pan2", "pan3"]]},
@@ -25,12 +26,13 @@ export default (context: PluginEditorContext): HTMLElement => OpenDrumEditor.cre
             columns: [["tune", "decay", "tone", "bend"], ["strike", "position", "ring", "damp"],
                 ["wires", "wireDecay", "wireTone", "tension"], ["noise", "noiseType", "noisePitch", "noiseWidth"],
                 ["noiseDecay", "snap", "rim", "delay"]]},
-        {title: "PRE", color: "purple", columns: [["pre", "sync", "length", "grid"], ["amount", "preTone", "curve"]]},
+        {title: "PRE", color: "orange", paged: true, columns: [["pre", "sync", "length"], ["amount", "preTone", "curve"]]},
         {title: "SMACK", color: "red", columns: [["punch", "drive", "clip", "room"]]},
-        {title: "PLAY", color: "cream", columns: [["volume", "width", "velocity", "play"]]}
+        {title: "PLAY", color: "cream", columns: [["volume", "width", "velocity", "play"], ["align"]]}
     ],
-    menus: {kind: Types, kind2: Types, kind3: Types, pre: Pres, sync: Syncs,
+    menus: {kind: Types, kind2: Types, kind3: Types, pre: Pres, pre2: Pres, pre3: Pres, sync: Syncs, sync2: Syncs, sync3: Syncs,
         noiseType: Noises, noiseType2: Noises, noiseType3: Noises},
     pitches: {tune: typeHertz("kind"), tune2: typeHertz("kind2"), tune3: typeHertz("kind3")},
-    switches: {grid: "On Grid"}
+    switches: {align: "Align"},
+    linked: "linked"
 })

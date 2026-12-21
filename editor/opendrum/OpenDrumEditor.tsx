@@ -1,5 +1,8 @@
 import css from "./OpenDrumEditor.sass?inline"
-import {clamp, DefaultObservableValue, EmptyExec, Func, int, isDefined, Option, Provider, Terminable} from "@opendaw/lib-std"
+import {
+    clamp, DefaultObservableValue, EmptyExec, Exec, Func, int, isAbsent, isDefined, Option, Optional, Provider, Subscription,
+    Terminable
+} from "@opendaw/lib-std"
 import {createElement} from "@opendaw/lib-jsx"
 import {deferNextFrame, Events, Html} from "@opendaw/lib-dom"
 import type {PluginEditorContext} from "@opendaw/studio-adapters"
@@ -36,7 +39,7 @@ export namespace OpenDrumEditor {
         readonly solo?: {readonly level: string, readonly mute: ReadonlyArray<string>}
         // switches of every page beside its button ("mute", "mute2"), an icon each, off in the display's page alone
         readonly toggles?: ReadonlyArray<{
-            readonly name: string, readonly label: string, readonly icon: string,
+            readonly name: string, readonly label: string, readonly icon?: string, readonly text?: string,
             readonly activeColor: PluginEditorContext.ColorName
         }>
     }
@@ -54,12 +57,14 @@ export namespace OpenDrumEditor {
         readonly pitches?: Readonly<Record<string, Func<Value, number>>>
         // boolean parameters shown as a switch with this text
         readonly switches?: Readonly<Record<string, string>>
+        // a string field naming the controls that change every page at once, chosen on a right click
+        readonly linked?: string
     }
 
     // an openDrum instrument's controls: the hit's picture, which plays the hit when pressed, and its sections
     export const create = (context: PluginEditorContext,
-                           {engine, contour, sections, pages, menus, pitches, switches: switchTexts}: Construct): HTMLElement => {
-        const {lifecycle, parameters, ui, project, theme} = context
+                           {engine, contour, sections, pages, menus, pitches, switches: switchTexts, linked}: Construct): HTMLElement => {
+        const {lifecycle, parameters, fields, ui, project, theme} = context
         const factory = DefaultFactory.of(context)
         // "Noise Decay" shows as "Decay" under NOISE, "Tune 2" as "Tune" on the second page
         const shortName = (name: string, title: string, page: string): string => {
@@ -71,17 +76,66 @@ export namespace OpenDrumEditor {
                            column: int, row: int): HTMLElement => {
             const menu = name === "play" ? PlayModes : menus?.[name]
             const pitch = pitches?.[name]
-            return (
+            const family = families.get(name)
+            const together = (): boolean => isDefined(family) && isLinked(family[0])
+            const label = isDefined(pitch) ? pitchOf(parameter, () => pitch(now), together, family ?? [name])
+                : factory.parameterLabel(parameter, isDefined(menu) ? {menu} : undefined)
+            const control: HTMLElement = (
                 <div className={Html.buildClassList("control", isDefined(menu) && "menu", `column-${column}`, `row-${row}`)}>
                     <h3>{shortName(parameter.name, title, page)}</h3>
-                    {isDefined(pitch) ? pitchOf(parameter, () => pitch(now))
-                        : factory.parameterLabel(parameter, isDefined(menu) ? {menu} : undefined)}
+                    {label}
                 </div>
             )
+            if (isAbsent(family) || isAbsent(linked)) {return control}
+            if (isAbsent(pitch)) {
+                const joint = jointOf(parameter, family, menu)
+                control.appendChild(joint)
+                lifecycle.own(links.catchupAndSubscribe(() => {
+                    label.classList.toggle("hidden", together())
+                    joint.classList.toggle("hidden", !together())
+                }))
+            }
+            lifecycle.ownAll(
+                links.catchupAndSubscribe(() => control.classList.toggle("linked", together())),
+                ui.contextMenu(control, () => [
+                    {label: "Adjust This Layer Only", checked: !together(), action: () => link(family[0], false)},
+                    {label: "Adjust All Layers Together", checked: together(), action: () => link(family[0], true)}
+                ]))
+            return control
+        }
+        // the same control changing every page: a choice sets them all, a number moves them all by the same amount
+        const jointOf = (parameter: PluginEditorContext.Parameter<number>, family: ReadonlyArray<string>,
+                         menu: Optional<ReadonlyArray<string>>): HTMLElement => {
+            const members = family.map(member => parameters.number(member))
+            const observe = (observer: Exec): Subscription => project.subscribeToUpdates(observer)
+            const label = isDefined(menu)
+                ? factory.choiceLabel({
+                    names: menu, get: () => Math.round(parameter.getValue()),
+                    set: index => members.forEach(member => member.setValue(index))
+                }, observe)
+                : factory.valueLabel({
+                    min: 0.0, max: 1.0, step: 0.005,
+                    print: unit => {
+                        const {value, unit: suffix} = parameter.stringMapping.x(parameter.valueMapping.y(unit))
+                        return [value, suffix]
+                    },
+                    parse: text => {
+                        const result = parameter.stringMapping.y(text)
+                        return result.type === "unitValue" ? result.value
+                            : result.type === "explicit" ? parameter.valueMapping.x(result.value) : undefined
+                    },
+                    get: () => parameter.getUnitValue(),
+                    set: unit => {
+                        const delta = unit - parameter.getUnitValue()
+                        members.forEach(member => member.setUnitValue(clamp(member.getUnitValue() + delta, 0.0, 1.0)))
+                    }
+                }, observe)
+            return ui.parameter(label, parameter, {change: false})
         }
         const now: Value = name => parameters.number(name).getControlledValue()
-        // a ratio shown in Hz at C3, dragged in tenths of a semitone, typed in Hz or as a note
-        const pitchOf = (parameter: PluginEditorContext.Parameter<number>, base: Provider<number>): HTMLElement => {
+        // a ratio shown in Hz at C3, dragged in tenths of a semitone, typed in Hz or as a note, `together` moves the family
+        const pitchOf = (parameter: PluginEditorContext.Parameter<number>, base: Provider<number>,
+                         together: Provider<boolean>, family: ReadonlyArray<string>): HTMLElement => {
             const [low, high] = [parameter.valueMapping.y(0.0), parameter.valueMapping.y(1.0)]
             const label = factory.valueLabel({
                 min: 12 * Math.log2(low), max: 12 * Math.log2(high), step: 0.1,
@@ -89,13 +143,45 @@ export namespace OpenDrumEditor {
                 parse: text => Option.wrap(OpenDrumPitch.parse(text))
                     .map(hertz => 12 * Math.log2(clamp(hertz / base(), low, high))).unwrapOrUndefined(),
                 get: () => 12 * Math.log2(parameter.getValue()),
-                set: semitones => parameter.setValue(clamp(Math.pow(2, semitones / 12), low, high))
+                set: semitones => {
+                    const ratio = clamp(Math.pow(2, semitones / 12), low, high) / parameter.getValue()
+                    const members = together() ? family.map(member => parameters.number(member)) : [parameter]
+                    members.forEach(member => member.setValue(clamp(member.getValue() * ratio, low, high)))
+                }
             }, observer => project.subscribeToUpdates(observer))
             const hint = (): void => {label.title = `${OpenDrumPitch.print(base() * parameter.getValue())[0]} at C3`}
             lifecycle.own(project.subscribeToUpdates(hint))
             hint()
             return ui.parameter(label, parameter, {change: false})
         }
+        // every name of a paged or picked control to the names of the same control on every page
+        const families = new Map<string, ReadonlyArray<string>>()
+        const pageColors = pages?.colors ?? []
+        sections.forEach(({columns, paged, picks}) => {
+            const lists = paged === true && pageColors.length > 1
+                ? columns.flat().map(name => pageColors.map((_color, index) =>
+                    index === 0 ? name : `${name}${index + 1}`))
+                : picks === true ? columns : []
+            lists.forEach(list => list.forEach(name => families.set(name, list)))
+        })
+        const links = Option.wrap(linked).match({
+            none: () => ({catchupAndSubscribe: (observer: Exec): Subscription => {
+                observer()
+                return Terminable.Empty
+            }, names: (): ReadonlyArray<string> => []}),
+            some: name => {
+                const field = fields.string(name)
+                return {
+                    catchupAndSubscribe: (observer: Exec): Subscription => field.catchupAndSubscribe(observer),
+                    names: (): ReadonlyArray<string> => field.getValue().split(",").filter(entry => entry.length > 0)
+                }
+            }
+        })
+        const isLinked = (base: string): boolean => links.names().includes(base)
+        const link = (base: string, on: boolean): void => Option.wrap(linked).ifSome(name => context.edit(() => {
+            const others = links.names().filter(entry => entry !== base)
+            fields.string(name).setValue((on ? [...others, base] : others).join(","))
+        }))
         const groups: Array<Element> = []
         // every value the picture is rendered from, numbers and switches (as 0 or 1)
         const inputs: Array<{ readonly key: int, readonly name: string, readonly value: Provider<number>,
@@ -131,8 +217,9 @@ export namespace OpenDrumEditor {
                 ? colors.map((pageColor, row) => (
                     <div className={Html.buildClassList("control", "switches",
                         `column-${column + columns.length + 1}`, `row-${row}`)}>
-                        {(pages?.toggles ?? []).map(({name, label: text, icon, activeColor}) => factory.checkbox(
-                            toggle(pagedName(name, row)), {icon}, {activeColor, tooltip: text, className: "switch"}))}
+                        {(pages?.toggles ?? []).map(({name, label: tip, icon, text, activeColor}) => factory.checkbox(
+                            toggle(pagedName(name, row)), isDefined(icon) ? {icon} : text ?? tip,
+                            {activeColor, tooltip: tip, className: "switch"}))}
                     </div>
                 )) : []
             const start = column + (pickers.length > 0 ? 1 : 0)

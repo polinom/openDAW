@@ -5,8 +5,8 @@ layers, give each its own body, and lead into the hit with a reversed snare, a r
 Natural snares, junkyard snares and punchy, clipped electronic snares all come from the same device.
 
 Built on the openDrum engine and editor of openDAW, in the manner of the openDrum Tambourine: a LAYERS list
-(Type, Level, Pan, Mute, Solo per layer), a LAYER page with every control of the chosen layer, and a picture of the
-hit that plays it when pressed.
+(Type, Level, Pan, Mute, Solo, Invert per layer), LAYER and PRE pages with every control of the chosen layer, and a
+picture of the hit that plays it when pressed.
 
 ## Install
 
@@ -40,7 +40,12 @@ Every layer has one of 17 bodies, each a set of modes with their own levels, rin
 
 ## Controls
 
-**LAYERS**: Type, Level, Pan, Mute and Solo of each layer. The pill picks the layer the LAYER section edits.
+**LAYERS**: Type, Level, Pan, Mute, Solo and Ø (invert the polarity) of each layer. The pill picks the layer the
+LAYER and PRE sections edit.
+
+Right-click a layer control and choose **Adjust All Layers Together** to change it on every layer at once: a choice
+sets every layer to it, a number moves every layer by the same amount from where it is. The control's name then shows
+⇆. **Adjust This Layer Only** goes back.
 
 **LAYER** (per layer)
 
@@ -67,28 +72,26 @@ Every layer has one of 17 bodies, each a set of modes with their own levels, rin
 | Rim | a rimshot: the hoop rings, the strike moves to the edge |
 | Delay | starts this layer up to 50 ms late, for fat flams between layers |
 
-**PRE**: what leads into the hit.
+**PRE** (per layer): what leads into the layer's hit.
 
 | Control | Does |
 |---|---|
-| Type | Off, Reverse (the whole stack played backwards into the hit), Riser (a noise sweep up), Suck (reversed noise), Flam (one grace note), Ruff (two grace notes) |
+| Type | Off, Reverse (the layer played backwards into the hit), Riser (a noise sweep up), Suck (reversed noise), Flam (one grace note), Ruff (two grace notes) |
 | Sync | Free, or the length in note values at the project's tempo (1/64 to 1 bar) |
 | Length | the pre-attack's length in ms when Sync is Free |
-| On Grid | plays the hit on the note: the device reports 100 ms of latency, openDAW delays the other tracks to match, and the pre-attack starts its length before the hit |
 | Amount | its level |
 | Tone | its low-pass, dark to bright |
 | Curve | how late (above 0) or early (below 0) it rises |
 
-With On Grid off, every Type but Off plays the hit **Length after the note**, so the pre-attack can lead into it;
-move the notes earlier by that length to keep the hit on the grid. With On Grid on, the hit lands on the note. openDAW
-compensates at most 100 ms, so a longer pre-attack is cut to its last 100 ms, and everything you play live through
-the project sounds 100 ms late while it is on.
+Every layer hits together, **after the longest pre-attack** of the layers that sound, so each pre-attack plays in full
+and ends on the hit; a shorter one starts later. Move the notes earlier by that length to keep the hit on the grid.
 
 **SMACK**: Punch (above 0 cuts the tail for a tighter hit, below 0 softens the attack), Room (a small room),
 Drive (saturation in dB) and Clip (a hard clipper for a loud, flat smack).
 
-**PLAY**: Volume, Width (spreads the wires and the room), Velocity (how much the key velocity matters) and Mode
-(Mono, Poly, Gate).
+**PLAY**: Volume, Width (spreads the wires and the room), Velocity (how much the key velocity matters), Mode
+(Mono, Poly, Gate) and Align: at every hit the louder layers go first and each other layer's polarity is turned so its
+first 20 ms add to them rather than cancel.
 
 ## Build
 
