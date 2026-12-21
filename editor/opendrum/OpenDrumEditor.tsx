@@ -80,9 +80,10 @@ export namespace OpenDrumEditor {
             const together = (): boolean => isDefined(family) && isLinked(family[0])
             const label = isDefined(pitch) ? pitchOf(parameter, () => pitch(now), together, family ?? [name])
                 : factory.parameterLabel(parameter, isDefined(menu) ? {menu} : undefined)
+            const heading: HTMLElement = <h3>{shortName(parameter.name, title, page)}</h3>
             const control: HTMLElement = (
                 <div className={Html.buildClassList("control", isDefined(menu) && "menu", `column-${column}`, `row-${row}`)}>
-                    <h3>{shortName(parameter.name, title, page)}</h3>
+                    {heading}
                     {label}
                 </div>
             )
@@ -96,7 +97,10 @@ export namespace OpenDrumEditor {
                 }))
             }
             lifecycle.ownAll(
-                links.catchupAndSubscribe(() => control.classList.toggle("linked", together())),
+                links.catchupAndSubscribe(() => {
+                    control.classList.toggle("linked", together())
+                    heading.textContent = `${shortName(parameter.name, title, page)}${together() ? " \u21C6" : ""}`
+                }),
                 ui.contextMenu(control, () => [
                     {label: "Adjust This Layer Only", checked: !together(), action: () => link(family[0], false)},
                     {label: "Adjust All Layers Together", checked: together(), action: () => link(family[0], true)}
