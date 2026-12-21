@@ -79,7 +79,7 @@ fn main() {
     let (left, right) = render(&BetterSnareParams::default(), &two, 1.6, 120.0);
     write(&format!("{dir}/default.wav"), &left, &right);
     for (index, pre) in [Pre::Reverse, Pre::Riser, Pre::Suck, Pre::Flam, Pre::Ruff].into_iter().enumerate() {
-        let length = match pre {Pre::Flam => 0.03, Pre::Ruff => 0.08, _ => 0.5};
+        let length = match pre {Pre::Flam => 30.0, Pre::Ruff => 80.0, _ => 500.0};
         let params = BetterSnareParams {pre, length, play: Play::Poly, ..BetterSnareParams::default()};
         let (left, right) = render(&params, &[(0.0, 1.0)], 1.6, 120.0);
         write(&format!("{dir}/pre-{}-{pre:?}.wav", index + 1), &left, &right);

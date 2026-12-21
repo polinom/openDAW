@@ -52,11 +52,13 @@ export namespace OpenDrumEditor {
         readonly menus?: Readonly<Record<string, ReadonlyArray<string>>>
         // frequency ratios shown in Hz as they sound at C3, the Hz at a ratio of 1 read from the current values
         readonly pitches?: Readonly<Record<string, Func<Value, number>>>
+        // boolean parameters shown as a switch with this text
+        readonly switches?: Readonly<Record<string, string>>
     }
 
     // an openDrum instrument's controls: the hit's picture, which plays the hit when pressed, and its sections
     export const create = (context: PluginEditorContext,
-                           {engine, contour, sections, pages, menus, pitches}: Construct): HTMLElement => {
+                           {engine, contour, sections, pages, menus, pitches, switches: switchTexts}: Construct): HTMLElement => {
         const {lifecycle, parameters, ui, project, theme} = context
         const factory = DefaultFactory.of(context)
         // "Noise Decay" shows as "Decay" under NOISE, "Tune 2" as "Tune" on the second page
@@ -148,6 +150,17 @@ export namespace OpenDrumEditor {
             controls.forEach((page, index) => columns.forEach((names, offset) =>
                 names.slice(0, Rows).forEach((name, row) => {
                     const paging = pageCount > 1 ? suffixOf(index) : ""
+                    const text = switchTexts?.[name]
+                    if (isDefined(text)) {
+                        const parameter = toggle(pagedName(name, index))
+                        page.push(
+                            <div className={Html.buildClassList("control", "switch", `column-${start + offset}`, `row-${row}`)}>
+                                <h3>{shortName(parameter.name, title, paging)}</h3>
+                                {factory.checkbox(parameter, text, {activeColor: color === "gray" ? "orange" : "yellow"})}
+                            </div>
+                        )
+                        return
+                    }
                     const parameter = number(pagedName(name, index))
                     page.push(controlOf(parameter, pagedName(name, index), title, paging, start + offset, row))
                 })))

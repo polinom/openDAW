@@ -86,6 +86,8 @@ pub trait Engine: Sized {
     fn is_silent(&self) -> bool;
     /// Called once when the device stops rendering after a second of silence, for state that would outlast it.
     fn rest(&mut self) {}
+    /// The frames the engine plays its hits late, which the host delays the other tracks by.
+    fn latency(&self, _params: &Self::Params) -> u32 {0}
 }
 
 /// Writes the `Engine` calls every openDrum engine answers alike, `bpm` for the engine that follows the tempo.
@@ -134,7 +136,8 @@ pub struct DrumState<E: Engine> {
     // notes that ended before they began (both at one offset), their hits are cut as soon as they start
     ended: [u32; ENDED_SLOTS],
     ended_count: usize,
-    silent_frames: u32
+    silent_frames: u32,
+    latency: u32
 }
 
 pub struct Drum<E: Engine>(core::marker::PhantomData<E>);
@@ -165,6 +168,11 @@ impl<E: Engine> Instrument for Drum<E> {
 
     fn process_audio(state: &mut DrumState<E>, output: [&mut [f32]; 2], block: &Block) {
         let [left, right] = output;
+        let latency = state.engine.latency(&state.params);
+        if latency != state.latency {
+            state.latency = latency;
+            abi::set_latency(latency);
+        }
         if state.engine.is_silent() {
             let resting = state.silent_frames > state.sample_rate as u32;
             state.silent_frames = state.silent_frames.saturating_add(left.len() as u32);

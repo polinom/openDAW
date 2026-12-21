@@ -79,7 +79,9 @@ const NOISE_KNOB: f32 = 1.2;
 const NOISE_GAINS: [f32; 6] = [1.7, 2.0, 9.0, 2.2, 0.85, 2.0];
 
 // the Sync choices in beats, 0 is free (Length in seconds)
-const SYNC_BEATS: [f32; 7] = [0.0, 0.125, 0.25, 0.5, 1.0, 2.0, 4.0];
+const SYNC_BEATS: [f32; 8] = [0.0, 0.0625, 0.125, 0.25, 0.5, 1.0, 2.0, 4.0];
+// On Grid reports this much latency, the most openDAW compensates, and the hit lands this late after its note
+pub const GRID_LEAD: f32 = 0.1;
 
 // the lowest mode in Hz, the modes as ratios over it, their levels and scales of Decay, where they sound (0 struck
 // at the centre, 1 at the edge), the level of the body's own noise and the output
@@ -271,6 +273,7 @@ pub struct BetterSnareParams {
     pub pre: Pre,
     pub sync: f32,
     pub length: f32,
+    pub grid: bool,
     pub amount: f32,
     pub pre_tone: f32,
     pub curve: f32,
@@ -287,7 +290,7 @@ impl Default for BetterSnareParams {
         let punch = Layer {decay: 0.18, bend: 7.0, wires: 0.0, snap: 0.2, position: 0.2, ..Layer::of(Kind::Nine, 0.5)};
         let crack = Layer {decay: 0.12, tone: 0.7, wires: 0.0, snap: 0.0, noise_pitch: 4500.0, noise_decay: 0.12,
             ..Layer::of(Kind::Noise, 0.35)};
-        Self {volume: 0.0, velocity: 0.5, play: Play::Mono, width: 0.5, pre: Pre::Off, sync: 0.0, length: 0.25,
+        Self {volume: 0.0, velocity: 0.5, play: Play::Mono, width: 0.5, pre: Pre::Off, sync: 0.0, length: 250.0, grid: false,
             amount: 0.7, pre_tone: 0.6, curve: 0.0, punch: 0.3, drive: 0.0, clip: 0.2, room: 0.15,
             layers: [body, punch, crack]}
     }
@@ -362,6 +365,7 @@ struct Voice {
     pre: Option<Pre>,
     scheduled: bool,
     length: u32,
+    lead: u32,
     sounds: [Sound; SLOTS],
     random: WhiteNoise,
     sweep: [Svf; 2],
@@ -550,6 +554,15 @@ impl Sound {
     }
 }
 
+// the pre-attack's length in frames, from Sync at `bpm` or Length in ms
+fn pre_frames(params: &BetterSnareParams, bpm: f32, sample_rate: f32) -> u32 {
+    let beats = SYNC_BEATS[(params.sync.max(0.0) as usize).min(SYNC_BEATS.len() - 1)];
+    let seconds = if beats > 0.0 {beats * 60.0 / bpm.max(20.0)} else {params.length / 1000.0};
+    (seconds.clamp(0.0, PRE_MAX) * sample_rate) as u32
+}
+
+fn grid_frames(sample_rate: f32) -> u32 {(GRID_LEAD * sample_rate) as u32}
+
 impl Voice {
     fn start(&mut self, id: u32, age: u32, strength: f32, transpose: f32) {
         let restart = !self.active;
@@ -561,6 +574,7 @@ impl Voice {
         self.transpose = transpose;
         self.elapsed = 0;
         self.length = 0;
+        self.lead = 0;
         self.cut.reset();
         self.random.reset(age.wrapping_mul(0x9E37_79B9) ^ 0x5C4A);
         if restart {
@@ -587,17 +601,17 @@ impl Voice {
     // places the pre-attack and the hits at the first render, when the tempo is known
     fn schedule(&mut self, params: &BetterSnareParams, shapes: &[Shape; SLOTS], bpm: f32, sample_rate: f32) {
         self.scheduled = true;
-        let beats = SYNC_BEATS[(params.sync.max(0.0) as usize).min(SYNC_BEATS.len() - 1)];
-        let seconds = if beats > 0.0 {beats * 60.0 / bpm.max(20.0)} else {params.length};
-        self.length = (seconds.clamp(0.0, PRE_MAX) * sample_rate) as u32;
+        self.length = pre_frames(params, bpm, sample_rate);
         self.pre = if params.pre == Pre::Off || self.length == 0 {None} else {Some(params.pre)};
-        let lead = if self.pre.is_some() {self.length} else {0};
+        self.lead = if self.pre.is_none() {0} else if params.grid {grid_frames(sample_rate)} else {self.length};
+        let start = self.lead.saturating_sub(self.length);
         for (sound, shape) in self.sounds.iter_mut().zip(shapes.iter()) {
-            sound.hit_at = lead + shape.delay;
+            sound.hit_at = self.lead + shape.delay;
+            let half = (self.lead + start) / 2;
             match self.pre {
-                Some(Pre::Reverse) => sound.reverse_from = shape.delay,
-                Some(Pre::Flam) => sound.graces[0] = shape.delay,
-                Some(Pre::Ruff) => sound.graces = [shape.delay, shape.delay + lead / 2],
+                Some(Pre::Reverse) => sound.reverse_from = start + shape.delay,
+                Some(Pre::Flam) => sound.graces[0] = start + shape.delay,
+                Some(Pre::Ruff) => sound.graces = [start + shape.delay, half.max(self.lead.saturating_sub(self.length / 2)) + shape.delay],
                 _ => {}
             }
         }
@@ -688,8 +702,8 @@ impl Voice {
             target[1] += sides[1] * shape.gains[1];
         }
         match self.pre {
-            Some(Pre::Riser) if now < self.length => {
-                let progress = now as f32 / self.length as f32;
+            Some(Pre::Riser) if now < self.lead && now + self.length >= self.lead => {
+                let progress = (now + self.length - self.lead) as f32 / self.length as f32;
                 if now % RETUNE == 0 {
                     let hertz = (RISER_FROM * libm::powf(block.pre_top / RISER_FROM, progress)).min(sample_rate * 0.45);
                     self.sweep_shape = SvfCoefficients::new(hertz, RISER_Q, sample_rate);
@@ -701,8 +715,8 @@ impl Voice {
                     pre[side] += self.sweep[side].process(white, &self.sweep_shape).band * level;
                 }
             }
-            Some(Pre::Suck) if now < self.length => {
-                let left = (self.length - now) as f32 / self.length as f32;
+            Some(Pre::Suck) if now < self.lead && now + self.length >= self.lead => {
+                let left = (self.lead - now) as f32 / self.length as f32;
                 let level = libm::expf(-6.91 * left / block.suck) * params.amount * self.strength * SUCK_GAIN;
                 let first = self.random.next();
                 let whites = [first, first * block.spread[0] + self.random.next() * block.spread[1]];
@@ -716,7 +730,7 @@ impl Voice {
             }
         }
         let cut = self.cut.next();
-        let quiet = !waiting && self.elapsed > self.length && self.sounds.iter().all(Sound::quiet);
+        let quiet = !waiting && self.elapsed > self.lead && self.sounds.iter().all(Sound::quiet);
         if quiet || self.cut.is_done() {self.active = false;}
         [out[0] * cut, out[1] * cut]
     }
@@ -916,6 +930,11 @@ impl BetterSnare {
 
     pub fn is_silent(&self) -> bool {self.voices.iter().all(|voice| !voice.active)}
 
+    /// The frames the host delays the other tracks by: On Grid with a pre-attack plays every hit this late.
+    pub fn latency(&self, params: &BetterSnareParams) -> u32 {
+        if params.grid && params.pre != Pre::Off {grid_frames(self.sample_rate)} else {0}
+    }
+
     /// Clears the room once nothing sounds.
     pub fn rest(&mut self) {self.room = Room::new(self.sample_rate);}
 
@@ -961,7 +980,7 @@ mod tests {
                 damp: 0.0, wires: 1.0, wire_decay: 2.0, wire_tone: 1.0, tension: 1.0, snap: 1.0, rim: 1.0, delay: 0.05,
                 ..Layer::of(kind, 1.0)};
             for (layer, pre) in [(low, Pre::Off), (high, Pre::Reverse), (high, Pre::Riser), (low, Pre::Ruff)] {
-                let params = BetterSnareParams {layers: [layer; SLOTS], pre, length: 0.3, punch: 1.0, drive: 24.0,
+                let params = BetterSnareParams {layers: [layer; SLOTS], pre, length: 300.0, punch: 1.0, drive: 24.0,
                     clip: 0.0, room: 1.0, ..BetterSnareParams::default()};
                 let (samples, _) = render(&params, 1.0, 120.0);
                 assert!(samples.iter().all(|value| value.is_finite()), "{kind:?}");
@@ -1009,7 +1028,7 @@ mod tests {
     #[test]
     fn a_pre_attack_moves_the_hit_by_its_length() {
         let plain = BetterSnareParams {pre: Pre::Off, ..BetterSnareParams::default()};
-        let reverse = BetterSnareParams {pre: Pre::Reverse, length: 0.25, amount: 0.0, ..plain};
+        let reverse = BetterSnareParams {pre: Pre::Reverse, length: 250.0, amount: 0.0, ..plain};
         let (first, _) = render(&plain, 1.0, 120.0);
         let (second, _) = render(&reverse, 1.0, 120.0);
         assert!(onset(&first) < 100);
@@ -1018,7 +1037,7 @@ mod tests {
 
     #[test]
     fn sync_follows_the_tempo() {
-        let params = BetterSnareParams {pre: Pre::Suck, sync: 4.0, amount: 0.0, ..BetterSnareParams::default()};
+        let params = BetterSnareParams {pre: Pre::Suck, sync: 5.0, amount: 0.0, ..BetterSnareParams::default()};
         let (fast, _) = render(&params, 1.5, 120.0);
         let (slow, _) = render(&params, 1.5, 60.0);
         assert_eq!(onset(&fast), (0.5 * RATE) as usize + onset(&render(&BetterSnareParams::default(), 0.2, 120.0).0));
@@ -1026,8 +1045,36 @@ mod tests {
     }
 
     #[test]
+    fn on_grid_plays_the_hit_at_the_reported_latency() {
+        let plain = onset(&render(&BetterSnareParams::default(), 0.2, 120.0).0);
+        for length in [30.0, 80.0, 400.0] {
+            let params = BetterSnareParams {pre: Pre::Suck, length, amount: 0.0, grid: true, ..BetterSnareParams::default()};
+            let (samples, engine) = render(&params, 0.6, 120.0);
+            assert_eq!(engine.latency(&params), (GRID_LEAD * RATE) as u32);
+            assert_eq!(onset(&samples), plain + (GRID_LEAD * RATE) as usize, "{length} ms");
+        }
+        let off = BetterSnareParams {grid: true, ..BetterSnareParams::default()};
+        assert_eq!(render(&off, 0.1, 120.0).1.latency(&off), 0, "no latency without a pre-attack");
+    }
+
+    #[test]
+    fn on_grid_starts_the_pre_attack_its_length_before_the_hit() {
+        let params = BetterSnareParams {pre: Pre::Flam, length: 40.0, amount: 1.0, grid: true, room: 0.0, ..BetterSnareParams::default()};
+        let (samples, _) = render(&params, 0.3, 120.0);
+        assert!(peak(&samples[..2800]) < 1e-6, "silent until 60 ms");
+        assert!(peak(&samples[2880..3000]) > 0.05, "the grace note at 60 ms");
+    }
+
+    #[test]
+    fn sync_has_a_sixty_fourth() {
+        let params = BetterSnareParams {pre: Pre::Suck, sync: 1.0, amount: 0.0, ..BetterSnareParams::default()};
+        let plain = onset(&render(&BetterSnareParams::default(), 0.2, 120.0).0);
+        assert_eq!(onset(&render(&params, 0.3, 120.0).0), plain + (0.03125 * RATE) as usize);
+    }
+
+    #[test]
     fn the_reverse_grows_into_the_hit() {
-        let params = BetterSnareParams {pre: Pre::Reverse, length: 0.3, room: 0.0, punch: 0.0, ..BetterSnareParams::default()};
+        let params = BetterSnareParams {pre: Pre::Reverse, length: 300.0, room: 0.0, punch: 0.0, ..BetterSnareParams::default()};
         let (samples, _) = render(&params, 0.6, 120.0);
         let window = |ms: f32| peak(&samples[(ms * RATE / 1000.0) as usize..((ms + 20.0) * RATE / 1000.0) as usize]);
         assert!(window(150.0) < window(220.0) && window(220.0) < window(275.0), "it rises");
@@ -1037,7 +1084,7 @@ mod tests {
     #[test]
     fn riser_and_suck_lead_into_the_hit() {
         for pre in [Pre::Riser, Pre::Suck] {
-            let params = BetterSnareParams {pre, length: 0.3, ..BetterSnareParams::default()};
+            let params = BetterSnareParams {pre, length: 300.0, ..BetterSnareParams::default()};
             let (samples, _) = render(&params, 0.6, 120.0);
             let window = |ms: f32| peak(&samples[(ms * RATE / 1000.0) as usize..((ms + 20.0) * RATE / 1000.0) as usize]);
             assert!(window(50.0) < window(270.0), "{pre:?} rises");
@@ -1047,7 +1094,7 @@ mod tests {
 
     #[test]
     fn a_flam_strikes_before_the_hit() {
-        let params = BetterSnareParams {pre: Pre::Flam, length: 0.05, room: 0.0, ..BetterSnareParams::default()};
+        let params = BetterSnareParams {pre: Pre::Flam, length: 50.0, room: 0.0, ..BetterSnareParams::default()};
         let (samples, _) = render(&params, 0.3, 120.0);
         assert!(peak(&samples[..100]) > 0.05, "the grace note at once");
         assert!(peak(&samples[2400..2600]) > peak(&samples[2000..2300]), "the hit after the length");

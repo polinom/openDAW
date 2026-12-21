@@ -163,13 +163,14 @@
                         "mandatory": false
                     },
                     "constraints": {
-                        "length": 7
+                        "length": 8
                     },
                     "unit": "",
                     "parameter": {
                         "name": "Pre Sync",
                         "labels": [
                             "Free",
+                            "1/64",
                             "1/32",
                             "1/16",
                             "1/8",
@@ -177,13 +178,13 @@
                             "1/2",
                             "1 Bar"
                         ],
-                        "description": "Pre Sync (0-6): Free, 1/32, 1/16, 1/8, 1/4, 1/2, 1 Bar"
+                        "description": "Pre Sync (0-7): Free, 1/64, 1/32, 1/16, 1/8, 1/4, 1/2, 1 Bar"
                     }
                 },
                 "16": {
                     "type": "float32",
                     "name": "length",
-                    "value": 0.25,
+                    "value": 250.0,
                     "pointerRules": {
                         "accepts": [
                             "Modulation",
@@ -194,15 +195,14 @@
                         "mandatory": false
                     },
                     "constraints": {
-                        "min": 0.01,
-                        "max": 2.0,
+                        "min": 2.0,
+                        "max": 2000.0,
                         "scaling": "exponential"
                     },
-                    "unit": "s",
+                    "unit": "ms",
                     "parameter": {
                         "name": "Pre Length",
-                        "description": "Pre Length in seconds (0.01 to 2.0)",
-                        "unitPrefix": true,
+                        "description": "Pre Length in ms (2.0 to 2000.0)",
                         "fractionDigits": 1
                     }
                 },
@@ -348,6 +348,24 @@
                     "parameter": {
                         "name": "Room",
                         "description": "Room (0.0 to 1.0)"
+                    }
+                },
+                "24": {
+                    "type": "boolean",
+                    "name": "grid",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Pre On Grid",
+                        "description": "Pre On Grid (off or on)"
                     }
                 },
                 "30": {

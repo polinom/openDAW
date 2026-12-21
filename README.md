@@ -72,14 +72,17 @@ Every layer has one of 17 bodies, each a set of modes with their own levels, rin
 | Control | Does |
 |---|---|
 | Type | Off, Reverse (the whole stack played backwards into the hit), Riser (a noise sweep up), Suck (reversed noise), Flam (one grace note), Ruff (two grace notes) |
-| Sync | Free, or the length in note values at the project's tempo |
-| Length | the pre-attack's length in seconds when Sync is Free |
+| Sync | Free, or the length in note values at the project's tempo (1/64 to 1 bar) |
+| Length | the pre-attack's length in ms when Sync is Free |
+| On Grid | plays the hit on the note: the device reports 100 ms of latency, openDAW delays the other tracks to match, and the pre-attack starts its length before the hit |
 | Amount | its level |
 | Tone | its low-pass, dark to bright |
 | Curve | how late (above 0) or early (below 0) it rises |
 
-Every Type but Off plays the hit **Length after the note**, so the pre-attack can lead into it. Move the notes
-earlier by that length (with Sync, one note value) to keep the hit on the grid.
+With On Grid off, every Type but Off plays the hit **Length after the note**, so the pre-attack can lead into it;
+move the notes earlier by that length to keep the hit on the grid. With On Grid on, the hit lands on the note. openDAW
+compensates at most 100 ms, so a longer pre-attack is cut to its last 100 ms, and everything you play live through
+the project sounds 100 ms late while it is on.
 
 **SMACK**: Punch (above 0 cuts the tail for a tighter hit, below 0 softens the attack), Room (a small room),
 Drive (saturation in dB) and Clip (a hard clipper for a loud, flat smack).

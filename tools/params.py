@@ -7,7 +7,7 @@ BOX = "polinom.bettersnare:BetterSnareDeviceBox"
 TYPES = ["Maple", "Brass", "Steel", "Piccolo", "Field", "Deep", "Cajon", "Frame", "Wood Block", "Plank",
          "Steel Pipe", "Trash Can", "Sheet Metal", "Bucket", "808", "909", "Noise"]
 PRES = ["Off", "Reverse", "Riser", "Suck", "Flam", "Ruff"]
-SYNCS = ["Free", "1/32", "1/16", "1/8", "1/4", "1/2", "1 Bar"]
+SYNCS = ["Free", "1/64", "1/32", "1/16", "1/8", "1/4", "1/2", "1 Bar"]
 MODES = ["Mono", "Poly", "Gate"]
 
 # key, field, label, kind, range or labels, default, unit, digits, rust target
@@ -18,7 +18,7 @@ GLOBAL = [
     (13, "width", "Width", "uni", None, 0.5, "%", None, "params.width"),
     (14, "pre", "Pre Type", "menu", PRES, 0, "", None, "params.pre = Pre::of(value)"),
     (15, "sync", "Pre Sync", "menu", SYNCS, 0, "", None, "params.sync"),
-    (16, "length", "Pre Length", "exp", (0.01, 2.0), 0.25, "s", 1, "params.length"),
+    (16, "length", "Pre Length", "exp", (2.0, 2000.0), 250.0, "ms", 1, "params.length"),
     (17, "amount", "Pre Amount", "uni", None, 0.7, "%", None, "params.amount"),
     (18, "preTone", "Pre Tone", "uni", None, 0.6, "%", None, "params.pre_tone"),
     (19, "curve", "Pre Curve", "bi", None, 0.0, "%", None, "params.curve"),
@@ -26,6 +26,7 @@ GLOBAL = [
     (21, "drive", "Drive", "lin", (0, 24), 0.0, "dB", None, "params.drive"),
     (22, "clip", "Clip", "uni", None, 0.2, "%", None, "params.clip"),
     (23, "room", "Room", "uni", None, 0.15, "%", None, "params.room"),
+    (24, "grid", "Pre On Grid", "bool", None, False, "", None, "params.grid = value >= 0.5"),
 ]
 # offset, field, label, kind, range, defaults of the three layers, unit, digits, Layer field
 LAYER = [
@@ -85,7 +86,7 @@ def field(name, label, kind, span, value, unit, digits):
     else:
         low, high = span
         entry["constraints"] = {"min": low, "max": high, "scaling": "linear" if kind == "lin" else "exponential"}
-        words = {"s": " in seconds", "dB": " in dB", "st": " in semitones", "Hz": " in Hz"}.get(unit, "")
+        words = {"ms": " in ms", "s": " in seconds", "dB": " in dB", "st": " in semitones", "Hz": " in Hz"}.get(unit, "")
         parameter["description"] = f"{label}{words} ({low} to {high})"
         if unit in ("s", "Hz"):
             parameter["unitPrefix"] = True
@@ -175,6 +176,8 @@ impl Engine for BetterSnare {{
     }}
 
     fn rest(&mut self) {{BetterSnare::rest(self)}}
+
+    fn latency(&self, params: &BetterSnareParams) -> u32 {{BetterSnare::latency(self, params)}}
 
     crate::forward!(BetterSnare, BetterSnareParams, bpm);
 }}

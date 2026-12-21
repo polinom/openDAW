@@ -6,7 +6,7 @@ const Types = ["Maple", "Brass", "Steel", "Piccolo", "Field", "Deep", "Cajon", "
     "Steel Pipe", "Trash Can", "Sheet Metal", "Bucket", "808", "909", "Noise"]
 const Pres = ["Off", "Reverse", "Riser", "Suck", "Flam", "Ruff"]
 const Noises = ["White", "Pink", "Brown", "Crackle", "Metal", "Digital"]
-const Syncs = ["Free", "1/32", "1/16", "1/8", "1/4", "1/2", "1 Bar"]
+const Syncs = ["Free", "1/64", "1/32", "1/16", "1/8", "1/4", "1/2", "1 Bar"]
 // each Type's lowest mode at Tune 1 in Hz, as better_snare.rs has them
 const TypeHertz = [185, 200, 215, 330, 140, 125, 95, 110, 780, 240, 410, 290, 160, 160, 238, 180, 1000]
 const typeHertz = (kind: string): Func<OpenDrumEditor.Value, number> => value =>
@@ -25,11 +25,12 @@ export default (context: PluginEditorContext): HTMLElement => OpenDrumEditor.cre
             columns: [["tune", "decay", "tone", "bend"], ["strike", "position", "ring", "damp"],
                 ["wires", "wireDecay", "wireTone", "tension"], ["noise", "noiseType", "noisePitch", "noiseWidth"],
                 ["noiseDecay", "snap", "rim", "delay"]]},
-        {title: "PRE", color: "purple", columns: [["pre", "sync", "length"], ["amount", "preTone", "curve"]]},
+        {title: "PRE", color: "purple", columns: [["pre", "sync", "length", "grid"], ["amount", "preTone", "curve"]]},
         {title: "SMACK", color: "red", columns: [["punch", "drive", "clip", "room"]]},
         {title: "PLAY", color: "cream", columns: [["volume", "width", "velocity", "play"]]}
     ],
     menus: {kind: Types, kind2: Types, kind3: Types, pre: Pres, sync: Syncs,
         noiseType: Noises, noiseType2: Noises, noiseType3: Noises},
-    pitches: {tune: typeHertz("kind"), tune2: typeHertz("kind2"), tune3: typeHertz("kind3")}
+    pitches: {tune: typeHertz("kind"), tune2: typeHertz("kind2"), tune3: typeHertz("kind3")},
+    switches: {grid: "On Grid"}
 })
