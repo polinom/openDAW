@@ -1,0 +1,119 @@
+//! Renders the demo: every Type alone, then stacked kits, `cargo run --release --example demo -- <file.wav>`.
+
+use opendrum::common::Play;
+use opendrum::better_snare::{Kind, Layer, Pre, BetterSnare, BetterSnareParams, KINDS};
+use std::io::Write;
+
+const RATE: f32 = 48_000.0;
+
+fn write(path: &str, left: &[f32], right: &[f32]) {
+    let mut data = Vec::with_capacity(left.len() * 4);
+    for (first, second) in left.iter().zip(right.iter()) {
+        for value in [first, second] {data.extend_from_slice(&((value.clamp(-1.0, 1.0) * 32767.0) as i16).to_le_bytes());}
+    }
+    let mut file = std::fs::File::create(path).unwrap();
+    let mut header = Vec::new();
+    header.extend_from_slice(b"RIFF");
+    header.extend_from_slice(&(36 + data.len() as u32).to_le_bytes());
+    header.extend_from_slice(b"WAVEfmt ");
+    for value in [16u32] {header.extend_from_slice(&value.to_le_bytes());}
+    for value in [1u16, 2] {header.extend_from_slice(&value.to_le_bytes());}
+    for value in [RATE as u32, RATE as u32 * 4] {header.extend_from_slice(&value.to_le_bytes());}
+    for value in [4u16, 16] {header.extend_from_slice(&value.to_le_bytes());}
+    header.extend_from_slice(b"data");
+    header.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    file.write_all(&header).unwrap();
+    file.write_all(&data).unwrap();
+}
+
+// plays `hits` (beat, velocity) at `bpm` for `beats` and appends it
+fn play(params: &BetterSnareParams, hits: &[(f32, f32)], beats: f32, bpm: f32, out: &mut (Vec<f32>, Vec<f32>)) {
+    let mut engine = BetterSnare::new(RATE);
+    let beat = 60.0 / bpm;
+    let frames = (beats * beat * RATE) as usize;
+    let (mut left, mut right) = (vec![0.0; frames], vec![0.0; frames]);
+    let (mut position, mut next) = (0, 0);
+    while position < frames {
+        let end = (position + 128).min(frames);
+        while next < hits.len() && (hits[next].0 * beat * RATE) as usize <= position {
+            engine.note_on(next as u32, hits[next].1, 0.0, params);
+            next += 1;
+        }
+        engine.process_stereo(params, bpm, &mut left[position..end], &mut right[position..end]);
+        position = end;
+    }
+    out.0.extend(left);
+    out.1.extend(right);
+}
+
+fn alone(kind: Kind) -> BetterSnareParams {
+    BetterSnareParams {punch: 0.2, clip: 0.0, room: 0.1,
+        layers: [Layer::of(kind, 1.0), Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Noise, 0.0)],
+        ..BetterSnareParams::default()}
+}
+
+/// The kits of the demo, also listed in the README.
+fn kits() -> Vec<(&'static str, BetterSnareParams, f32, Vec<(f32, f32)>)> {
+    let backbeat: Vec<(f32, f32)> = (0..4).flat_map(|bar| [(bar as f32 * 4.0 + 1.0, 1.0), (bar as f32 * 4.0 + 3.0, 0.9)]).collect();
+    let halftime: Vec<(f32, f32)> = (0..4).map(|bar| (bar as f32 * 4.0 + 2.0, 1.0)).collect();
+    let natural = BetterSnareParams {punch: 0.2, clip: 0.0, room: 0.3,
+        layers: [Layer {decay: 0.35, wires: 0.75, wire_decay: 0.3, snap: 0.5, strike: 0.7, ..Layer::of(Kind::Maple, 1.0)},
+            Layer {decay: 0.5, wires: 0.0, snap: 0.0, level: 0.0, ..Layer::of(Kind::Brass, 0.0)},
+            Layer::of(Kind::Noise, 0.0)], ..BetterSnareParams::default()};
+    let rimshot = BetterSnareParams {punch: 0.4, clip: 0.3, room: 0.35,
+        layers: [Layer {tune: 1.1, decay: 0.4, wires: 0.65, rim: 0.8, strike: 0.85, snap: 0.6, ..Layer::of(Kind::Brass, 1.0)},
+            Layer {decay: 0.6, wires: 0.0, snap: 0.0, ..Layer::of(Kind::Steel, 0.35)}, Layer::of(Kind::Noise, 0.0)],
+        ..BetterSnareParams::default()};
+    let smack = BetterSnareParams {punch: 0.8, drive: 6.0, clip: 0.7, room: 0.35, width: 0.8,
+        pre: Pre::Reverse, sync: 3.0, amount: 0.6, pre_tone: 0.7,
+        layers: [Layer {tune: 1.2, decay: 0.25, strike: 0.9, wires: 0.8, wire_decay: 0.3, snap: 0.7, rim: 0.5, ..Layer::of(Kind::Piccolo, 1.0)},
+            Layer {tune: 0.9, bend: 12.0, decay: 0.2, wires: 0.0, snap: 0.3, position: 0.2, ..Layer::of(Kind::Nine, 0.7)},
+            Layer {decay: 0.25, tone: 0.8, wires: 0.0, snap: 0.0, ..Layer::of(Kind::Noise, 0.6)}],
+        ..BetterSnareParams::default()};
+    let riser = BetterSnareParams {pre: Pre::Riser, sync: 4.0, amount: 0.5, pre_tone: 0.8, curve: 0.5, ..smack};
+    let suck = BetterSnareParams {pre: Pre::Suck, sync: 3.0, amount: 0.8, ..smack};
+    let junk = BetterSnareParams {punch: 0.5, clip: 0.4, room: 0.25,
+        layers: [Layer {decay: 0.3, wires: 0.5, tension: 0.2, snap: 0.5, ..Layer::of(Kind::Trash, 1.0)},
+            Layer {tune: 0.8, decay: 0.6, wires: 0.0, snap: 0.2, ..Layer::of(Kind::Pipe, 0.5)},
+            Layer {decay: 0.3, wires: 0.0, snap: 0.3, ..Layer::of(Kind::Bucket, 0.8)}], ..BetterSnareParams::default()};
+    let wood = BetterSnareParams {punch: 0.3, clip: 0.0, room: 0.3,
+        layers: [Layer {decay: 0.4, wires: 0.6, snap: 0.5, ..Layer::of(Kind::Cajon, 1.0)},
+            Layer {decay: 0.3, wires: 0.0, snap: 0.4, ..Layer::of(Kind::Block, 0.4)},
+            Layer {decay: 0.3, wires: 0.0, snap: 0.2, ..Layer::of(Kind::Plank, 0.5)}], ..BetterSnareParams::default()};
+    let flam = BetterSnareParams {pre: Pre::Flam, length: 0.035, amount: 0.7, ..natural};
+    let ruff = BetterSnareParams {pre: Pre::Ruff, length: 0.09, amount: 0.8, play: Play::Poly,
+        layers: [Layer {decay: 0.6, wires: 0.8, wire_decay: 0.45, tension: 0.3, ..Layer::of(Kind::Field, 1.0)},
+            Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Noise, 0.0)], ..natural};
+    let analog = BetterSnareParams {punch: 0.5, clip: 0.3, room: 0.15,
+        layers: [Layer {decay: 0.25, bend: 4.0, wires: 0.7, wire_decay: 0.2, wire_tone: 0.3, tension: 1.0, snap: 0.3, ..Layer::of(Kind::Eight, 1.0)},
+            Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Noise, 0.0)], ..BetterSnareParams::default()};
+    vec![
+        ("default", BetterSnareParams::default(), 100.0, backbeat.clone()),
+        ("natural maple", natural, 100.0, backbeat.clone()),
+        ("brass rimshot", rimshot, 100.0, backbeat.clone()),
+        ("flam", flam, 100.0, backbeat.clone()),
+        ("field ruff", ruff, 100.0, backbeat.clone()),
+        ("808", analog, 100.0, backbeat.clone()),
+        ("cajon, block and plank", wood, 100.0, backbeat.clone()),
+        ("junkyard: trash can, pipe, bucket", junk, 100.0, backbeat),
+        ("smack with reverse 1/8", smack, 140.0, halftime.clone()),
+        ("smack with riser 1/4", riser, 140.0, halftime.clone()),
+        ("smack with suck 1/8", suck, 140.0, halftime)
+    ]
+}
+
+fn main() {
+    let path = std::env::args().nth(1).unwrap_or_else(|| "demo.wav".into());
+    let mut out = (Vec::new(), Vec::new());
+    let gap = |out: &mut (Vec<f32>, Vec<f32>)| {out.0.extend(vec![0.0; 24000]); out.1.extend(vec![0.0; 24000]);};
+    for index in 0..KINDS {
+        play(&alone(Kind::of(index as f32)), &[(0.0, 1.0), (1.0, 0.75)], 2.0, 120.0, &mut out);
+    }
+    gap(&mut out);
+    for (name, params, bpm, hits) in kits() {
+        eprintln!("{:6.1}s {name}", out.0.len() as f32 / RATE);
+        play(&params, &hits, 16.0, bpm, &mut out);
+        gap(&mut out);
+    }
+    write(&path, &out.0, &out.1);
+}

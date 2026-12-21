@@ -1,0 +1,1705 @@
+[
+    {
+        "type": "box",
+        "class": {
+            "name": "polinom.bettersnare:BetterSnareDeviceBox",
+            "fields": {
+                "1": {
+                    "type": "pointer",
+                    "name": "host",
+                    "pointerType": "InstrumentHost",
+                    "mandatory": true
+                },
+                "2": {
+                    "type": "string",
+                    "name": "label"
+                },
+                "3": {
+                    "type": "string",
+                    "name": "icon"
+                },
+                "4": {
+                    "type": "boolean",
+                    "name": "enabled",
+                    "value": true
+                },
+                "5": {
+                    "type": "boolean",
+                    "name": "minimized",
+                    "value": false
+                },
+                "10": {
+                    "type": "float32",
+                    "name": "volume",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": -36,
+                        "max": 6,
+                        "scaling": "linear"
+                    },
+                    "unit": "dB",
+                    "parameter": {
+                        "name": "Volume",
+                        "description": "Volume in dB (-36 to 6)"
+                    }
+                },
+                "11": {
+                    "type": "float32",
+                    "name": "velocity",
+                    "value": 0.5,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Velocity",
+                        "description": "Velocity (0.0 to 1.0)"
+                    }
+                },
+                "12": {
+                    "type": "int32",
+                    "name": "play",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 3
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Mode",
+                        "labels": [
+                            "Mono",
+                            "Poly",
+                            "Gate"
+                        ],
+                        "description": "Mode (0-2): Mono, Poly, Gate"
+                    }
+                },
+                "13": {
+                    "type": "float32",
+                    "name": "width",
+                    "value": 0.5,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Width",
+                        "description": "Width (0.0 to 1.0)"
+                    }
+                },
+                "14": {
+                    "type": "int32",
+                    "name": "pre",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 6
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Pre Type",
+                        "labels": [
+                            "Off",
+                            "Reverse",
+                            "Riser",
+                            "Suck",
+                            "Flam",
+                            "Ruff"
+                        ],
+                        "description": "Pre Type (0-5): Off, Reverse, Riser, Suck, Flam, Ruff"
+                    }
+                },
+                "15": {
+                    "type": "int32",
+                    "name": "sync",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 7
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Pre Sync",
+                        "labels": [
+                            "Free",
+                            "1/32",
+                            "1/16",
+                            "1/8",
+                            "1/4",
+                            "1/2",
+                            "1 Bar"
+                        ],
+                        "description": "Pre Sync (0-6): Free, 1/32, 1/16, 1/8, 1/4, 1/2, 1 Bar"
+                    }
+                },
+                "16": {
+                    "type": "float32",
+                    "name": "length",
+                    "value": 0.25,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.01,
+                        "max": 2.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Pre Length",
+                        "description": "Pre Length in seconds (0.01 to 2.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
+                },
+                "17": {
+                    "type": "float32",
+                    "name": "amount",
+                    "value": 0.7,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pre Amount",
+                        "description": "Pre Amount (0.0 to 1.0)"
+                    }
+                },
+                "18": {
+                    "type": "float32",
+                    "name": "preTone",
+                    "value": 0.6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pre Tone",
+                        "description": "Pre Tone (0.0 to 1.0)"
+                    }
+                },
+                "19": {
+                    "type": "float32",
+                    "name": "curve",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pre Curve",
+                        "description": "Pre Curve (-1.0 to 1.0)"
+                    }
+                },
+                "20": {
+                    "type": "float32",
+                    "name": "punch",
+                    "value": 0.3,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Punch",
+                        "description": "Punch (-1.0 to 1.0)"
+                    }
+                },
+                "21": {
+                    "type": "float32",
+                    "name": "drive",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 24,
+                        "scaling": "linear"
+                    },
+                    "unit": "dB",
+                    "parameter": {
+                        "name": "Drive",
+                        "description": "Drive in dB (0 to 24)"
+                    }
+                },
+                "22": {
+                    "type": "float32",
+                    "name": "clip",
+                    "value": 0.2,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Clip",
+                        "description": "Clip (0.0 to 1.0)"
+                    }
+                },
+                "23": {
+                    "type": "float32",
+                    "name": "room",
+                    "value": 0.15,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Room",
+                        "description": "Room (0.0 to 1.0)"
+                    }
+                },
+                "30": {
+                    "type": "int32",
+                    "name": "kind",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 17
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Type 1",
+                        "labels": [
+                            "Maple",
+                            "Brass",
+                            "Steel",
+                            "Piccolo",
+                            "Field",
+                            "Deep",
+                            "Cajon",
+                            "Frame",
+                            "Wood Block",
+                            "Plank",
+                            "Steel Pipe",
+                            "Trash Can",
+                            "Sheet Metal",
+                            "Bucket",
+                            "808",
+                            "909",
+                            "Noise"
+                        ],
+                        "description": "Type 1 (0-16): Maple, Brass, Steel, Piccolo, Field, Deep, Cajon, Frame, Wood Block, Plank, Steel Pipe, Trash Can, Sheet Metal, Bucket, 808, 909, Noise"
+                    }
+                },
+                "31": {
+                    "type": "float32",
+                    "name": "level",
+                    "value": 1.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Level 1",
+                        "description": "Level 1 (0.0 to 1.0)"
+                    }
+                },
+                "32": {
+                    "type": "float32",
+                    "name": "pan",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pan 1",
+                        "description": "Pan 1 (-1.0 to 1.0)"
+                    }
+                },
+                "33": {
+                    "type": "boolean",
+                    "name": "mute",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Mute 1",
+                        "description": "Mute 1 (off or on)"
+                    }
+                },
+                "34": {
+                    "type": "boolean",
+                    "name": "solo",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Solo 1",
+                        "description": "Solo 1 (off or on)"
+                    }
+                },
+                "35": {
+                    "type": "float32",
+                    "name": "tune",
+                    "value": 1.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.25,
+                        "max": 4.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Tune 1",
+                        "description": "Tune 1 (0.25 to 4.0)",
+                        "fractionDigits": 2
+                    }
+                },
+                "36": {
+                    "type": "float32",
+                    "name": "decay",
+                    "value": 0.3,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.02,
+                        "max": 3.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Decay 1",
+                        "description": "Decay 1 in seconds (0.02 to 3.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
+                },
+                "37": {
+                    "type": "float32",
+                    "name": "tone",
+                    "value": 0.5,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Tone 1",
+                        "description": "Tone 1 (0.0 to 1.0)"
+                    }
+                },
+                "38": {
+                    "type": "float32",
+                    "name": "bend",
+                    "value": 2.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 24,
+                        "scaling": "linear"
+                    },
+                    "unit": "st",
+                    "parameter": {
+                        "name": "Bend 1",
+                        "description": "Bend 1 in semitones (0 to 24)",
+                        "fractionDigits": 1
+                    }
+                },
+                "39": {
+                    "type": "float32",
+                    "name": "strike",
+                    "value": 0.6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Strike 1",
+                        "description": "Strike 1 (0.0 to 1.0)"
+                    }
+                },
+                "40": {
+                    "type": "float32",
+                    "name": "position",
+                    "value": 0.4,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Position 1",
+                        "description": "Position 1 (0.0 to 1.0)"
+                    }
+                },
+                "41": {
+                    "type": "float32",
+                    "name": "ring",
+                    "value": 0.5,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Ring 1",
+                        "description": "Ring 1 (0.0 to 1.0)"
+                    }
+                },
+                "42": {
+                    "type": "float32",
+                    "name": "damp",
+                    "value": 0.3,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Damp 1",
+                        "description": "Damp 1 (0.0 to 1.0)"
+                    }
+                },
+                "43": {
+                    "type": "float32",
+                    "name": "wires",
+                    "value": 0.7,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Wires 1",
+                        "description": "Wires 1 (0.0 to 1.0)"
+                    }
+                },
+                "44": {
+                    "type": "float32",
+                    "name": "wireDecay",
+                    "value": 0.25,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.02,
+                        "max": 2.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Wire Decay 1",
+                        "description": "Wire Decay 1 in seconds (0.02 to 2.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
+                },
+                "45": {
+                    "type": "float32",
+                    "name": "wireTone",
+                    "value": 0.45,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Wire Tone 1",
+                        "description": "Wire Tone 1 (0.0 to 1.0)"
+                    }
+                },
+                "46": {
+                    "type": "float32",
+                    "name": "tension",
+                    "value": 0.6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Tension 1",
+                        "description": "Tension 1 (0.0 to 1.0)"
+                    }
+                },
+                "47": {
+                    "type": "float32",
+                    "name": "snap",
+                    "value": 0.4,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Snap 1",
+                        "description": "Snap 1 (0.0 to 1.0)"
+                    }
+                },
+                "48": {
+                    "type": "float32",
+                    "name": "rim",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Rim 1",
+                        "description": "Rim 1 (0.0 to 1.0)"
+                    }
+                },
+                "49": {
+                    "type": "float32",
+                    "name": "delay",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 0.05,
+                        "scaling": "linear"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Delay 1",
+                        "description": "Delay 1 in seconds (0 to 0.05)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
+                },
+                "50": {
+                    "type": "int32",
+                    "name": "kind2",
+                    "value": 15,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 17
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Type 2",
+                        "labels": [
+                            "Maple",
+                            "Brass",
+                            "Steel",
+                            "Piccolo",
+                            "Field",
+                            "Deep",
+                            "Cajon",
+                            "Frame",
+                            "Wood Block",
+                            "Plank",
+                            "Steel Pipe",
+                            "Trash Can",
+                            "Sheet Metal",
+                            "Bucket",
+                            "808",
+                            "909",
+                            "Noise"
+                        ],
+                        "description": "Type 2 (0-16): Maple, Brass, Steel, Piccolo, Field, Deep, Cajon, Frame, Wood Block, Plank, Steel Pipe, Trash Can, Sheet Metal, Bucket, 808, 909, Noise"
+                    }
+                },
+                "51": {
+                    "type": "float32",
+                    "name": "level2",
+                    "value": 0.5,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Level 2",
+                        "description": "Level 2 (0.0 to 1.0)"
+                    }
+                },
+                "52": {
+                    "type": "float32",
+                    "name": "pan2",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pan 2",
+                        "description": "Pan 2 (-1.0 to 1.0)"
+                    }
+                },
+                "53": {
+                    "type": "boolean",
+                    "name": "mute2",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Mute 2",
+                        "description": "Mute 2 (off or on)"
+                    }
+                },
+                "54": {
+                    "type": "boolean",
+                    "name": "solo2",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Solo 2",
+                        "description": "Solo 2 (off or on)"
+                    }
+                },
+                "55": {
+                    "type": "float32",
+                    "name": "tune2",
+                    "value": 1.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.25,
+                        "max": 4.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Tune 2",
+                        "description": "Tune 2 (0.25 to 4.0)",
+                        "fractionDigits": 2
+                    }
+                },
+                "56": {
+                    "type": "float32",
+                    "name": "decay2",
+                    "value": 0.18,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.02,
+                        "max": 3.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Decay 2",
+                        "description": "Decay 2 in seconds (0.02 to 3.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
+                },
+                "57": {
+                    "type": "float32",
+                    "name": "tone2",
+                    "value": 0.5,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Tone 2",
+                        "description": "Tone 2 (0.0 to 1.0)"
+                    }
+                },
+                "58": {
+                    "type": "float32",
+                    "name": "bend2",
+                    "value": 7.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 24,
+                        "scaling": "linear"
+                    },
+                    "unit": "st",
+                    "parameter": {
+                        "name": "Bend 2",
+                        "description": "Bend 2 in semitones (0 to 24)",
+                        "fractionDigits": 1
+                    }
+                },
+                "59": {
+                    "type": "float32",
+                    "name": "strike2",
+                    "value": 0.6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Strike 2",
+                        "description": "Strike 2 (0.0 to 1.0)"
+                    }
+                },
+                "60": {
+                    "type": "float32",
+                    "name": "position2",
+                    "value": 0.2,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Position 2",
+                        "description": "Position 2 (0.0 to 1.0)"
+                    }
+                },
+                "61": {
+                    "type": "float32",
+                    "name": "ring2",
+                    "value": 0.5,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Ring 2",
+                        "description": "Ring 2 (0.0 to 1.0)"
+                    }
+                },
+                "62": {
+                    "type": "float32",
+                    "name": "damp2",
+                    "value": 0.3,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Damp 2",
+                        "description": "Damp 2 (0.0 to 1.0)"
+                    }
+                },
+                "63": {
+                    "type": "float32",
+                    "name": "wires2",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Wires 2",
+                        "description": "Wires 2 (0.0 to 1.0)"
+                    }
+                },
+                "64": {
+                    "type": "float32",
+                    "name": "wireDecay2",
+                    "value": 0.25,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.02,
+                        "max": 2.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Wire Decay 2",
+                        "description": "Wire Decay 2 in seconds (0.02 to 2.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
+                },
+                "65": {
+                    "type": "float32",
+                    "name": "wireTone2",
+                    "value": 0.45,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Wire Tone 2",
+                        "description": "Wire Tone 2 (0.0 to 1.0)"
+                    }
+                },
+                "66": {
+                    "type": "float32",
+                    "name": "tension2",
+                    "value": 0.6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Tension 2",
+                        "description": "Tension 2 (0.0 to 1.0)"
+                    }
+                },
+                "67": {
+                    "type": "float32",
+                    "name": "snap2",
+                    "value": 0.2,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Snap 2",
+                        "description": "Snap 2 (0.0 to 1.0)"
+                    }
+                },
+                "68": {
+                    "type": "float32",
+                    "name": "rim2",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Rim 2",
+                        "description": "Rim 2 (0.0 to 1.0)"
+                    }
+                },
+                "69": {
+                    "type": "float32",
+                    "name": "delay2",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 0.05,
+                        "scaling": "linear"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Delay 2",
+                        "description": "Delay 2 in seconds (0 to 0.05)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
+                },
+                "70": {
+                    "type": "int32",
+                    "name": "kind3",
+                    "value": 16,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 17
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Type 3",
+                        "labels": [
+                            "Maple",
+                            "Brass",
+                            "Steel",
+                            "Piccolo",
+                            "Field",
+                            "Deep",
+                            "Cajon",
+                            "Frame",
+                            "Wood Block",
+                            "Plank",
+                            "Steel Pipe",
+                            "Trash Can",
+                            "Sheet Metal",
+                            "Bucket",
+                            "808",
+                            "909",
+                            "Noise"
+                        ],
+                        "description": "Type 3 (0-16): Maple, Brass, Steel, Piccolo, Field, Deep, Cajon, Frame, Wood Block, Plank, Steel Pipe, Trash Can, Sheet Metal, Bucket, 808, 909, Noise"
+                    }
+                },
+                "71": {
+                    "type": "float32",
+                    "name": "level3",
+                    "value": 0.35,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Level 3",
+                        "description": "Level 3 (0.0 to 1.0)"
+                    }
+                },
+                "72": {
+                    "type": "float32",
+                    "name": "pan3",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "bipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Pan 3",
+                        "description": "Pan 3 (-1.0 to 1.0)"
+                    }
+                },
+                "73": {
+                    "type": "boolean",
+                    "name": "mute3",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Mute 3",
+                        "description": "Mute 3 (off or on)"
+                    }
+                },
+                "74": {
+                    "type": "boolean",
+                    "name": "solo3",
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "value": false,
+                    "parameter": {
+                        "name": "Solo 3",
+                        "description": "Solo 3 (off or on)"
+                    }
+                },
+                "75": {
+                    "type": "float32",
+                    "name": "tune3",
+                    "value": 1.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.25,
+                        "max": 4.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Tune 3",
+                        "description": "Tune 3 (0.25 to 4.0)",
+                        "fractionDigits": 2
+                    }
+                },
+                "76": {
+                    "type": "float32",
+                    "name": "decay3",
+                    "value": 0.12,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.02,
+                        "max": 3.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Decay 3",
+                        "description": "Decay 3 in seconds (0.02 to 3.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
+                },
+                "77": {
+                    "type": "float32",
+                    "name": "tone3",
+                    "value": 0.7,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Tone 3",
+                        "description": "Tone 3 (0.0 to 1.0)"
+                    }
+                },
+                "78": {
+                    "type": "float32",
+                    "name": "bend3",
+                    "value": 2.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 24,
+                        "scaling": "linear"
+                    },
+                    "unit": "st",
+                    "parameter": {
+                        "name": "Bend 3",
+                        "description": "Bend 3 in semitones (0 to 24)",
+                        "fractionDigits": 1
+                    }
+                },
+                "79": {
+                    "type": "float32",
+                    "name": "strike3",
+                    "value": 0.6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Strike 3",
+                        "description": "Strike 3 (0.0 to 1.0)"
+                    }
+                },
+                "80": {
+                    "type": "float32",
+                    "name": "position3",
+                    "value": 0.4,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Position 3",
+                        "description": "Position 3 (0.0 to 1.0)"
+                    }
+                },
+                "81": {
+                    "type": "float32",
+                    "name": "ring3",
+                    "value": 0.5,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Ring 3",
+                        "description": "Ring 3 (0.0 to 1.0)"
+                    }
+                },
+                "82": {
+                    "type": "float32",
+                    "name": "damp3",
+                    "value": 0.3,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Damp 3",
+                        "description": "Damp 3 (0.0 to 1.0)"
+                    }
+                },
+                "83": {
+                    "type": "float32",
+                    "name": "wires3",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Wires 3",
+                        "description": "Wires 3 (0.0 to 1.0)"
+                    }
+                },
+                "84": {
+                    "type": "float32",
+                    "name": "wireDecay3",
+                    "value": 0.25,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.02,
+                        "max": 2.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Wire Decay 3",
+                        "description": "Wire Decay 3 in seconds (0.02 to 2.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
+                },
+                "85": {
+                    "type": "float32",
+                    "name": "wireTone3",
+                    "value": 0.45,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Wire Tone 3",
+                        "description": "Wire Tone 3 (0.0 to 1.0)"
+                    }
+                },
+                "86": {
+                    "type": "float32",
+                    "name": "tension3",
+                    "value": 0.6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Tension 3",
+                        "description": "Tension 3 (0.0 to 1.0)"
+                    }
+                },
+                "87": {
+                    "type": "float32",
+                    "name": "snap3",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Snap 3",
+                        "description": "Snap 3 (0.0 to 1.0)"
+                    }
+                },
+                "88": {
+                    "type": "float32",
+                    "name": "rim3",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Rim 3",
+                        "description": "Rim 3 (0.0 to 1.0)"
+                    }
+                },
+                "89": {
+                    "type": "float32",
+                    "name": "delay3",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0,
+                        "max": 0.05,
+                        "scaling": "linear"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Delay 3",
+                        "description": "Delay 3 in seconds (0 to 0.05)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
+                }
+            }
+        },
+        "pointerRules": {
+            "accepts": [
+                "Device",
+                "Selection",
+                "MetaData",
+                "SideChain"
+            ],
+            "mandatory": false
+        },
+        "tags": {
+            "type": "device",
+            "device-type": "instrument",
+            "content": "notes"
+        }
+    }
+]
