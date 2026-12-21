@@ -1,12 +1,12 @@
 {
     "id": "polinom.bettersnare",
     "key": "BetterSnare",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "kind": "instrument",
     "name": "Better Snare",
     "icon": "OpenDrum",
     "brief": "Layered snare",
-    "description": "Snares from up to three layers, each a body of its own type (maple, brass, steel, piccolo, field, deep, cajon, frame drum, wood block, plank, steel pipe, trash can, sheet metal, bucket, 808, 909 or noise) with wires, snap and rim, a pre-attack (reverse, riser, suck, flam or ruff) and punch, drive, clip and room. Community build by polinom",
+    "description": "Snares from up to three layers, each a body of its own type (maple, brass, steel, piccolo, field, deep, cajon, frame drum, wood block, plank, steel pipe, trash can, sheet metal, bucket, 808, 909 or noise) with wires, a noise of its own (white, pink, brown, crackle, metal or digital, at its pitch and width), snap and rim, a pre-attack (reverse, riser, suck, flam or ruff) and punch, drive, clip and room. Community build by polinom",
     "manual": "",
     "tags": [
         "drums",

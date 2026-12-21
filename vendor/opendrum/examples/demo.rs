@@ -1,7 +1,7 @@
 //! Renders the demo: every Type alone, then stacked kits, `cargo run --release --example demo -- <file.wav>`.
 
 use opendrum::common::Play;
-use opendrum::better_snare::{Kind, Layer, Pre, BetterSnare, BetterSnareParams, KINDS};
+use opendrum::better_snare::{Kind, Layer, Noise, Pre, BetterSnare, BetterSnareParams, KINDS};
 use std::io::Write;
 
 const RATE: f32 = 48_000.0;
@@ -102,9 +102,31 @@ fn kits() -> Vec<(&'static str, BetterSnareParams, f32, Vec<(f32, f32)>)> {
     ]
 }
 
+// each noise colour under a 909 body, then White swept in pitch and in width
+fn noises(out: &mut (Vec<f32>, Vec<f32>)) {
+    let base = |noise_type: Noise, pitch: f32, width: f32| BetterSnareParams {punch: 0.3, clip: 0.2, room: 0.15,
+        layers: [Layer {wires: 0.0, snap: 0.3, decay: 0.2, bend: 7.0, noise: 0.8, noise_type, noise_pitch: pitch,
+            noise_width: width, noise_decay: 0.25, ..Layer::of(Kind::Nine, 1.0)},
+            Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Noise, 0.0)], ..BetterSnareParams::default()};
+    let hits = [(0.0, 1.0), (1.0, 0.9), (2.0, 1.0), (3.0, 0.9)];
+    for index in 0..6 {
+        eprintln!("{:6.1}s {:?}", out.0.len() as f32 / RATE, Noise::of(index as f32));
+        play(&base(Noise::of(index as f32), 3000.0, 0.6), &hits, 4.0, 120.0, out);
+    }
+    eprintln!("{:6.1}s White pitch 500 to 10000 Hz, narrow", out.0.len() as f32 / RATE);
+    for pitch in [500.0, 1000.0, 2000.0, 4000.0, 7000.0, 10000.0] {play(&base(Noise::White, pitch, 0.15), &[(0.0, 1.0)], 1.0, 120.0, out);}
+    eprintln!("{:6.1}s White width 0 to 1 at 3000 Hz", out.0.len() as f32 / RATE);
+    for width in [0.0, 0.25, 0.5, 0.75, 1.0] {play(&base(Noise::White, 3000.0, width), &[(0.0, 1.0)], 1.0, 120.0, out);}
+}
+
 fn main() {
     let path = std::env::args().nth(1).unwrap_or_else(|| "demo.wav".into());
     let mut out = (Vec::new(), Vec::new());
+    if std::env::args().nth(2).as_deref() == Some("noise") {
+        noises(&mut out);
+        write(&path, &out.0, &out.1);
+        return;
+    }
     let gap = |out: &mut (Vec<f32>, Vec<f32>)| {out.0.extend(vec![0.0; 24000]); out.1.extend(vec![0.0; 24000]);};
     for index in 0..KINDS {
         play(&alone(Kind::of(index as f32)), &[(0.0, 1.0), (1.0, 0.75)], 2.0, 120.0, &mut out);

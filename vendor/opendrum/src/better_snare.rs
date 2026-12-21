@@ -52,11 +52,37 @@ impl Pre {
     }
 }
 
+/// The colour of a layer's noise.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Noise {#[default] White, Pink, Brown, Crackle, Metal, Digital}
+
+impl Noise {
+    pub fn of(value: f32) -> Self {
+        match value as i32 {
+            1 => Noise::Pink, 2 => Noise::Brown, 3 => Noise::Crackle, 4 => Noise::Metal, 5 => Noise::Digital, _ => Noise::White
+        }
+    }
+}
+
+// the 808's six square oscillators of its cymbal as ratios over the highest, under the noise's Pitch
+const METAL_RATIOS: [f32; 6] = [0.257, 0.381, 0.462, 0.653, 0.675, 1.0];
+// a crackle fires this often per sample
+const CRACKLE_CHANCE: f32 = 0.02;
+// the noise band's Q at Width 1 and how many octaves narrower Width 0 makes it
+const NOISE_Q: f32 = 0.5;
+const NOISE_NARROW: f32 = 5.0;
+// the band's level stays put over Pitch and Width against this centre
+const NOISE_REFERENCE: f32 = 3000.0;
+const NOISE_REFERENCE_Q: f32 = 2.0;
+const NOISE_KNOB: f32 = 1.2;
+// each colour's level, alike in the band around the reference
+const NOISE_GAINS: [f32; 6] = [1.7, 2.0, 9.0, 2.2, 0.85, 2.0];
+
 // the Sync choices in beats, 0 is free (Length in seconds)
 const SYNC_BEATS: [f32; 7] = [0.0, 0.125, 0.25, 0.5, 1.0, 2.0, 4.0];
 
 // the lowest mode in Hz, the modes as ratios over it, their levels and scales of Decay, where they sound (0 struck
-// at the centre, 1 at the edge), the level of the body's own noise, its band over the lowest mode and the output
+// at the centre, 1 at the edge), the level of the body's own noise and the output
 struct Body {
     hertz: f32,
     ratios: [f32; MODES],
@@ -64,7 +90,6 @@ struct Body {
     decays: [f32; MODES],
     edge: [f32; MODES],
     noise: f32,
-    band: f32,
     gain: f32
 }
 
@@ -77,61 +102,60 @@ const BAR_EDGE: [f32; MODES] = [0.3, 0.7, 0.9, 1.0, 0.4, 0.7, 0.9, 1.0];
 const BODIES: [Body; KINDS] = [
     // maple shell, a warm wooden snare
     Body {hertz: 185.0, ratios: HEAD, levels: [1.0, 0.75, 0.55, 0.45, 0.35, 0.25, 0.18, 0.12],
-        decays: [1.0, 0.6, 0.45, 0.5, 0.35, 0.3, 0.25, 0.2], edge: HEAD_EDGE, noise: 0.0, band: 1.0, gain: 1.0},
+        decays: [1.0, 0.6, 0.45, 0.5, 0.35, 0.3, 0.25, 0.2], edge: HEAD_EDGE, noise: 0.0, gain: 1.0},
     // brass shell, its own two rings over the head
     Body {hertz: 200.0, ratios: [1.0, 1.59, 2.14, 2.30, 2.65, 2.92, 4.42, 6.15],
         levels: [1.0, 0.7, 0.5, 0.4, 0.3, 0.2, 0.3, 0.22], decays: [1.0, 0.6, 0.45, 0.5, 0.35, 0.3, 1.8, 1.5],
-        edge: [0.0, 0.8, 0.9, 0.2, 1.0, 0.8, 0.5, 0.5], noise: 0.0, band: 1.0, gain: 1.0},
+        edge: [0.0, 0.8, 0.9, 0.2, 1.0, 0.8, 0.5, 0.5], noise: 0.0, gain: 1.0},
     // steel shell, brighter and longer rings
     Body {hertz: 215.0, ratios: [1.0, 1.59, 2.14, 2.30, 2.65, 2.92, 5.1, 7.35],
         levels: [1.0, 0.65, 0.5, 0.4, 0.3, 0.22, 0.35, 0.25], decays: [0.9, 0.55, 0.4, 0.45, 0.3, 0.25, 1.6, 1.3],
-        edge: [0.0, 0.8, 0.9, 0.2, 1.0, 0.8, 0.5, 0.5], noise: 0.0, band: 1.0, gain: 1.0},
+        edge: [0.0, 0.8, 0.9, 0.2, 1.0, 0.8, 0.5, 0.5], noise: 0.0, gain: 1.0},
     // piccolo, a shallow, tight and high snare
     Body {hertz: 330.0, ratios: HEAD, levels: [1.0, 0.85, 0.7, 0.5, 0.45, 0.35, 0.3, 0.2],
-        decays: [0.7, 0.5, 0.4, 0.4, 0.3, 0.25, 0.2, 0.18], edge: HEAD_EDGE, noise: 0.0, band: 1.0, gain: 1.0},
+        decays: [0.7, 0.5, 0.4, 0.4, 0.3, 0.25, 0.2, 0.18], edge: HEAD_EDGE, noise: 0.0, gain: 1.0},
     // field drum, deep and loose
     Body {hertz: 140.0, ratios: HEAD, levels: [1.0, 0.6, 0.5, 0.5, 0.3, 0.25, 0.2, 0.15],
-        decays: [1.3, 0.8, 0.6, 0.7, 0.5, 0.4, 0.35, 0.3], edge: HEAD_EDGE, noise: 0.0, band: 1.0, gain: 1.0},
+        decays: [1.3, 0.8, 0.6, 0.7, 0.5, 0.4, 0.35, 0.3], edge: HEAD_EDGE, noise: 0.0, gain: 1.0},
     // a deep rock snare, fat and low
     Body {hertz: 125.0, ratios: HEAD, levels: [1.0, 0.55, 0.4, 0.35, 0.25, 0.18, 0.12, 0.08],
-        decays: [1.4, 0.7, 0.5, 0.55, 0.4, 0.3, 0.25, 0.2], edge: HEAD_EDGE, noise: 0.0, band: 1.0, gain: 1.0},
+        decays: [1.4, 0.7, 0.5, 0.55, 0.4, 0.3, 0.25, 0.2], edge: HEAD_EDGE, noise: 0.0, gain: 1.0},
     // cajon, the box's bass at the centre and the front plate's slap at the edge
     Body {hertz: 95.0, ratios: [1.0, 2.62, 3.41, 4.18, 5.6, 6.93, 8.5, 10.3],
         levels: [1.0, 0.5, 0.45, 0.4, 0.35, 0.3, 0.22, 0.15], decays: [1.0, 0.25, 0.2, 0.18, 0.15, 0.12, 0.1, 0.08],
-        edge: [0.0, 0.9, 0.9, 0.9, 1.0, 1.0, 1.0, 1.0], noise: 0.0, band: 1.0, gain: 1.5},
+        edge: [0.0, 0.9, 0.9, 0.9, 1.0, 1.0, 1.0, 1.0], noise: 0.0, gain: 1.5},
     // frame drum, a wide skin that rings
     Body {hertz: 110.0, ratios: HEAD, levels: [1.0, 0.7, 0.6, 0.45, 0.4, 0.3, 0.25, 0.2],
-        decays: [1.5, 1.1, 0.9, 0.9, 0.7, 0.6, 0.5, 0.45], edge: HEAD_EDGE, noise: 0.0, band: 1.0, gain: 1.0},
+        decays: [1.5, 1.1, 0.9, 0.9, 0.7, 0.6, 0.5, 0.45], edge: HEAD_EDGE, noise: 0.0, gain: 1.0},
     // wood block, a hollow bar of hard wood
     Body {hertz: 780.0, ratios: [1.0, 2.76, 5.40, 8.93, 1.0, 1.0, 1.0, 1.0], levels: [1.0, 0.45, 0.25, 0.12, 0.0, 0.0, 0.0, 0.0],
-        decays: [0.3, 0.18, 0.1, 0.06, 0.1, 0.1, 0.1, 0.1], edge: BAR_EDGE, noise: 0.0, band: 1.0, gain: 2.2},
+        decays: [0.3, 0.18, 0.1, 0.06, 0.1, 0.1, 0.1, 0.1], edge: BAR_EDGE, noise: 0.0, gain: 2.2},
     // a plank, a dense and dry knock
     Body {hertz: 240.0, ratios: [1.0, 1.73, 2.41, 3.12, 3.9, 4.8, 5.7, 6.9], levels: [1.0, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2],
-        decays: [0.25, 0.2, 0.17, 0.14, 0.12, 0.1, 0.08, 0.07], edge: BAR_EDGE, noise: 0.0, band: 1.0, gain: 1.2},
+        decays: [0.25, 0.2, 0.17, 0.14, 0.12, 0.1, 0.08, 0.07], edge: BAR_EDGE, noise: 0.0, gain: 1.2},
     // steel pipe, a free bar's modes in close pairs that beat
     Body {hertz: 410.0, ratios: [1.0, 1.004, 2.756, 2.77, 5.404, 5.43, 8.933, 13.34],
         levels: [1.0, 0.7, 0.6, 0.4, 0.4, 0.25, 0.25, 0.15], decays: [3.0, 2.8, 2.2, 2.0, 1.5, 1.4, 1.1, 0.8],
-        edge: BAR_EDGE, noise: 0.0, band: 1.0, gain: 1.0},
+        edge: BAR_EDGE, noise: 0.0, gain: 1.0},
     // trash can, dense metal that rattles
     Body {hertz: 290.0, ratios: [1.0, 1.37, 1.81, 2.27, 2.89, 3.51, 4.33, 5.27],
         levels: [0.8, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4], decays: [0.6, 0.55, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25],
-        edge: EVEN, noise: 0.3, band: 8.0, gain: 0.75},
+        edge: EVEN, noise: 0.3, gain: 0.75},
     // a metal sheet, a long thin shimmer
     Body {hertz: 160.0, ratios: [1.0, 1.48, 2.1, 2.67, 3.43, 4.2, 5.31, 6.6],
         levels: [0.7, 0.9, 1.0, 0.9, 0.8, 0.7, 0.6, 0.5], decays: [2.0, 1.8, 1.6, 1.4, 1.2, 1.0, 0.9, 0.8],
-        edge: EVEN, noise: 0.12, band: 15.0, gain: 0.6},
+        edge: EVEN, noise: 0.12, gain: 0.6},
     // a plastic bucket, a short hollow thud
     Body {hertz: 160.0, ratios: [1.0, 1.52, 2.05, 2.6, 3.2, 3.9, 4.7, 5.6], levels: [1.0, 0.5, 0.35, 0.25, 0.2, 0.15, 0.1, 0.08],
-        decays: [0.35, 0.2, 0.15, 0.12, 0.1, 0.08, 0.07, 0.06], edge: HEAD_EDGE, noise: 0.03, band: 4.0, gain: 1.6},
+        decays: [0.35, 0.2, 0.15, 0.12, 0.1, 0.08, 0.07, 0.06], edge: HEAD_EDGE, noise: 0.03, gain: 1.6},
     // the 808's two bridged-T oscillators
     Body {hertz: 238.0, ratios: [1.0, 2.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], levels: [1.0, 0.55, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-        decays: [1.0, 0.55, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], edge: EVEN, noise: 0.0, band: 1.0, gain: 2.0},
+        decays: [1.0, 0.55, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], edge: EVEN, noise: 0.0, gain: 2.0},
     // the 909's two oscillators
     Body {hertz: 180.0, ratios: [1.0, 1.83, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], levels: [1.0, 0.7, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-        decays: [1.0, 0.7, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], edge: EVEN, noise: 0.0, band: 1.0, gain: 1.8},
+        decays: [1.0, 0.7, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], edge: EVEN, noise: 0.0, gain: 1.8},
     // noise alone, a burst to layer
-    Body {hertz: 1000.0, ratios: [1.0; MODES], levels: [0.0; MODES], decays: [1.0; MODES], edge: EVEN, noise: 1.0,
-        band: 3.0, gain: 2.5}
+    Body {hertz: 1000.0, ratios: [1.0; MODES], levels: [0.0; MODES], decays: [1.0; MODES], edge: EVEN, noise: 1.0, gain: 1.4}
 ];
 
 // the metal hoop a rimshot rings, in Hz, levels and seconds
@@ -153,7 +177,7 @@ const WIRE_SPAN: f32 = 1.8;
 const WIRE_GAIN: f32 = 0.9;
 // loose wires answer the head this late
 const WIRE_LAG: f32 = 0.004;
-const NOISE_GAIN: f32 = 1.2;
+const NOISE_GAIN: f32 = 0.7;
 const SNAP_GAIN: f32 = 0.6;
 const SNAP_LOW: f32 = 1500.0;
 // a stick against the rim pushes the strike this far to the edge and adds this much snap
@@ -220,14 +244,20 @@ pub struct Layer {
     pub tension: f32,
     pub snap: f32,
     pub rim: f32,
-    pub delay: f32
+    pub delay: f32,
+    pub noise: f32,
+    pub noise_type: Noise,
+    pub noise_pitch: f32,
+    pub noise_width: f32,
+    pub noise_decay: f32
 }
 
 impl Layer {
     pub const fn of(kind: Kind, level: f32) -> Self {
         Self {kind, level, pan: 0.0, mute: false, solo: false, tune: 1.0, decay: 0.3, tone: 0.5, bend: 2.0,
             strike: 0.6, position: 0.4, ring: 0.5, damp: 0.3, wires: 0.6, wire_decay: 0.25, wire_tone: 0.45,
-            tension: 0.6, snap: 0.4, rim: 0.0, delay: 0.0}
+            tension: 0.6, snap: 0.4, rim: 0.0, delay: 0.0,
+            noise: 0.0, noise_type: Noise::White, noise_pitch: 3000.0, noise_width: 0.6, noise_decay: 0.15}
     }
 }
 
@@ -255,7 +285,8 @@ impl Default for BetterSnareParams {
     fn default() -> Self {
         let body = Layer {wires: 0.7, ..Layer::of(Kind::Maple, 1.0)};
         let punch = Layer {decay: 0.18, bend: 7.0, wires: 0.0, snap: 0.2, position: 0.2, ..Layer::of(Kind::Nine, 0.5)};
-        let crack = Layer {decay: 0.12, tone: 0.7, wires: 0.0, snap: 0.0, ..Layer::of(Kind::Noise, 0.35)};
+        let crack = Layer {decay: 0.12, tone: 0.7, wires: 0.0, snap: 0.0, noise_pitch: 4500.0, noise_decay: 0.12,
+            ..Layer::of(Kind::Noise, 0.35)};
         Self {volume: 0.0, velocity: 0.5, play: Play::Mono, width: 0.5, pre: Pre::Off, sync: 0.0, length: 0.25,
             amount: 0.7, pre_tone: 0.6, curve: 0.0, punch: 0.3, drive: 0.0, clip: 0.2, room: 0.15,
             layers: [body, punch, crack]}
@@ -303,9 +334,14 @@ struct Sound {
     wire: f32,
     wait: u32,
     body_noise: f32,
-    noise: [WhiteNoise; 2],
+    noise: [WhiteNoise; 4],
+    colour: [[f32; 3]; 2],
+    held: [f32; 2],
+    phases: [f32; 6],
+    hold: f32,
+    band_shape: SvfCoefficients,
     wires: [[Svf; 2]; 2],
-    band: Svf,
+    band: [Svf; 2],
     click: Click,
     clicked: u32,
     // the reverse runs between these samples, then the hit
@@ -351,7 +387,10 @@ struct Shape {
     wire: [SvfCoefficients; 2],
     noise_level: f32,
     noise_fall: f32,
-    band: SvfCoefficients,
+    noise_type: Noise,
+    noise_pitch: f32,
+    noise_q: f32,
+    noise_decay: f32,
     snap: f32,
     click: ClickShape,
     gains: [f32; 2],
@@ -403,10 +442,13 @@ impl Shape {
         shape.tension = tension;
         shape.wire = [(centre / WIRE_SPAN).min(nyquist), (centre * WIRE_SPAN * (1.0 + tension * 0.5)).min(nyquist)]
             .map(|hertz| SvfCoefficients::new(hertz, 0.9, sample_rate));
-        shape.noise_level = body.noise * body.gain * NOISE_GAIN;
-        shape.noise_fall = radius(decay, sample_rate);
-        let band = (lowest * body.band * libm::exp2f((tone - 0.5) * 2.0)).clamp(60.0, nyquist);
-        shape.band = SvfCoefficients::new(band, 0.8, sample_rate);
+        shape.noise_type = layer.noise_type;
+        shape.noise_pitch = layer.noise_pitch.clamp(20.0, 20000.0);
+        shape.noise_q = NOISE_Q * libm::exp2f((1.0 - layer.noise_width.clamp(0.0, 1.0)) * NOISE_NARROW);
+        let flat = libm::sqrtf(shape.noise_q / NOISE_REFERENCE_Q * NOISE_REFERENCE / shape.noise_pitch).min(8.0);
+        shape.noise_level = (body.noise * body.gain * NOISE_GAIN + layer.noise.clamp(0.0, 1.0) * NOISE_KNOB) * flat;
+        shape.noise_decay = layer.noise_decay.max(0.005);
+        shape.noise_fall = radius(shape.noise_decay, sample_rate);
         shape.snap = (layer.snap.clamp(0.0, 1.0) + rim * RIM_SNAP) * SNAP_GAIN;
         shape.click = ClickShape::new(SNAP_LOW * libm::exp2f(strike * 3.0), sample_rate);
         let pan = layer.pan.clamp(-1.0, 1.0);
@@ -424,6 +466,9 @@ impl Sound {
             let radius = if self.reversing {1.0 / shape.radius[index]} else {shape.radius[index]};
             oscillator.tune(hertz, radius, sample_rate);
         }
+        let pitch = (shape.noise_pitch * scale).min(sample_rate * 0.45);
+        self.band_shape = SvfCoefficients::new(pitch, shape.noise_q, sample_rate);
+        self.hold = (shape.noise_pitch * scale / sample_rate).min(1.0);
     }
 
     // strikes every oscillator, the wires and the snap at `level`
@@ -449,8 +494,54 @@ impl Sound {
         }
         self.bend = 0.0;
         self.wire = level * libm::expf(-6.91 * seconds / (shape.wire_decay * sharp));
-        self.body_noise = level * libm::expf(-6.91 * seconds / (shape.decay * sharp));
+        self.body_noise = level * libm::expf(-6.91 * seconds / (shape.noise_decay * sharp));
         self.wait = 0;
+    }
+
+    // both sides of the noise in its colour, the right one spread from the left by Width
+    fn colour_noise(&mut self, kind: Noise, spread: &[f32; 2]) -> [f32; 2] {
+        let whites = [self.noise[2].next(), self.noise[3].next()];
+        let mut sides = [whites[0], whites[0] * spread[0] + whites[1] * spread[1]];
+        match kind {
+            Noise::White => {}
+            Noise::Pink => for (side, value) in sides.iter_mut().enumerate() {
+                let state = &mut self.colour[side];
+                state[0] = 0.99765 * state[0] + *value * 0.099046;
+                state[1] = 0.963 * state[1] + *value * 0.2965164;
+                state[2] = 0.57 * state[2] + *value * 1.0526913;
+                *value = (state[0] + state[1] + state[2] + *value * 0.1848) * 0.3;
+            },
+            Noise::Brown => for (side, value) in sides.iter_mut().enumerate() {
+                let state = &mut self.colour[side];
+                state[0] = (state[0] + *value * 0.02) / 1.02;
+                *value = state[0] * 3.5;
+            },
+            Noise::Crackle => for value in sides.iter_mut() {
+                let chance = (self.noise[2].next() + 1.0) * 0.5;
+                *value = if chance < CRACKLE_CHANCE {value.signum() * 4.0} else {0.0};
+            },
+            Noise::Metal => {
+                let mut sum = 0.0;
+                for (phase, ratio) in self.phases.iter_mut().zip(METAL_RATIOS.iter()) {
+                    let step = (self.hold * ratio).min(0.5);
+                    *phase += step;
+                    if *phase >= 1.0 {*phase -= 1.0;}
+                    sum += crate::common::square(*phase, step.max(1e-6));
+                }
+                let metal = sum * 0.3;
+                sides = [metal + whites[0] * 0.1, metal + whites[1] * 0.1 * spread[1]];
+            }
+            Noise::Digital => {
+                self.phases[0] += self.hold;
+                if self.phases[0] >= 1.0 {
+                    self.phases[0] -= libm::floorf(self.phases[0]);
+                    self.held = sides;
+                }
+                sides = self.held;
+            }
+        }
+        let gain = NOISE_GAINS[kind as usize];
+        [sides[0] * gain, sides[1] * gain]
     }
 
     fn quiet(&self) -> bool {
@@ -476,14 +567,18 @@ impl Voice {
             self.sweep.iter_mut().chain(self.tone.iter_mut()).for_each(Svf::reset);
         }
         for (slot, sound) in self.sounds.iter_mut().enumerate() {
-            *sound = Sound {noise: sound.noise, wires: sound.wires, band: sound.band, click: sound.click, ..Sound::default()};
+            *sound = Sound {noise: sound.noise, wires: sound.wires, band: sound.band, click: sound.click, colour: sound.colour,
+                ..Sound::default()};
             let seed = age.wrapping_mul(0x85EB_CA6B) ^ (0x5C4B + slot as u32 * 0x1F3);
             sound.noise[0].reset(seed);
             sound.noise[1].reset(seed ^ 0xA5A5);
+            sound.noise[2].reset(seed ^ 0x5A5A);
+            sound.noise[3].reset(seed ^ 0xC3C3);
             sound.click.reset(seed ^ 0x3C3C, restart);
             if restart {
                 sound.wires.iter_mut().flatten().for_each(Svf::reset);
-                sound.band.reset();
+                sound.band.iter_mut().for_each(Svf::reset);
+                sound.colour = [[0.0; 3]; 2];
             }
             (sound.hit_at, sound.reverse_from, sound.graces) = (u32::MAX, u32::MAX, [u32::MAX; 2]);
         }
@@ -568,9 +663,11 @@ impl Voice {
                 sound.wire = 0.0;
             }
             if shape.noise_level > 0.0 && sound.body_noise > SILENT * 0.1 {
-                let band = sound.band.process(first, &shape.band).band * sound.body_noise * shape.noise_level;
-                sides[0] += band;
-                sides[1] += band;
+                let sources = sound.colour_noise(shape.noise_type, &block.spread);
+                for (side, source) in sources.into_iter().enumerate() {
+                    let band = sound.band[side].process(source, &sound.band_shape).band;
+                    sides[side] += band * sound.body_noise * shape.noise_level;
+                }
                 sound.body_noise = fall(sound.body_noise, shape.noise_fall, sound.reversing);
             } else {
                 sound.body_noise = 0.0;
@@ -993,5 +1090,83 @@ mod tests {
         let params = BetterSnareParams {clip: 1.0, volume: 0.0, room: 0.0, ..BetterSnareParams::default()};
         let level = peak(&render(&params, 0.5, 120.0).0);
         assert!(level <= CLIP_CEILING * 1.15, "{level}");
+    }
+}
+
+#[cfg(test)]
+mod noise_tests {
+    use super::*;
+
+    const RATE: f32 = 48_000.0;
+
+    fn noise_alone(noise_type: Noise, pitch: f32, width: f32) -> Vec<f32> {
+        let layer = Layer {wires: 0.0, snap: 0.0, noise: 1.0, noise_type, noise_pitch: pitch, noise_width: width,
+            noise_decay: 0.3, ..Layer::of(Kind::Maple, 1.0)};
+        let silent = Layer {noise: 0.0, ..layer};
+        let params = Quiet::params(layer);
+        let mut engine = BetterSnare::new(RATE);
+        engine.note_on(1, 1.0, 0.0, &params);
+        let mut output = vec![0.0; (0.4 * RATE) as usize];
+        engine.process(&params, 120.0, &mut output);
+        let params = Quiet::params(silent);
+        let mut engine = BetterSnare::new(RATE);
+        engine.note_on(1, 1.0, 0.0, &params);
+        let mut body = vec![0.0; (0.4 * RATE) as usize];
+        engine.process(&params, 120.0, &mut body);
+        output.iter_mut().zip(body.iter()).for_each(|(value, dry)| *value -= dry);
+        output
+    }
+
+    struct Quiet;
+
+    impl Quiet {
+        fn params(layer: Layer) -> BetterSnareParams {
+            BetterSnareParams {punch: 0.0, clip: 0.0, room: 0.0,
+                layers: [layer, Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Noise, 0.0)], ..BetterSnareParams::default()}
+        }
+    }
+
+    fn rms(samples: &[f32]) -> f32 {libm::sqrtf(samples.iter().map(|value| value * value).sum::<f32>() / samples.len() as f32)}
+
+    // the frequency with the most energy, by correlating with sines a quarter tone apart
+    fn strongest(samples: &[f32]) -> f32 {
+        let mut best = (0.0, 0.0);
+        let mut hertz = 200.0f32;
+        while hertz < 12000.0 {
+            let omega = core::f32::consts::TAU * hertz / RATE;
+            let (mut re, mut im) = (0.0, 0.0);
+            for (index, value) in samples.iter().enumerate() {
+                re += value * libm::cosf(omega * index as f32);
+                im += value * libm::sinf(omega * index as f32);
+            }
+            let power = re * re + im * im;
+            if power > best.1 {best = (hertz, power);}
+            hertz *= libm::exp2f(1.0 / 24.0);
+        }
+        best.0
+    }
+
+    #[test]
+    fn every_noise_type_sounds_at_a_like_level() {
+        for index in 0..6 {
+            let kind = Noise::of(index as f32);
+            let level = 20.0 * libm::log10f(rms(&noise_alone(kind, 3000.0, 0.6)[..4800]));
+            assert!((-20.0..-13.0).contains(&level), "{kind:?} at {level} dB");
+        }
+    }
+
+    #[test]
+    fn a_narrow_noise_sounds_at_its_pitch() {
+        for pitch in [800.0, 2000.0, 5000.0] {
+            let samples = noise_alone(Noise::White, pitch, 0.0);
+            let found = strongest(&samples[..4800]);
+            assert!((found / pitch - 1.0).abs() < 0.08, "{pitch} found {found}");
+        }
+    }
+
+    #[test]
+    fn the_noise_falls_over_its_decay() {
+        let samples = noise_alone(Noise::Pink, 3000.0, 0.6);
+        assert!(rms(&samples[14000..14400]) < rms(&samples[..400]) * 0.05);
     }
 }

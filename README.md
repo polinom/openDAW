@@ -58,6 +58,11 @@ Every layer has one of 17 bodies, each a set of modes with their own levels, rin
 | Wire Decay | how long the wires buzz |
 | Wire Tone | the wires' band, low to high |
 | Tension | loose wires rattle with the head and answer late, tight wires hiss at once |
+| Noise | the level of the layer's own noise, under the body (the Noise, Trash Can, Sheet Metal and Bucket bodies have some of it already) |
+| Noise Type | White, Pink, Brown, Crackle (sparse dust), Metal (the 808 cymbal's six squares) or Digital (sample and hold at the pitch) |
+| Noise Pitch | the centre of the noise's band in Hz |
+| Noise Width | narrow and pitched (0) to broad (1) |
+| Noise Decay | how long the noise lasts |
 | Snap | the stick's click |
 | Rim | a rimshot: the hoop rings, the strike moves to the edge |
 | Delay | starts this layer up to 50 ms late, for fat flams between layers |

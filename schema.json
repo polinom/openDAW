@@ -1684,6 +1684,372 @@
                         "unitPrefix": true,
                         "fractionDigits": 1
                     }
+                },
+                "90": {
+                    "type": "float32",
+                    "name": "noise",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Noise 1",
+                        "description": "Noise 1 (0.0 to 1.0)"
+                    }
+                },
+                "91": {
+                    "type": "int32",
+                    "name": "noiseType",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 6
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Noise Type 1",
+                        "labels": [
+                            "White",
+                            "Pink",
+                            "Brown",
+                            "Crackle",
+                            "Metal",
+                            "Digital"
+                        ],
+                        "description": "Noise Type 1 (0-5): White, Pink, Brown, Crackle, Metal, Digital"
+                    }
+                },
+                "92": {
+                    "type": "float32",
+                    "name": "noisePitch",
+                    "value": 3000.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 100.0,
+                        "max": 16000.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "Hz",
+                    "parameter": {
+                        "name": "Noise Pitch 1",
+                        "description": "Noise Pitch 1 in Hz (100.0 to 16000.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 0
+                    }
+                },
+                "93": {
+                    "type": "float32",
+                    "name": "noiseWidth",
+                    "value": 0.6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Noise Width 1",
+                        "description": "Noise Width 1 (0.0 to 1.0)"
+                    }
+                },
+                "94": {
+                    "type": "float32",
+                    "name": "noiseDecay",
+                    "value": 0.15,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.02,
+                        "max": 2.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Noise Decay 1",
+                        "description": "Noise Decay 1 in seconds (0.02 to 2.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
+                },
+                "95": {
+                    "type": "float32",
+                    "name": "noise2",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Noise 2",
+                        "description": "Noise 2 (0.0 to 1.0)"
+                    }
+                },
+                "96": {
+                    "type": "int32",
+                    "name": "noiseType2",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 6
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Noise Type 2",
+                        "labels": [
+                            "White",
+                            "Pink",
+                            "Brown",
+                            "Crackle",
+                            "Metal",
+                            "Digital"
+                        ],
+                        "description": "Noise Type 2 (0-5): White, Pink, Brown, Crackle, Metal, Digital"
+                    }
+                },
+                "97": {
+                    "type": "float32",
+                    "name": "noisePitch2",
+                    "value": 3000.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 100.0,
+                        "max": 16000.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "Hz",
+                    "parameter": {
+                        "name": "Noise Pitch 2",
+                        "description": "Noise Pitch 2 in Hz (100.0 to 16000.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 0
+                    }
+                },
+                "98": {
+                    "type": "float32",
+                    "name": "noiseWidth2",
+                    "value": 0.6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Noise Width 2",
+                        "description": "Noise Width 2 (0.0 to 1.0)"
+                    }
+                },
+                "99": {
+                    "type": "float32",
+                    "name": "noiseDecay2",
+                    "value": 0.15,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.02,
+                        "max": 2.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Noise Decay 2",
+                        "description": "Noise Decay 2 in seconds (0.02 to 2.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
+                },
+                "100": {
+                    "type": "float32",
+                    "name": "noise3",
+                    "value": 0.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Noise 3",
+                        "description": "Noise 3 (0.0 to 1.0)"
+                    }
+                },
+                "101": {
+                    "type": "int32",
+                    "name": "noiseType3",
+                    "value": 0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "length": 6
+                    },
+                    "unit": "",
+                    "parameter": {
+                        "name": "Noise Type 3",
+                        "labels": [
+                            "White",
+                            "Pink",
+                            "Brown",
+                            "Crackle",
+                            "Metal",
+                            "Digital"
+                        ],
+                        "description": "Noise Type 3 (0-5): White, Pink, Brown, Crackle, Metal, Digital"
+                    }
+                },
+                "102": {
+                    "type": "float32",
+                    "name": "noisePitch3",
+                    "value": 4500.0,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 100.0,
+                        "max": 16000.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "Hz",
+                    "parameter": {
+                        "name": "Noise Pitch 3",
+                        "description": "Noise Pitch 3 in Hz (100.0 to 16000.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 0
+                    }
+                },
+                "103": {
+                    "type": "float32",
+                    "name": "noiseWidth3",
+                    "value": 0.6,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": "unipolar",
+                    "unit": "%",
+                    "parameter": {
+                        "name": "Noise Width 3",
+                        "description": "Noise Width 3 (0.0 to 1.0)"
+                    }
+                },
+                "104": {
+                    "type": "float32",
+                    "name": "noiseDecay3",
+                    "value": 0.12,
+                    "pointerRules": {
+                        "accepts": [
+                            "Modulation",
+                            "Automation",
+                            "MIDIControl",
+                            "MacroMapping"
+                        ],
+                        "mandatory": false
+                    },
+                    "constraints": {
+                        "min": 0.02,
+                        "max": 2.0,
+                        "scaling": "exponential"
+                    },
+                    "unit": "s",
+                    "parameter": {
+                        "name": "Noise Decay 3",
+                        "description": "Noise Decay 3 in seconds (0.02 to 2.0)",
+                        "unitPrefix": true,
+                        "fractionDigits": 1
+                    }
                 }
             }
         },

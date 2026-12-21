@@ -5,6 +5,7 @@ import {OpenDrumEditor} from "./opendrum/OpenDrumEditor"
 const Types = ["Maple", "Brass", "Steel", "Piccolo", "Field", "Deep", "Cajon", "Frame", "Wood Block", "Plank",
     "Steel Pipe", "Trash Can", "Sheet Metal", "Bucket", "808", "909", "Noise"]
 const Pres = ["Off", "Reverse", "Riser", "Suck", "Flam", "Ruff"]
+const Noises = ["White", "Pink", "Brown", "Crackle", "Metal", "Digital"]
 const Syncs = ["Free", "1/32", "1/16", "1/8", "1/4", "1/2", "1 Bar"]
 // each Type's lowest mode at Tune 1 in Hz, as better_snare.rs has them
 const TypeHertz = [185, 200, 215, 330, 140, 125, 95, 110, 780, 240, 410, 290, 160, 160, 238, 180, 1000]
@@ -22,11 +23,13 @@ export default (context: PluginEditorContext): HTMLElement => OpenDrumEditor.cre
             columns: [["kind", "kind2", "kind3"], ["level", "level2", "level3"], ["pan", "pan2", "pan3"]]},
         {title: "LAYER", color: "orange", paged: true,
             columns: [["tune", "decay", "tone", "bend"], ["strike", "position", "ring", "damp"],
-                ["wires", "wireDecay", "wireTone", "tension"], ["snap", "rim", "delay"]]},
+                ["wires", "wireDecay", "wireTone", "tension"], ["noise", "noiseType", "noisePitch", "noiseWidth"],
+                ["noiseDecay", "snap", "rim", "delay"]]},
         {title: "PRE", color: "purple", columns: [["pre", "sync", "length"], ["amount", "preTone", "curve"]]},
         {title: "SMACK", color: "red", columns: [["punch", "drive", "clip", "room"]]},
         {title: "PLAY", color: "cream", columns: [["volume", "width", "velocity", "play"]]}
     ],
-    menus: {kind: Types, kind2: Types, kind3: Types, pre: Pres, sync: Syncs},
+    menus: {kind: Types, kind2: Types, kind3: Types, pre: Pres, sync: Syncs,
+        noiseType: Noises, noiseType2: Noises, noiseType3: Noises},
     pitches: {tune: typeHertz("kind"), tune2: typeHertz("kind2"), tune3: typeHertz("kind3")}
 })
