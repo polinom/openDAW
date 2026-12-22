@@ -2,6 +2,9 @@ component
   display: grid
   grid-template-rows: repeat(9, 17px)
   grid-template-columns: 12em repeat(var(--columns), 4.5em)
+  width: calc(12em + var(--columns) * (4.5em + 4px))
+  min-width: calc(12em + var(--columns) * (4.5em + 4px))
+  height: calc(9 * 17px + 8px)
   row-gap: 1px
   column-gap: 4px
   align-content: start
