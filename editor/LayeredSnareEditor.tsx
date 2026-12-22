@@ -16,6 +16,7 @@ export default (context: PluginEditorContext): HTMLElement => OpenDrumEditor.cre
     engine: "layered_snare",
     pages: {label: "Layer", colors: ["orange", "green", "blue"], named: "kind",
         solo: {level: "level", mute: ["room"]},
+        silence: {mute: "mute", solo: "solo"},
         toggles: [{name: "mute", label: "Mute", icon: "Mute", activeColor: "orange"},
             {name: "solo", label: "Solo", icon: "Solo", activeColor: "yellow"},
             {name: "invert", label: "Invert polarity", text: "Ø", activeColor: "blue"}]},

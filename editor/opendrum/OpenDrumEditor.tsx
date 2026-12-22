@@ -37,6 +37,8 @@ export namespace OpenDrumEditor {
         readonly colors: ReadonlyArray<PluginEditorContext.ColorName>
         readonly named?: string
         readonly solo?: {readonly level: string, readonly mute: ReadonlyArray<string>}
+        // the switches that silence a page, a silent page's row and controls are dimmed
+        readonly silence?: {readonly mute: string, readonly solo: string}
         // switches of every page beside its button ("mute", "mute2"), an icon each, off in the display's page alone
         readonly toggles?: ReadonlyArray<{
             readonly name: string, readonly label: string, readonly icon?: string, readonly text?: string,
@@ -187,6 +189,7 @@ export namespace OpenDrumEditor {
             fields.string(name).setValue((on ? [...others, base] : others).join(","))
         }))
         const groups: Array<Element> = []
+        const dimmed: Array<{ readonly row: int, readonly element: HTMLElement }> = []
         // every value the picture is rendered from, numbers and switches (as 0 or 1)
         const inputs: Array<{ readonly key: int, readonly name: string, readonly value: Provider<number>,
             readonly parameter: PluginEditorContext.Parameter<number> | PluginEditorContext.Parameter<boolean> }> = []
@@ -278,9 +281,33 @@ export namespace OpenDrumEditor {
                         page.forEach(control => control.classList.toggle("hidden", index !== current)))
                 }))
             }
+            if (picks === true) {
+                // a press anywhere in a row chooses its page
+                const rows: ReadonlyArray<ReadonlyArray<HTMLElement>> = colors.map((_color, row) => [
+                    ...[pickers[row], switches[row]].filter(isDefined),
+                    ...controls[0].filter(control => control.classList.contains(`row-${row}`))])
+                rows.forEach((elements, row) => elements.forEach(element => {
+                    lifecycle.own(Events.subscribe(element, "pointerdown", () => chosen.setValue(row), {capture: true}))
+                    dimmed.push({row, element})
+                }))
+            } else if (pageCount > 1) {
+                controls.forEach((page, index) => page.forEach(element => dimmed.push({row: index, element})))
+            }
             groups.push(frame, ...links, head, ...pickers, ...controls.flat(), ...switches)
             return column + span
         }, 0)
+        Option.wrap(pages?.silence).ifSome(({mute, solo}) => {
+            const switchesOf = (name: string) => colors.map((_color, index) => parameters.boolean(pagedName(name, index)))
+            const [mutes, solos] = [switchesOf(mute), switchesOf(solo)]
+            const update = (): void => {
+                const soloed = solos.some(entry => entry.getValue())
+                const silent = colors.map((_color, index) =>
+                    mutes[index].getValue() || (soloed && !solos[index].getValue()))
+                dimmed.forEach(({row, element}) => element.classList.toggle("silent", silent[row] ?? false))
+            }
+            ;[...mutes, ...solos].forEach(entry => lifecycle.own(entry.subscribe(update)))
+            update()
+        })
         const ordered = [...inputs].sort((first, second) => first.key - second.key)
         const tempo = OpenDrumSynth.followsTempo(engine)
         const state: {
