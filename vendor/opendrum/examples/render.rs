@@ -1,7 +1,7 @@
-//! Renders Better Snare hits to 48 kHz stereo WAV files: `cargo run --release --example render -- <dir>`.
+//! Renders Layered Snare hits to 48 kHz stereo WAV files: `cargo run --release --example render -- <dir>`.
 
 use opendrum::common::Play;
-use opendrum::better_snare::{Kind, Layer, Pre, BetterSnare, BetterSnareParams, KINDS};
+use opendrum::layered_snare::{Kind, Layer, Pre, LayeredSnare, LayeredSnareParams, KINDS};
 use std::io::Write;
 
 const RATE: f32 = 48_000.0;
@@ -33,8 +33,8 @@ fn write(path: &str, left: &[f32], right: &[f32]) {
 }
 
 // plays `hits` (seconds, velocity) and renders `seconds`
-fn render(params: &BetterSnareParams, hits: &[(f32, f32)], seconds: f32, bpm: f32) -> (Vec<f32>, Vec<f32>) {
-    let mut engine = BetterSnare::new(RATE);
+fn render(params: &LayeredSnareParams, hits: &[(f32, f32)], seconds: f32, bpm: f32) -> (Vec<f32>, Vec<f32>) {
+    let mut engine = LayeredSnare::new(RATE);
     let frames = (seconds * RATE) as usize;
     let (mut left, mut right) = (vec![0.0; frames], vec![0.0; frames]);
     let mut position = 0;
@@ -52,8 +52,8 @@ fn render(params: &BetterSnareParams, hits: &[(f32, f32)], seconds: f32, bpm: f3
     (left, right)
 }
 
-fn alone(kind: Kind) -> BetterSnareParams {
-    let mut params = BetterSnareParams::default();
+fn alone(kind: Kind) -> LayeredSnareParams {
+    let mut params = LayeredSnareParams::default();
     params.layers = [Layer::of(kind, 1.0), Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Noise, 0.0)];
     params.punch = 0.0;
     params.clip = 0.0;
@@ -76,12 +76,12 @@ fn main() {
         let (left, right) = render(&bare, &two, 1.6, 120.0);
         write(&format!("{dir}/bare-{index:02}-{kind:?}.wav"), &left, &right);
     }
-    let (left, right) = render(&BetterSnareParams::default(), &two, 1.6, 120.0);
+    let (left, right) = render(&LayeredSnareParams::default(), &two, 1.6, 120.0);
     write(&format!("{dir}/default.wav"), &left, &right);
     for (index, pre) in [Pre::Reverse, Pre::Riser, Pre::Suck, Pre::Flam, Pre::Ruff].into_iter().enumerate() {
         let length = match pre {Pre::Flam => 30.0, Pre::Ruff => 80.0, _ => 500.0};
-        let base = BetterSnareParams {play: Play::Poly, ..BetterSnareParams::default()};
-        let params = BetterSnareParams {layers: base.layers.map(|layer| Layer {pre, length, ..layer}), ..base};
+        let base = LayeredSnareParams {play: Play::Poly, ..LayeredSnareParams::default()};
+        let params = LayeredSnareParams {layers: base.layers.map(|layer| Layer {pre, length, ..layer}), ..base};
         let (left, right) = render(&params, &[(0.0, 1.0)], 1.6, 120.0);
         write(&format!("{dir}/pre-{}-{pre:?}.wav", index + 1), &left, &right);
     }

@@ -1,4 +1,4 @@
-# Better Snare
+# Layered Snare
 
 A layered snare instrument for [openDAW](https://opendaw.studio), packed as an `.odplug`. Stack up to three
 layers, give each its own body, and lead into the hit with a reversed snare, a riser, a suck, a flam or a ruff.
@@ -10,8 +10,8 @@ picture of the hit that plays it when pressed.
 
 ## Install
 
-Download `polinom.bettersnare-<version>.odplug` from the [releases](../../releases), open openDAW's dashboard, go to
-the odPlug tab and install it. Better Snare then appears among the instruments.
+Download `polinom.layeredsnare-<version>.odplug` from the [releases](../../releases), open openDAW's dashboard, go to
+the odPlug tab and install it. Layered Snare then appears among the instruments.
 
 ## Bodies
 
@@ -100,17 +100,17 @@ Needs Node 22+, Rust nightly with `rust-src` and the `wasm32-unknown-unknown` ta
 
 ```sh
 npm install
-npm run build        # dist/polinom.bettersnare-<version>.odplug
+npm run build        # dist/polinom.layeredsnare-<version>.odplug
 npm run check        # type-checks the editor
 cargo test -p opendrum -p opendrum-device   # the engine's and the schema's tests
 cargo run --release -p opendrum --example demo -- demo.wav
 ```
 
-`tools/params.py` writes `schema.json` and `vendor/opendrum-device/src/better_snare.rs` from one table of the
+`tools/params.py` writes `schema.json` and `vendor/opendrum-device/src/layered_snare.rs` from one table of the
 parameters. Run it after changing a parameter. Keep the names and descriptions of released parameters as they are:
 openDAW only upgrades an installed plugin in place when its schema is unchanged.
 
-`vendor/` holds openDAW's openDrum engine crates (only the common blocks and Better Snare's engine) and
+`vendor/` holds openDAW's openDrum engine crates (only the common blocks and Layered Snare's engine) and
 `editor/opendrum/` its editor, both from openDAW.
 
 ## License

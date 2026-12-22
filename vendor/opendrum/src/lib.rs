@@ -1,4 +1,4 @@
-//! The openDrum engines (here only Better Snare). Each engine is plain DSP over the common `dsp` blocks, without the device abi, so the
+//! The openDrum engines (here only Layered Snare). Each engine is plain DSP over the common `dsp` blocks, without the device abi, so the
 //! device crates, the reference lab and the editors' display wasm all run the same code.
 
 #![cfg_attr(not(test), no_std)]
@@ -34,4 +34,4 @@ macro_rules! voice_queries {
 }
 
 pub mod common;
-pub mod better_snare;
+pub mod layered_snare;

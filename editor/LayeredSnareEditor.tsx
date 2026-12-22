@@ -7,13 +7,13 @@ const Types = ["Maple", "Brass", "Steel", "Piccolo", "Field", "Deep", "Cajon", "
 const Pres = ["Off", "Reverse", "Riser", "Suck", "Flam", "Ruff"]
 const Noises = ["White", "Pink", "Brown", "Crackle", "Metal", "Digital"]
 const Syncs = ["Free", "1/64", "1/32", "1/16", "1/8", "1/4", "1/2", "1 Bar"]
-// each Type's lowest mode at Tune 1 in Hz, as better_snare.rs has them
+// each Type's lowest mode at Tune 1 in Hz, as layered_snare.rs has them
 const TypeHertz = [185, 200, 215, 330, 140, 125, 95, 110, 780, 240, 410, 290, 160, 160, 238, 180, 1000]
 const typeHertz = (kind: string): Func<OpenDrumEditor.Value, number> => value =>
     TypeHertz[Math.round(value(kind))] ?? TypeHertz[0]
 
 export default (context: PluginEditorContext): HTMLElement => OpenDrumEditor.create(context, {
-    engine: "better_snare",
+    engine: "layered_snare",
     pages: {label: "Layer", colors: ["orange", "green", "blue"], named: "kind",
         solo: {level: "level", mute: ["room"]},
         toggles: [{name: "mute", label: "Mute", icon: "Mute", activeColor: "orange"},

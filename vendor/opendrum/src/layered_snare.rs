@@ -1,4 +1,4 @@
-//! Better Snare: a layered snare. Up to three layers, each a body of its own Type (the modes of a snare head and shell,
+//! Layered Snare: a layered snare. Up to three layers, each a body of its own Type (the modes of a snare head and shell,
 //! a frame drum, a cajon, a wood block, a plank, a steel pipe, a trash can, a metal sheet, a bucket, an 808 or a
 //! 909 circuit, or plain noise) with its own tune, decay, strike, position, ring, damping and pitch bend, plus snare
 //! wires, a stick snap and a rim. Each layer's pre-attack leads into the hit (the layer itself reversed, a riser, a
@@ -274,7 +274,7 @@ impl Layer {
 
 /// Volume and Drive in dB, Punch and Curve -1 to 1, the rest 0 to 1.
 #[derive(Clone, Copy, Debug)]
-pub struct BetterSnareParams {
+pub struct LayeredSnareParams {
     pub volume: f32,
     pub velocity: f32,
     pub play: Play,
@@ -287,7 +287,7 @@ pub struct BetterSnareParams {
     pub layers: [Layer; SLOTS]
 }
 
-impl Default for BetterSnareParams {
+impl Default for LayeredSnareParams {
     fn default() -> Self {
         let body = Layer {wires: 0.7, ..Layer::of(Kind::Maple, 1.0)};
         let punch = Layer {decay: 0.18, bend: 7.0, wires: 0.0, snap: 0.2, position: 0.2, ..Layer::of(Kind::Nine, 0.5)};
@@ -858,7 +858,7 @@ impl Room {
     }
 }
 
-pub struct BetterSnare {
+pub struct LayeredSnare {
     sample_rate: f32,
     voices: [Voice; VOICES],
     hits: u32,
@@ -871,14 +871,14 @@ pub struct BetterSnare {
     shaped: [f32; RENDER_QUANTUM]
 }
 
-impl BetterSnare {
+impl LayeredSnare {
     pub fn new(sample_rate: f32) -> Self {
         Self {sample_rate, voices: [Voice::default(); VOICES], hits: 0, fast: 0.0, slow: 0.0,
             drives: [Drive::new(DRIVE_DC_BLOCK), Drive::new(DRIVE_DC_BLOCK)], clippers: [Clipper::new(), Clipper::new()],
             room: Room::new(sample_rate), sides: [[0.0; RENDER_QUANTUM]; 2], shaped: [0.0; RENDER_QUANTUM]}
     }
 
-    fn shapes(&self, params: &BetterSnareParams) -> [Shape; SLOTS] {
+    fn shapes(&self, params: &LayeredSnareParams) -> [Shape; SLOTS] {
         let total = params.layers.iter().map(|layer| layer.level.clamp(0.0, 1.0)).sum::<f32>();
         let mix = 1.0 / libm::sqrtf(total.max(1.0));
         let soloed = params.layers.iter().any(|layer| layer.solo);
@@ -891,7 +891,7 @@ impl BetterSnare {
     }
 
     /// `velocity` 0 to 1, `transpose` in semitones (key minus 60 on a track, 0 on a Playfield pad).
-    pub fn note_on(&mut self, id: u32, velocity: f32, transpose: f32, params: &BetterSnareParams) {
+    pub fn note_on(&mut self, id: u32, velocity: f32, transpose: f32, params: &LayeredSnareParams) {
         self.hits = self.hits.wrapping_add(1);
         let strength = 1.0 - params.velocity * (1.0 - velocity.clamp(0.0, 1.0));
         let index = match params.play {
@@ -905,7 +905,7 @@ impl BetterSnare {
     }
 
     /// Renders mono, the sum of both sides at half level.
-    pub fn process(&mut self, params: &BetterSnareParams, bpm: f32, output: &mut [f32]) {
+    pub fn process(&mut self, params: &LayeredSnareParams, bpm: f32, output: &mut [f32]) {
         let mut right = [0.0f32; RENDER_QUANTUM];
         for chunk in output.chunks_mut(RENDER_QUANTUM) {
             let frames = chunk.len();
@@ -915,7 +915,7 @@ impl BetterSnare {
     }
 
     /// Renders both sides, at most one render quantum at a time.
-    pub fn process_stereo(&mut self, params: &BetterSnareParams, bpm: f32, left: &mut [f32], right: &mut [f32]) {
+    pub fn process_stereo(&mut self, params: &LayeredSnareParams, bpm: f32, left: &mut [f32], right: &mut [f32]) {
         let frames = left.len().min(right.len());
         if frames > RENDER_QUANTUM {
             let (first_left, rest_left) = left.split_at_mut(RENDER_QUANTUM);
@@ -989,7 +989,7 @@ impl BetterSnare {
     /// Clears the room once nothing sounds.
     pub fn rest(&mut self) {self.room = Room::new(self.sample_rate);}
 
-    voice_queries!(BetterSnareParams, RELEASE);
+    voice_queries!(LayeredSnareParams, RELEASE);
 }
 
 #[cfg(test)]
@@ -998,8 +998,8 @@ mod tests {
 
     const RATE: f32 = 48_000.0;
 
-    fn render(params: &BetterSnareParams, seconds: f32, bpm: f32) -> (Vec<f32>, BetterSnare) {
-        let mut engine = BetterSnare::new(RATE);
+    fn render(params: &LayeredSnareParams, seconds: f32, bpm: f32) -> (Vec<f32>, LayeredSnare) {
+        let mut engine = LayeredSnare::new(RATE);
         engine.note_on(1, 1.0, 0.0, params);
         let mut output = vec![0.0; (seconds * RATE) as usize];
         engine.process(params, bpm, &mut output);
@@ -1014,15 +1014,15 @@ mod tests {
     }
 
     // every layer with this pre-attack, `length` in ms
-    fn every(params: BetterSnareParams, pre: Pre, sync: f32, length: f32, amount: f32) -> BetterSnareParams {
-        BetterSnareParams {layers: params.layers.map(|layer| Layer {pre, sync, length, amount, ..layer}), ..params}
+    fn every(params: LayeredSnareParams, pre: Pre, sync: f32, length: f32, amount: f32) -> LayeredSnareParams {
+        LayeredSnareParams {layers: params.layers.map(|layer| Layer {pre, sync, length, amount, ..layer}), ..params}
     }
 
     // one layer of `kind`, plain, no shaping after
-    fn alone(kind: Kind) -> BetterSnareParams {
-        BetterSnareParams {punch: 0.0, clip: 0.0, room: 0.0,
+    fn alone(kind: Kind) -> LayeredSnareParams {
+        LayeredSnareParams {punch: 0.0, clip: 0.0, room: 0.0,
             layers: [Layer::of(kind, 1.0), Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Noise, 0.0)],
-            ..BetterSnareParams::default()}
+            ..LayeredSnareParams::default()}
     }
 
     #[test]
@@ -1036,8 +1036,8 @@ mod tests {
                 damp: 0.0, wires: 1.0, wire_decay: 2.0, wire_tone: 1.0, tension: 1.0, snap: 1.0, rim: 1.0, delay: 0.05,
                 ..Layer::of(kind, 1.0)};
             for (layer, pre) in [(low, Pre::Off), (high, Pre::Reverse), (high, Pre::Riser), (low, Pre::Ruff)] {
-                let params = every(BetterSnareParams {layers: [layer; SLOTS], punch: 1.0, drive: 24.0,
-                    clip: 0.0, room: 1.0, ..BetterSnareParams::default()}, pre, 0.0, 300.0, 1.0);
+                let params = every(LayeredSnareParams {layers: [layer; SLOTS], punch: 1.0, drive: 24.0,
+                    clip: 0.0, room: 1.0, ..LayeredSnareParams::default()}, pre, 0.0, 300.0, 1.0);
                 let (samples, _) = render(&params, 1.0, 120.0);
                 assert!(samples.iter().all(|value| value.is_finite()), "{kind:?}");
                 assert!(peak(&samples) < 4.0, "{kind:?} {}", peak(&samples));
@@ -1047,7 +1047,7 @@ mod tests {
 
     #[test]
     fn identical_renders() {
-        let params = every(BetterSnareParams::default(), Pre::Riser, 0.0, 250.0, 0.7);
+        let params = every(LayeredSnareParams::default(), Pre::Riser, 0.0, 250.0, 0.7);
         assert_eq!(render(&params, 0.8, 120.0).0, render(&params, 0.8, 120.0).0);
     }
 
@@ -1072,7 +1072,7 @@ mod tests {
         for kind in [Kind::Maple, Kind::Deep, Kind::Piccolo, Kind::Nine] {
             for tune in [0.5, 1.0, 2.0] {
                 let layer = Layer {tune, wires: 0.0, snap: 0.0, bend: 0.0, ring: 0.0, ..Layer::of(kind, 1.0)};
-                let params = BetterSnareParams {layers: [layer, Layer::of(kind, 0.0), Layer::of(kind, 0.0)], ..alone(kind)};
+                let params = LayeredSnareParams {layers: [layer, Layer::of(kind, 0.0), Layer::of(kind, 0.0)], ..alone(kind)};
                 let (samples, _) = render(&params, 0.2, 120.0);
                 let crossings = samples.windows(2).filter(|pair| pair[0] < 0.0 && pair[1] >= 0.0).count() as f32;
                 let expected = kind.hertz() * tune * 0.2;
@@ -1083,7 +1083,7 @@ mod tests {
 
     #[test]
     fn a_pre_attack_moves_the_hit_by_its_length() {
-        let plain = BetterSnareParams::default();
+        let plain = LayeredSnareParams::default();
         let reverse = every(plain, Pre::Reverse, 0.0, 250.0, 0.0);
         let (first, _) = render(&plain, 1.0, 120.0);
         let (second, _) = render(&reverse, 1.0, 120.0);
@@ -1093,8 +1093,8 @@ mod tests {
 
     #[test]
     fn every_layer_hits_after_the_longest_pre_attack() {
-        let plain = onset(&render(&BetterSnareParams::default(), 0.2, 120.0).0);
-        let mut params = BetterSnareParams::default();
+        let plain = onset(&render(&LayeredSnareParams::default(), 0.2, 120.0).0);
+        let mut params = LayeredSnareParams::default();
         params.layers[0] = Layer {pre: Pre::Suck, length: 100.0, amount: 0.0, ..params.layers[0]};
         params.layers[2] = Layer {pre: Pre::Flam, length: 300.0, amount: 0.0, ..params.layers[2]};
         assert_eq!(onset(&render(&params, 0.6, 120.0).0), plain + (0.3 * RATE) as usize);
@@ -1104,7 +1104,7 @@ mod tests {
 
     #[test]
     fn a_shorter_pre_attack_starts_later_and_ends_on_the_hit() {
-        let mut params = BetterSnareParams {room: 0.0, punch: 0.0, clip: 0.0, ..BetterSnareParams::default()};
+        let mut params = LayeredSnareParams {room: 0.0, punch: 0.0, clip: 0.0, ..LayeredSnareParams::default()};
         params.layers[1] = Layer {pre: Pre::Suck, length: 300.0, amount: 0.0, ..params.layers[1]};
         params.layers[0] = Layer {pre: Pre::Flam, length: 50.0, amount: 1.0, ..params.layers[0]};
         let (samples, _) = render(&params, 0.5, 120.0);
@@ -1124,7 +1124,7 @@ mod tests {
     #[test]
     fn align_turns_a_cancelling_layer_around() {
         let layer = Layer {wires: 0.0, snap: 0.0, noise: 0.0, ..Layer::of(Kind::Maple, 1.0)};
-        let mut params = BetterSnareParams {layers: [layer, Layer {invert: true, level: 0.8, ..layer}, Layer::of(Kind::Noise, 0.0)],
+        let mut params = LayeredSnareParams {layers: [layer, Layer {invert: true, level: 0.8, ..layer}, Layer::of(Kind::Noise, 0.0)],
             ..alone(Kind::Maple)};
         let cancelled = peak(&render(&params, 0.2, 120.0).0);
         params.align = true;
@@ -1136,23 +1136,23 @@ mod tests {
 
     #[test]
     fn sync_follows_the_tempo() {
-        let params = every(BetterSnareParams::default(), Pre::Suck, 5.0, 250.0, 0.0);
+        let params = every(LayeredSnareParams::default(), Pre::Suck, 5.0, 250.0, 0.0);
         let (fast, _) = render(&params, 1.5, 120.0);
         let (slow, _) = render(&params, 1.5, 60.0);
-        assert_eq!(onset(&fast), (0.5 * RATE) as usize + onset(&render(&BetterSnareParams::default(), 0.2, 120.0).0));
+        assert_eq!(onset(&fast), (0.5 * RATE) as usize + onset(&render(&LayeredSnareParams::default(), 0.2, 120.0).0));
         assert_eq!(onset(&slow), onset(&fast) + (0.5 * RATE) as usize);
     }
 
     #[test]
     fn sync_has_a_sixty_fourth() {
-        let params = every(BetterSnareParams::default(), Pre::Suck, 1.0, 250.0, 0.0);
-        let plain = onset(&render(&BetterSnareParams::default(), 0.2, 120.0).0);
+        let params = every(LayeredSnareParams::default(), Pre::Suck, 1.0, 250.0, 0.0);
+        let plain = onset(&render(&LayeredSnareParams::default(), 0.2, 120.0).0);
         assert_eq!(onset(&render(&params, 0.3, 120.0).0), plain + (0.03125 * RATE) as usize);
     }
 
     #[test]
     fn the_reverse_grows_into_the_hit() {
-        let params = every(BetterSnareParams {room: 0.0, punch: 0.0, ..BetterSnareParams::default()}, Pre::Reverse, 0.0, 300.0, 0.7);
+        let params = every(LayeredSnareParams {room: 0.0, punch: 0.0, ..LayeredSnareParams::default()}, Pre::Reverse, 0.0, 300.0, 0.7);
         let (samples, _) = render(&params, 0.6, 120.0);
         let window = |ms: f32| peak(&samples[(ms * RATE / 1000.0) as usize..((ms + 20.0) * RATE / 1000.0) as usize]);
         assert!(window(150.0) < window(220.0) && window(220.0) < window(275.0), "it rises");
@@ -1162,7 +1162,7 @@ mod tests {
     #[test]
     fn riser_and_suck_lead_into_the_hit() {
         for pre in [Pre::Riser, Pre::Suck] {
-            let params = every(BetterSnareParams::default(), pre, 0.0, 300.0, 0.7);
+            let params = every(LayeredSnareParams::default(), pre, 0.0, 300.0, 0.7);
             let (samples, _) = render(&params, 0.6, 120.0);
             let window = |ms: f32| peak(&samples[(ms * RATE / 1000.0) as usize..((ms + 20.0) * RATE / 1000.0) as usize]);
             assert!(window(50.0) < window(270.0), "{pre:?} rises");
@@ -1172,7 +1172,7 @@ mod tests {
 
     #[test]
     fn a_flam_strikes_before_the_hit() {
-        let params = every(BetterSnareParams {room: 0.0, ..BetterSnareParams::default()}, Pre::Flam, 0.0, 50.0, 0.7);
+        let params = every(LayeredSnareParams {room: 0.0, ..LayeredSnareParams::default()}, Pre::Flam, 0.0, 50.0, 0.7);
         let (samples, _) = render(&params, 0.3, 120.0);
         assert!(peak(&samples[..100]) > 0.05, "the grace note at once");
         assert!(peak(&samples[2400..2600]) > peak(&samples[2000..2300]), "the hit after the length");
@@ -1180,10 +1180,10 @@ mod tests {
 
     #[test]
     fn mute_and_solo_silence_layers() {
-        let mut params = BetterSnareParams::default();
+        let mut params = LayeredSnareParams::default();
         params.layers.iter_mut().for_each(|layer| layer.mute = true);
         assert_eq!(peak(&render(&params, 0.3, 120.0).0), 0.0);
-        let mut params = BetterSnareParams::default();
+        let mut params = LayeredSnareParams::default();
         params.layers[1].solo = true;
         let solo = render(&params, 0.3, 120.0).0;
         params.layers[1].solo = false;
@@ -1196,15 +1196,15 @@ mod tests {
     fn layer_delay_shifts_its_layer() {
         let layer = Layer {wires: 0.0, ..Layer::of(Kind::Maple, 1.0)};
         let late = Layer {delay: 0.02, ..layer};
-        let early = render(&BetterSnareParams {layers: [layer, Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Nine, 0.0)], ..alone(Kind::Maple)}, 0.2, 120.0).0;
-        let later = render(&BetterSnareParams {layers: [late, Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Nine, 0.0)], ..alone(Kind::Maple)}, 0.2, 120.0).0;
+        let early = render(&LayeredSnareParams {layers: [layer, Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Nine, 0.0)], ..alone(Kind::Maple)}, 0.2, 120.0).0;
+        let later = render(&LayeredSnareParams {layers: [late, Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Nine, 0.0)], ..alone(Kind::Maple)}, 0.2, 120.0).0;
         assert_eq!(onset(&later), onset(&early) + 960);
     }
 
     #[test]
     fn punch_raises_the_attack_over_the_tail() {
         let ratio = |punch: f32| {
-            let (samples, _) = render(&BetterSnareParams {punch, clip: 0.0, room: 0.0, ..BetterSnareParams::default()}, 0.4, 120.0);
+            let (samples, _) = render(&LayeredSnareParams {punch, clip: 0.0, room: 0.0, ..LayeredSnareParams::default()}, 0.4, 120.0);
             peak(&samples[..480]) / peak(&samples[9600..12000])
         };
         assert!(ratio(1.0) > ratio(0.0) * 1.5 && ratio(0.0) > ratio(-1.0) * 1.2);
@@ -1212,7 +1212,7 @@ mod tests {
 
     #[test]
     fn clip_keeps_under_its_ceiling() {
-        let params = BetterSnareParams {clip: 1.0, volume: 0.0, room: 0.0, ..BetterSnareParams::default()};
+        let params = LayeredSnareParams {clip: 1.0, volume: 0.0, room: 0.0, ..LayeredSnareParams::default()};
         let level = peak(&render(&params, 0.5, 120.0).0);
         assert!(level <= CLIP_CEILING * 1.15, "{level}");
     }
@@ -1229,12 +1229,12 @@ mod noise_tests {
             noise_decay: 0.3, ..Layer::of(Kind::Maple, 1.0)};
         let silent = Layer {noise: 0.0, ..layer};
         let params = Quiet::params(layer);
-        let mut engine = BetterSnare::new(RATE);
+        let mut engine = LayeredSnare::new(RATE);
         engine.note_on(1, 1.0, 0.0, &params);
         let mut output = vec![0.0; (0.4 * RATE) as usize];
         engine.process(&params, 120.0, &mut output);
         let params = Quiet::params(silent);
-        let mut engine = BetterSnare::new(RATE);
+        let mut engine = LayeredSnare::new(RATE);
         engine.note_on(1, 1.0, 0.0, &params);
         let mut body = vec![0.0; (0.4 * RATE) as usize];
         engine.process(&params, 120.0, &mut body);
@@ -1245,9 +1245,9 @@ mod noise_tests {
     struct Quiet;
 
     impl Quiet {
-        fn params(layer: Layer) -> BetterSnareParams {
-            BetterSnareParams {punch: 0.0, clip: 0.0, room: 0.0,
-                layers: [layer, Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Noise, 0.0)], ..BetterSnareParams::default()}
+        fn params(layer: Layer) -> LayeredSnareParams {
+            LayeredSnareParams {punch: 0.0, clip: 0.0, room: 0.0,
+                layers: [layer, Layer::of(Kind::Nine, 0.0), Layer::of(Kind::Noise, 0.0)], ..LayeredSnareParams::default()}
         }
     }
 

@@ -2,7 +2,7 @@
     {
         "type": "box",
         "class": {
-            "name": "polinom.bettersnare:BetterSnareDeviceBox",
+            "name": "polinom.layeredsnare:LayeredSnareDeviceBox",
             "fields": {
                 "1": {
                     "type": "pointer",

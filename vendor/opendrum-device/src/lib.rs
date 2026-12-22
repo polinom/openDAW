@@ -9,7 +9,7 @@ use dsp::RENDER_QUANTUM;
 use math::value_mapping::{Exponential, Linear, LinearInteger};
 use opendrum::common::Play;
 
-mod better_snare;
+mod layered_snare;
 
 /// The play mode of a choice index: Mono, Poly, Gate.
 fn play(value: f32) -> Play {

@@ -1,1 +1,1 @@
-export {default} from "./BetterSnareEditor"
+export {default} from "./LayeredSnareEditor"

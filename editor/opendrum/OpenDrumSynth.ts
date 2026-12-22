@@ -10,10 +10,10 @@ export namespace OpenDrumSynth {
 
     // What the display's pitch curve follows: the pitch falls by Pitch (and Drift) over Sweep.
     export type Contour = { readonly pitch: number, readonly sweep: number, readonly drift?: number }
-    const Engines = ["better_snare"] as const
+    const Engines = ["layered_snare"] as const
     export type Engine = typeof Engines[number]
     // the seconds each display shows, fixed so automation never rescales it
-    const Spans: Record<Engine, number> = {better_snare: 1.0}
+    const Spans: Record<Engine, number> = {layered_snare: 1.0}
     // What to render: the engine, its values in box key order, and the curves to draw.
     export type Request = {
         readonly engine: Engine
@@ -74,7 +74,7 @@ export namespace OpenDrumSynth {
         return pitch
     }
 
-    export const followsTempo = (engine: Engine): boolean => engine === "better_snare"
+    export const followsTempo = (engine: Engine): boolean => engine === "layered_snare"
 
     // Equal for two requests that render the same hit.
     export const keyOf = ({engine, values, bpm}: Request): string => `${engine}:${bpm}:${values.join(",")}`

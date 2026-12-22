@@ -3,7 +3,7 @@
 extern crate alloc;
 
 use alloc::vec::Vec;
-use opendrum::better_snare::BetterSnare;
+use opendrum::layered_snare::LayeredSnare;
 use opendrum_device::Engine;
 
 // the display plays every hit at full velocity, the key at 60
@@ -28,10 +28,10 @@ pub extern "C" fn alloc(length: usize) -> *mut u8 {
     pointer
 }
 
-/// Writes how many values each engine reads (better_snare) as i32.
+/// Writes how many values each engine reads (layered_snare) as i32.
 #[no_mangle]
 pub extern "C" fn param_counts(_input: *const u8, _length: usize, output: *mut u8, capacity: usize) -> i32 {
-    let counts = [BetterSnare::PARAMS.len()];
+    let counts = [LayeredSnare::PARAMS.len()];
     if capacity < counts.len() * 4 {return TOO_SMALL;}
     let output = unsafe { core::slice::from_raw_parts_mut(output.cast::<i32>(), counts.len()) };
     output.iter_mut().zip(counts).for_each(|(value, count)| *value = count as i32);
@@ -89,4 +89,4 @@ macro_rules! hit_export {
     };
 }
 
-hit_export!(better_snare, BetterSnare);
+hit_export!(layered_snare, LayeredSnare);
