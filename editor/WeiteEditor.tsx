@@ -21,7 +21,7 @@ export default (context: PluginEditorContext): HTMLElement => {
             {factory.knob(parameters.number("width"), {guide: FullStereo, color: "blue"})}
             {factory.knob(parameters.number("lowBypass"), {guide: CommonBypass})}
             <div className="mono">
-                {factory.checkbox(parameters.boolean("mono"), "Mono", {color: "cream", activeColor: "orange", tooltip: "Play the mono sum"})}
+                {factory.toggle(parameters.boolean("mono"))}
             </div>
         </div>
     )

@@ -1,7 +1,7 @@
 {
     "id": "polinom.weite",
     "key": "Weite",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "kind": "audio-effect",
     "name": "Weite",
     "icon": "Stereo",

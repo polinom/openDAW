@@ -12,8 +12,8 @@
                 "10": {
                     "type": "float32", "name": "width",
                     "pointerRules": {"accepts": ["Modulation", "Automation", "MIDIControl", "MacroMapping"], "mandatory": false},
-                    "value": 100, "constraints": {"min": 0, "max": 200, "scaling": "linear"}, "unit": "%",
-                    "parameter": {"name": "Width", "fractionDigits": 0, "reset": 100, "description": "How much stereo is added, 0 to 200 % (0 leaves the signal as it is, 100 is full stereo, above is exaggerated, default 100). Summed to mono the added stereo cancels"}
+                    "value": 1, "constraints": {"min": 0, "max": 2, "scaling": "linear"}, "unit": "%",
+                    "parameter": {"name": "Width", "fractionDigits": 0, "reset": 1, "description": "How much stereo is added, 0 to 200 % (0 leaves the signal as it is, 100 is full stereo, above is exaggerated, default 100). Summed to mono the added stereo cancels"}
                 },
                 "11": {
                     "type": "float32", "name": "lowBypass",

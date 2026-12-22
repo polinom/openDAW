@@ -13,7 +13,7 @@ const BYPASS_FIELD: [u16; 1] = [11];
 const MONO_FIELD: [u16; 1] = [12];
 const SCOPE_FIELD: [u16; 1] = [0];
 
-pub const WIDTH_MAPPING: Linear = Linear {min: 0.0, max: 200.0};
+pub const WIDTH_MAPPING: Linear = Linear {min: 0.0, max: 2.0};
 pub const BYPASS_MAPPING: Exponential = Exponential {min: 20.0, max: 20_000.0};
 
 /// Points of the stereo field the editor draws, each a left and right sample, then the correlation.
@@ -76,7 +76,7 @@ impl AudioEffect for Weite {
 
     fn parameter_changed(state: &mut State, id: u32, value: ParamValue) {
         if id == state.width_id {
-            state.widener.set_width(float_value(value, &WIDTH_MAPPING) * 0.01);
+            state.widener.set_width(float_value(value, &WIDTH_MAPPING));
         } else if id == state.bypass_id {
             state.widener.set_bypass(float_value(value, &BYPASS_MAPPING));
         } else if id == state.mono_id {
