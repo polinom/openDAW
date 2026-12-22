@@ -1,6 +1,6 @@
 import css from "./OpenDrumEditor.sass?inline"
 import {
-    clamp, DefaultObservableValue, EmptyExec, Exec, Func, int, isAbsent, isDefined, Option, Optional, Provider, Subscription,
+    tryCatch, clamp, DefaultObservableValue, EmptyExec, Exec, Func, int, isAbsent, isDefined, Option, Optional, Provider, Subscription,
     Terminable
 } from "@opendaw/lib-std"
 import {createElement} from "@opendaw/lib-jsx"
@@ -80,8 +80,9 @@ export namespace OpenDrumEditor {
             const pitch = pitches?.[name]
             const family = families.get(name)
             const together = (): boolean => isDefined(family) && isLinked(family[0])
-            const label = isDefined(pitch) ? pitchOf(parameter, () => pitch(now), together, family ?? [name])
-                : factory.parameterLabel(parameter, isDefined(menu) ? {menu} : undefined)
+            const plain = (): HTMLElement => factory.parameterLabel(parameter, isDefined(menu) ? {menu} : undefined)
+            const label = isDefined(pitch) ? guarded(() => pitchOf(parameter, () => pitch(now), together, family ?? [name]), plain)
+                : plain()
             const heading: HTMLElement = <h3>{shortName(parameter.name, title, page)}</h3>
             const control: HTMLElement = (
                 <div className={Html.buildClassList("control", isDefined(menu) && "menu", `column-${column}`, `row-${row}`)}>
@@ -89,7 +90,23 @@ export namespace OpenDrumEditor {
                     {label}
                 </div>
             )
-            if (isAbsent(family) || isAbsent(linked)) {return control}
+            if (isAbsent(family) || linksOf.isEmpty()) {return control}
+            const wired = tryCatch(() => wire(control, heading, label, parameter, family, menu, pitch, together, title, page))
+            if (wired.status === "failure") {console.warn("openDrum: no linked controls here", wired.error)}
+            return control
+        }
+        // a host without some of the newer calls (an older studio, a preview) still gets every control, unlinked
+        const guarded = (primary: Provider<HTMLElement>, fallback: Provider<HTMLElement>): HTMLElement => {
+            const result = tryCatch(primary)
+            if (result.status === "success") {return result.value}
+            console.warn("openDrum: a control falls back", result.error)
+            return fallback()
+        }
+        const wire = (control: HTMLElement, heading: HTMLElement, label: HTMLElement,
+                      parameter: PluginEditorContext.Parameter<number>, family: ReadonlyArray<string>,
+                      menu: Optional<ReadonlyArray<string>>, pitch: Optional<Func<Value, number>>,
+                      together: Provider<boolean>, title: string, page: string): void => {
+            const links = linksOf.unwrap("links")
             if (isAbsent(pitch)) {
                 const joint = jointOf(parameter, family, menu)
                 control.appendChild(joint)
@@ -107,7 +124,6 @@ export namespace OpenDrumEditor {
                     {label: "Adjust This Layer Only", checked: !together(), action: () => link(family[0], false)},
                     {label: "Adjust All Layers Together", checked: together(), action: () => link(family[0], true)}
                 ]))
-            return control
         }
         // the same control changing every page: a choice sets them all, a number moves them all by the same amount
         const jointOf = (parameter: PluginEditorContext.Parameter<number>, family: ReadonlyArray<string>,
@@ -170,22 +186,16 @@ export namespace OpenDrumEditor {
                 : picks === true ? columns : []
             lists.forEach(list => list.forEach(name => families.set(name, list)))
         })
-        const links = Option.wrap(linked).match({
-            none: () => ({catchupAndSubscribe: (observer: Exec): Subscription => {
-                observer()
-                return Terminable.Empty
-            }, names: (): ReadonlyArray<string> => []}),
-            some: name => {
-                const field = fields.string(name)
-                return {
-                    catchupAndSubscribe: (observer: Exec): Subscription => field.catchupAndSubscribe(observer),
-                    names: (): ReadonlyArray<string> => field.getValue().split(",").filter(entry => entry.length > 0)
-                }
+        const linksOf = Option.wrap(linked).flatMap(name => Option.tryCatch(() => {
+            const field = fields.string(name)
+            return {
+                catchupAndSubscribe: (observer: Exec): Subscription => field.catchupAndSubscribe(observer),
+                names: (): ReadonlyArray<string> => field.getValue().split(",").filter(entry => entry.length > 0)
             }
-        })
-        const isLinked = (base: string): boolean => links.names().includes(base)
+        }))
+        const isLinked = (base: string): boolean => linksOf.mapOr(entry => entry.names().includes(base), false)
         const link = (base: string, on: boolean): void => Option.wrap(linked).ifSome(name => context.edit(() => {
-            const others = links.names().filter(entry => entry !== base)
+            const others = linksOf.mapOr(entry => entry.names(), []).filter(entry => entry !== base)
             fields.string(name).setValue((on ? [...others, base] : others).join(","))
         }))
         const groups: Array<Element> = []
@@ -224,9 +234,11 @@ export namespace OpenDrumEditor {
                 ? colors.map((pageColor, row) => (
                     <div className={Html.buildClassList("control", "switches",
                         `column-${column + columns.length + 1}`, `row-${row}`)}>
-                        {(pages?.toggles ?? []).map(({name, label: tip, icon, text, activeColor}) => factory.checkbox(
-                            toggle(pagedName(name, row)), isDefined(icon) ? {icon} : text ?? tip,
-                            {activeColor, tooltip: tip, className: "switch"}))}
+                        {(pages?.toggles ?? []).map(({name, label: tip, icon, text, activeColor}) => {
+                            const parameter = toggle(pagedName(name, row))
+                            return guarded(() => factory.checkbox(parameter, isDefined(icon) ? {icon} : text ?? tip,
+                                {activeColor, tooltip: tip, className: "switch"}), () => factory.parameterLabel(parameter))
+                        })}
                     </div>
                 )) : []
             const start = column + (pickers.length > 0 ? 1 : 0)
@@ -250,7 +262,8 @@ export namespace OpenDrumEditor {
                         page.push(
                             <div className={Html.buildClassList("control", "switch", `column-${start + offset}`, `row-${row}`)}>
                                 <h3>{shortName(parameter.name, title, paging)}</h3>
-                                {factory.checkbox(parameter, text, {activeColor: color === "gray" ? "orange" : "yellow"})}
+                                {guarded(() => factory.checkbox(parameter, text, {activeColor: color === "gray" ? "orange" : "yellow"}),
+                                    () => factory.parameterLabel(parameter))}
                             </div>
                         )
                         return
