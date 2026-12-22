@@ -1,0 +1,22 @@
+component
+  display: grid
+  grid-template: repeat(3, 3.5em) / 10.5em 3.5em
+  column-gap: 0.5em
+  row-gap: 0.25em
+
+  > div.field
+    grid-row: 1 / -1
+    position: relative
+
+    > canvas
+      position: absolute
+      inset: 0.375em
+      width: calc(100% - 0.75em)
+      height: calc(100% - 0.75em)
+      border-radius: 0.5em
+      outline: 1px solid hsl(from var(--display-grid) h s l / 0.12)
+
+  > div.mono
+    display: flex
+    align-items: center
+    justify-content: center

@@ -1,0 +1,15 @@
+{
+    "id": "polinom.weite",
+    "key": "Weite",
+    "version": "1.0.0",
+    "kind": "audio-effect",
+    "name": "Weite",
+    "icon": "Stereo",
+    "brief": "Mono-safe widener",
+    "description": "Widens mono and stereo up to 200 % with arrays of all-pass filters whose added stereo cancels when summed to mono, so the mono sum stays the original. Low Bypass keeps the bass centred, Mono plays the mono sum. Community build by polinom",
+    "manual": "",
+    "tags": ["stereo", "mixing", "width"],
+    "boxType": "polinom.weite:WeiteDeviceBox",
+    "module": "polinom_weite.wasm",
+    "editor": "editor.js"
+}

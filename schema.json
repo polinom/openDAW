@@ -1,0 +1,34 @@
+[
+    {
+        "type": "box",
+        "class": {
+            "name": "polinom.weite:WeiteDeviceBox",
+            "fields": {
+                "1": {"type": "pointer", "name": "host", "pointerType": "AudioEffectHost", "mandatory": true},
+                "2": {"type": "int32", "name": "index", "constraints": "index", "unit": ""},
+                "3": {"type": "string", "name": "label"},
+                "4": {"type": "boolean", "name": "enabled", "value": true},
+                "5": {"type": "boolean", "name": "minimized", "value": false},
+                "10": {
+                    "type": "float32", "name": "width",
+                    "pointerRules": {"accepts": ["Modulation", "Automation", "MIDIControl", "MacroMapping"], "mandatory": false},
+                    "value": 100, "constraints": {"min": 0, "max": 200, "scaling": "linear"}, "unit": "%",
+                    "parameter": {"name": "Width", "fractionDigits": 0, "reset": 100, "description": "How much stereo is added, 0 to 200 % (0 leaves the signal as it is, 100 is full stereo, above is exaggerated, default 100). Summed to mono the added stereo cancels"}
+                },
+                "11": {
+                    "type": "float32", "name": "lowBypass",
+                    "pointerRules": {"accepts": ["Modulation", "Automation", "MIDIControl", "MacroMapping"], "mandatory": false},
+                    "value": 200, "constraints": {"min": 20, "max": 20000, "scaling": "exponential"}, "unit": "Hz",
+                    "parameter": {"name": "Low Bypass", "format": "frequency", "reset": 200, "description": "Frequencies below this are not widened and stay centred, 20 Hz to 20 kHz (default 200 Hz)"}
+                },
+                "12": {
+                    "type": "boolean", "name": "mono", "value": false,
+                    "pointerRules": {"accepts": ["Modulation", "Automation", "MIDIControl", "MacroMapping"], "mandatory": false},
+                    "parameter": {"name": "Mono", "description": "Plays the output summed to mono, to check how it sounds in mono (default off)"}
+                }
+            }
+        },
+        "pointerRules": {"accepts": ["Device", "Selection", "MetaData", "SideChain"], "mandatory": false},
+        "tags": {"type": "device", "device-type": "audio-effect"}
+    }
+]
