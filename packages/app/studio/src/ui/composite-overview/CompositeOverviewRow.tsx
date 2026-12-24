@@ -1,7 +1,7 @@
 import css from "./CompositeOverviewRow.sass?inline"
 import {Lifecycle, MutableObservableOption, ObservableOption, Terminator, UUID} from "@opendaw/lib-std"
 import {createElement} from "@opendaw/lib-jsx"
-import {deferNextFrame, Events, Html} from "@opendaw/lib-dom"
+import {deferNextFrame, Events, Html, ShortcutManager} from "@opendaw/lib-dom"
 import {
     AudioEffectCompositeCellBoxAdapter,
     AudioEffectDeviceAdapter,
@@ -15,6 +15,10 @@ import {DeviceMount} from "@/ui/devices/panel/DeviceMount"
 import {ChildReconciler} from "@/ui/devices/panel/ChildReconciler"
 import {CompositeCellControls} from "@/ui/devices/CompositeCellControls"
 import {StudioService} from "@/service/StudioService"
+import {LayerBranch} from "@/ui/devices/layers/LayerBranch"
+import {MenuItems} from "@/ui/devices/menu-items"
+import {DevicePanelShortcuts} from "@/ui/shortcuts/DevicePanelShortcuts"
+import {TextTooltip} from "@/ui/surface/TextTooltip"
 import {InsertButtons} from "@/ui/devices/panel/InsertButton"
 import {DeviceSlot} from "@/ui/browse/DeviceSlot"
 import {CompositeOverviewDragAndDrop} from "./CompositeOverviewDragAndDrop"
@@ -47,8 +51,8 @@ export const CompositeOverviewRow = ({lifecycle, service, cell}: Construct) => {
         </div>
     )
     const chain: HTMLElement = <div className="chain">{containers}</div>
-    const element: HTMLElement = (
-        <div className={className}>
+    const rack: HTMLElement = (
+        <div className="rack">
             <div className="head">
                 {label}
                 <CompositeCellControls lifecycle={lifecycle} project={project} cell={cell}/>
@@ -57,6 +61,8 @@ export const CompositeOverviewRow = ({lifecycle, service, cell}: Construct) => {
         </div>
     )
     const mounts = UUID.newSet<DeviceMount>(({uuid}) => uuid)
+    const branch = lifecycle.own(new LayerBranch(service, cell, rack, uuid => mounts.opt(uuid).map(mount => mount.editor())))
+    const element: HTMLElement = <div className={className}>{rack}{branch.element}</div>
     const insertButtons = new InsertButtons(service)
     const editorOf = (uuid: UUID.Bytes) => mounts.get(uuid).editor()
     const updateDom = lifecycle.own(deferNextFrame(() => {
@@ -75,6 +81,7 @@ export const CompositeOverviewRow = ({lifecycle, service, cell}: Construct) => {
         ChildReconciler.reconcile(audioContainer, cell.audioEffects.nonEmpty()
             ? insertButtons.chain(cell, "audio", audioAdapters, editorOf)
             : audioAdapters.map(adapter => editorOf(adapter.uuid)))
+        branch.update()
     }))
     const instrumentLifecycle = lifecycle.own(new Terminator())
     const updateFrozen = (): void => {
@@ -86,7 +93,11 @@ export const CompositeOverviewRow = ({lifecycle, service, cell}: Construct) => {
         cell.indexField.subscribe(updateDom.request),
         cell.subscribeSiblings(updateDom.request),
         project.audioUnitFreeze.subscribe(updateFrozen),
-        CompositeOverviewDragAndDrop.install(project, cell, chain, midiContainer, audioContainer),
+        CompositeOverviewDragAndDrop.install(project, cell, rack, midiContainer, audioContainer),
+        TextTooltip.default(label, () => "Open only this layer"),
+        service.layerUnfolding.subscribeReveal(uuid => {
+            if (UUID.equals(uuid, cell.uuid)) {rack.scrollIntoView({block: "nearest", inline: "nearest"})}
+        }),
         Events.subscribe(label, "click", () => project.userEditingManager.audioUnit.edit(cell.box)),
         instrument.catchupAndSubscribe(owner => {
             instrumentLifecycle.terminate()
@@ -104,7 +115,15 @@ export const CompositeOverviewRow = ({lifecycle, service, cell}: Construct) => {
         }
     )
     if (cell instanceof InstrumentCompositeCellBoxAdapter) {
-        lifecycle.own(cell.input.catchupAndSubscribeLabelChange(updateDom.request))
+        const shortcuts = ShortcutManager.get().createContext(sourceContainer, "CompositeOverviewRow/Instrument")
+        lifecycle.ownAll(
+            shortcuts,
+            shortcuts.register(DevicePanelShortcuts["delete-audio-unit"].shortcut, () => {
+                MenuItems.deleteCell(service, cell)
+                return true
+            }),
+            cell.input.catchupAndSubscribeLabelChange(updateDom.request)
+        )
     }
     cell.midiEffects.ifSome(chain => lifecycle.own(chain.catchupAndSubscribe({
         onAdd: (adapter: MidiEffectDeviceAdapter) => {

@@ -20,8 +20,10 @@ import {AudioUnitBox, BoxVisitor, InstrumentCompositeCellBox, PlayfieldSampleBox
 import {
     AudioEffectDeviceAdapter,
     AudioUnitInputAdapter,
+    DeviceBoxAdapter,
     DeviceHost,
     Devices,
+    EffectDeviceBoxAdapter,
     IndexedBoxAdapterCollection,
     InstrumentCompositeCellBoxAdapter,
     MidiEffectDeviceAdapter,
@@ -48,6 +50,8 @@ import {GlobalShortcuts} from "@/ui/shortcuts/GlobalShortcuts"
 import {WheelScrolling} from "@/ui/timeline/WheelScrolling"
 import {InsertButtons} from "@/ui/devices/panel/InsertButton"
 import {DeviceSlot} from "@/ui/browse/DeviceSlot"
+import {LayerBranch} from "@/ui/devices/layers/LayerBranch"
+import {PanelType} from "@/ui/workspace/PanelType"
 import {TutorialTargets} from "@/tutorial/TutorialTargets"
 
 const className = Html.adoptStyleSheet(css, "DevicePanel")
@@ -77,17 +81,26 @@ export const DevicePanel = ({lifecycle, service}: Construct) => {
             {audioEffectsContainer}
         </div>
     )
+    const layers: HTMLElement = <div className="layers"/>
     const devices: HTMLElement = (
         <div className="editors">
             {containers}
+            {layers}
             {noAudioUnitSelectedPlaceholder}
         </div>
     )
     const scrollModel = new ScrollModel()
     const updateScroller = (): void => {
         scrollModel.visibleSize = devices.clientWidth
-        scrollModel.contentSize = containers.clientWidth
+        scrollModel.contentSize = Math.max(containers.clientWidth, layers.clientWidth)
     }
+    const panelGrowth = service.panelLayout.getByType(PanelType.DevicePanel).growth
+    const updateGrowth = (): void => {
+        const height = layers.clientHeight
+        panelGrowth.setValue(height > 0 ? height + 1 : 0) // the header is one pixel taller than the panel layout counts
+        element.classList.toggle("unfolded", height > 0)
+    }
+    const layerBranch = new MutableObservableOption<LayerBranch>()
 
     const getContext = (project: Project, box: Box): Context => {
         const deviceHost = project.boxAdapters.adapterFor(box, Devices.isHost)
@@ -202,6 +215,7 @@ export const DevicePanel = ({lifecycle, service}: Construct) => {
                           adapter={deviceHost.audioUnitBoxAdapter()}
                           compact={true}/>
         ))
+        layerBranch.ifSome(branch => branch.update())
         updateScroller()
         revealPending()
         if (isNotNull(previouslyFocused)) {
@@ -259,8 +273,13 @@ export const DevicePanel = ({lifecycle, service}: Construct) => {
             },
             onReorder: (_adapter: AudioEffectDeviceAdapter) => updateDom.request()
         })))
+        const branch = new LayerBranch(service, host, containers, uuid => mounts.opt(uuid).map(mount => mount.editor()))
+        layerBranch.wrap(branch)
+        layers.appendChild(branch.element)
         terminator.own({
             terminate: () => {
+                layerBranch.clear()
+                branch.terminate()
                 mounts.forEach(mount => mount.terminate())
                 mounts.clear()
                 updateDom.request()
@@ -286,7 +305,13 @@ export const DevicePanel = ({lifecycle, service}: Construct) => {
             chainLifeTime.terminate()
             freezeLifecycle.terminate()
             option.ifSome(({project}) => {
-                freezeLifecycle.own(project.audioUnitFreeze.subscribe(() => updateFrozenState()))
+                freezeLifecycle.ownAll(
+                    project.audioUnitFreeze.subscribe(() => updateFrozenState()),
+                    project.deviceSelection.subscribe({
+                        onSelected: adapter => service.layerUnfolding.follow(adapter),
+                        onDeselected: () => {}
+                    })
+                )
                 project.userEditingManager.audioUnit.catchupAndSubscribe((target) => {
                     chainLifeTime.terminate()
                     if (target.isEmpty()) {return}
@@ -376,6 +401,14 @@ export const DevicePanel = ({lifecycle, service}: Construct) => {
             updateScroller()
             revealPending()
         }),
+        Html.watchResize(layers, () => {
+            updateGrowth()
+            updateScroller()
+        }),
+        {terminate: () => panelGrowth.setValue(0)},
+        Events.subscribe(devices, "scroll", () => {
+            if (devices.scrollLeft !== scrollModel.position) {scrollModel.position = devices.scrollLeft}
+        }, {passive: true}),
         scrollModel.subscribe(() => devices.scrollLeft = scrollModel.position),
         Events.subscribe(element, "wheel", (event: WheelEvent) => {
             if (event.altKey) {
@@ -388,6 +421,8 @@ export const DevicePanel = ({lifecycle, service}: Construct) => {
         }, {passive: false}),
         installAutoScroll(devices, (deltaX, _deltaY) => scrollModel.position += deltaX,
             {padding: [0, 32, 0, 0], dragPadding: [0, 32, 0, 32]}),
+        installAutoScroll(devices, (_deltaX, deltaY) => devices.scrollTop += deltaY * 0.2,
+            {dragPadding: [16, 0, 16, 0], ignorePointerSelector: "*"}),
         DevicePanelDragAndDrop.install(service, service.project, devices, midiEffectsContainer, instrumentContainer, audioEffectsContainer),
         Events.subscribe(devices, "pointerdown", (event: PointerEvent) => {
             const target = event.target
@@ -399,20 +434,22 @@ export const DevicePanel = ({lifecycle, service}: Construct) => {
             if (Keyboard.isDelete(event)) {
                 const {deviceSelection, editing} = service.project
                 if (deviceSelection.isEmpty()) {return}
-                const optHost = getCurrentDeviceHost()
-                if (optHost.isEmpty()) {return}
-                const host = optHost.unwrap()
-                const selected = new Set(deviceSelection.selected().filter(adapter => adapter.type !== "instrument"))
+                const selected = new Set<DeviceBoxAdapter>(deviceSelection.selected().filter(adapter => adapter.type !== "instrument"))
                 if (selected.size === 0) {return}
                 event.preventDefault()
-                const remainingMidi = host.midiEffects
-                    .mapOr(chain => chain.adapters().filter(adapter => !selected.has(adapter)), [])
-                const remainingAudio = host.audioEffects
-                    .mapOr(chain => chain.adapters().filter(adapter => !selected.has(adapter)), [])
+                const hosts = UUID.newSet<DeviceHost>(({uuid}) => uuid)
+                selected.forEach(adapter => hosts.add(adapter.deviceHost(), true))
+                const remaining = hosts.values()
+                    .flatMap((host): ReadonlyArray<ReadonlyArray<EffectDeviceBoxAdapter>> => [
+                        host.midiEffects.mapOr(chain => chain.adapters(), []),
+                        host.audioEffects.mapOr(chain => chain.adapters(), [])
+                    ])
+                    .map(chain => chain.filter(adapter => !selected.has(adapter)))
                 editing.modify(() => {
-                    selected.forEach(adapter => adapter.box.delete())
-                    remainingMidi.forEach((adapter, index) => adapter.indexField.setValue(index))
-                    remainingAudio.forEach((adapter, index) => adapter.indexField.setValue(index))
+                    // a selected device may sit in a layer of another selected one
+                    selected.forEach(({box}) => {if (box.isAttached()) {box.delete()}})
+                    remaining.forEach(chain => chain.filter(({box}) => box.isAttached())
+                        .forEach(({indexField}, index) => indexField.setValue(index)))
                 })
             }
         })
