@@ -4,11 +4,11 @@ component
   --branch-color: var(--color-blue)
   align-self: flex-start
   display: flex
-  flex-direction: column
+  flex-direction: column-reverse
   row-gap: var(--branch-gap)
   width: max-content
   margin-left: var(--branch-offset, 0)
-  padding: var(--branch-gap) 1rem 0 var(--branch-indent)
+  padding: 0 1rem var(--branch-gap) var(--branch-indent)
 
   &.instrument
     --branch-color: var(--color-green)
@@ -25,12 +25,12 @@ component
       pointer-events: none
 
     &::before
-      top: calc(-1 * var(--branch-gap))
+      bottom: calc(-1 * var(--branch-gap))
       width: 0.5rem
       height: calc(var(--branch-gap) + 1rem)
       box-sizing: border-box
-      border-bottom: 1px solid var(--branch-color)
-      border-bottom-left-radius: 4px
+      border-top: 1px solid var(--branch-color)
+      border-top-left-radius: 4px
 
     &:not(:last-child)::after
       top: 0

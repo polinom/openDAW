@@ -14,15 +14,26 @@ component
     min-height: 0
 
     > div.devices > div.editors
-      flex-direction: column
+      flex-direction: column-reverse
       overflow: hidden auto
       scrollbar-width: thin
       scroll-padding: 0 1rem
 
       > div.containers
-        flex: 0 0 232px
+        flex: 0 0 224px
+        min-height: 0
 
-    > div.channel-strip-container > *
+    > div.channel-strip-container
+      display: flex
+      flex-direction: column
+      justify-content: flex-end
+
+      > *
+        flex: 0 0 240px
+
+    > :last-child
+      align-self: flex-end
+      box-sizing: border-box
       height: 248px
 
   > div.devices
