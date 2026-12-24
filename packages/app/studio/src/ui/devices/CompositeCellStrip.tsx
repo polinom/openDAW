@@ -16,10 +16,11 @@ type Construct = {
     project: Project
     cell: CompositeCell
     noun: string
+    withGain?: boolean
     send?: AutomatableParameterFieldAdapter<boolean>
 }
 
-export const CompositeCellStrip = ({lifecycle, project, cell, noun, send}: Construct) => {
+export const CompositeCellStrip = ({lifecycle, project, cell, noun, send, withGain = true}: Construct) => {
     const {editing, midiLearning} = project
     const {gain, pan, mute} = cell.namedParameter
     const tracks = cell.audioUnitBoxAdapter().tracks
@@ -27,13 +28,15 @@ export const CompositeCellStrip = ({lifecycle, project, cell, noun, send}: Const
     return (
         <Frag>
             <div className="channel-mix">
-                <AutomationControl lifecycle={lifecycle} editing={editing} midiLearning={midiLearning}
-                                   tracks={tracks} parameter={gain} offset={2}>
-                    <RelativeUnitValueDragging lifecycle={lifecycle} editing={editing}
-                                               parameter={gain} options={SnapCommonDecibel}>
-                        <Knob lifecycle={lifecycle} value={gain} anchor={0.0} color={Colors.yellow}/>
-                    </RelativeUnitValueDragging>
-                </AutomationControl>
+                {withGain ? (
+                    <AutomationControl lifecycle={lifecycle} editing={editing} midiLearning={midiLearning}
+                                       tracks={tracks} parameter={gain} offset={2}>
+                        <RelativeUnitValueDragging lifecycle={lifecycle} editing={editing}
+                                                   parameter={gain} options={SnapCommonDecibel}>
+                            <Knob lifecycle={lifecycle} value={gain} anchor={0.0} color={Colors.yellow}/>
+                        </RelativeUnitValueDragging>
+                    </AutomationControl>
+                ) : null}
                 <AutomationControl lifecycle={lifecycle} editing={editing} midiLearning={midiLearning}
                                    tracks={tracks} parameter={pan} offset={2}>
                     <RelativeUnitValueDragging lifecycle={lifecycle} editing={editing}

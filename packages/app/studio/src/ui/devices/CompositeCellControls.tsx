@@ -13,12 +13,14 @@ type Construct = {
     project: Project
     cell: CompositeCell
     className?: string
+    withGain?: boolean
 }
 
-export const CompositeCellControls = ({lifecycle, project, cell, className: extraClass}: Construct) => (
+export const CompositeCellControls = ({lifecycle, project, cell, className: extraClass, withGain}: Construct) => (
     <div className={Html.buildClassList(className, extraClass)}>
         <CompositeCellStrip lifecycle={lifecycle} project={project} cell={cell}
                             noun="layer"
+                            withGain={withGain}
                             send={cell instanceof AudioEffectCompositeCellBoxAdapter
                             && cell.compositeDevice() instanceof AudioEffectCompositeBoxAdapter
                                 ? cell.namedParameter.send : undefined}/>

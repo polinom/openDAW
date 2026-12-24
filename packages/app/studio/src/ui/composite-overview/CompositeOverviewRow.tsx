@@ -16,6 +16,7 @@ import {ChildReconciler} from "@/ui/devices/panel/ChildReconciler"
 import {CompositeCellControls} from "@/ui/devices/CompositeCellControls"
 import {StudioService} from "@/service/StudioService"
 import {LayerBranch} from "@/ui/devices/layers/LayerBranch"
+import {LayerOutput} from "@/ui/devices/layers/LayerOutput"
 import {MenuItems} from "@/ui/devices/menu-items"
 import {DevicePanelShortcuts} from "@/ui/shortcuts/DevicePanelShortcuts"
 import {TextTooltip} from "@/ui/surface/TextTooltip"
@@ -55,7 +56,8 @@ export const CompositeOverviewRow = ({lifecycle, service, cell}: Construct) => {
         <div className="rack">
             <div className="head">
                 {label}
-                <CompositeCellControls lifecycle={lifecycle} project={project} cell={cell}/>
+                <LayerOutput lifecycle={lifecycle} service={service} cell={cell}/>
+                <CompositeCellControls lifecycle={lifecycle} project={project} cell={cell} withGain={false}/>
             </div>
             {chain}
         </div>
